@@ -5,14 +5,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#000;color:#fff;padding-bottom:65px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,Arial}body{background:#000;color:#fff;padding-bottom:65px}
 header{position:sticky;top:0;background:#000;padding:10px 16px;border-bottom:1px solid #222;z-index:9;display:flex;justify-content:space-between}
-.logo{font-family:Georgia;font-size:30px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo{font-size:30px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .card{max-width:500px;margin:12px auto;background:#0a0a0a;border:1px solid #222;border-radius:16px;padding:16px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px;font-family:Arial}
 button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;padding:9px 13px;border-radius:10px;font-weight:bold;cursor:pointer}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px;font-size:24px;z-index:9}
-.nav span{cursor:pointer}.hide{display:none}.small{color:#aaa;font-size:13px}
+.nav span{cursor:pointer}.hide{display:none}.small{color:#aaa;font-size:13px;font-family:Arial}
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#333;vertical-align:middle}
 .storybar{display:flex;gap:14px;overflow-x:auto;padding:12px}.story{text-align:center;font-size:12px}
 .story img{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#FFD700,#ec4899);object-fit:cover}
@@ -25,21 +25,21 @@ button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;
 <header><div class="logo">Novagram</div><div style="font-size:22px"><span onclick="show('chat')">💬</span></div></header>
 
 <div id="auth" class="card"><h2 style="text-align:center" class="logo">N NOVAGRAM</h2><p class="small" style="text-align:center">LUXURY • INNOVATION • BEYOND</p>
-<input id="name" placeholder="Your Name"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
-<button style="width:100%" onclick="signup()">Create Account</button><button style="width:100%;margin-top:8px;background:#222" onclick="login()">Login</button></div>
+<input id="name" placeholder="Your Name"><input id="email" placeholder="Email Address"><input id="pass" type="password" placeholder="Password">
+<button style="width:100%" onclick="signup()">Create Account</button><button style="width:100%;margin-top:8px;background:#222" onclick="login()">Sign In</button></div>
 
 <div id="app" class="hide">
-<div id="page-home"><div class="storybar" id="stories"></div><div class="card"><div id="feed"></div></div></div>
+<div id="page-home"><div class="storybar" id="stories"></div><div class="card"><h3>Home Feed</h3><div id="feed"></div></div></div>
 <div id="page-reels" class="hide"><div id="reels" style="scroll-snap-type:y mandatory;overflow-y:auto;height:84vh"></div></div>
-<div id="page-post" class="hide"><div class="card"><h3>Create</h3>
-<select id="type"><option value="post">📸 Photo Post</option><option value="reel">🎬 Reel (Video)</option><option value="story">⭕ Story</option></select>
-<textarea id="postText" placeholder="Caption likho..."></textarea><input type="file" id="postFile" accept="image/*,video/*">
-<button style="width:100%" onclick="createPost()">Share Karo</button></div></div>
-<div id="page-explore" class="hide"><div class="card"><h3>Explore</h3><div class="grid" id="explore"></div><h3 style="margin-top:16px">Connect</h3><div id="users"></div></div></div>
-<div id="page-chat" class="hide"><div class="card"><h3 id="chatTitle">DM Chat</h3><div id="msgs" style="height:320px;overflow:auto"></div><input id="msgInput" placeholder="Message..."><button style="width:100%" onclick="sendMsg()">Send</button></div></div>
-<div id="page-profile" class="hide"><div class="card" style="text-align:center"><img id="myPhoto" class="avatar" style="width:90px;height:90px"><h2 id="myName"></h2><p id="myBio" class="small"></p><p id="stats"></p>
-<input id="bio" placeholder="Bio"><input type="file" id="photoFile" accept="image/*"><button onclick="saveProfile()">Save Profile</button> <button onclick="logout()" style="background:#222">Logout</button>
-<h3 style="text-align:left;margin-top:14px">Meri Posts</h3><div class="grid" id="myGrid"></div></div></div>
+<div id="page-post" class="hide"><div class="card"><h3>Create New</h3>
+<select id="type"><option value="post">Photo Post</option><option value="reel">Reel Video</option><option value="story">Story</option></select>
+<textarea id="postText" placeholder="Write a caption..."></textarea><input type="file" id="postFile" accept="image/*,video/*">
+<button style="width:100%" onclick="createPost()">Share</button></div></div>
+<div id="page-explore" class="hide"><div class="card"><h3>Explore</h3><div class="grid" id="explore"></div><h3 style="margin-top:16px">Connect with People</h3><div id="users"></div></div></div>
+<div id="page-chat" class="hide"><div class="card"><h3 id="chatTitle">Messages</h3><div id="msgs" style="height:320px;overflow:auto"></div><input id="msgInput" placeholder="Write a message..."><button style="width:100%" onclick="sendMsg()">Send Message</button></div></div>
+<div id="page-profile" class="hide"><div class="card" style="text-align:center"><h3>My Profile</h3><img id="myPhoto" class="avatar" style="width:90px;height:90px"><h2 id="myName"></h2><p id="myBio" class="small"></p><p id="stats"></p>
+<input id="bio" placeholder="Write your biography"><input type="file" id="photoFile" accept="image/*"><button onclick="saveProfile()">Save Profile</button> <button onclick="logout()" style="background:#222">Sign Out</button>
+<h3 style="text-align:left;margin-top:14px">My Posts</h3><div class="grid" id="myGrid"></div></div></div>
 <div class="nav"><span onclick="show('home')">🏠</span><span onclick="show('reels')">🎬</span><span onclick="show('post')">➕</span><span onclick="show('explore')">🔍</span><span onclick="show('profile')">👤</span></div>
 </div>
 
@@ -55,26 +55,26 @@ auth.onAuthStateChanged(async u=>{me=u;document.getElementById('auth').classList
 if(u){let d=await db.collection('users').doc(u.uid).get();myData=d.exists?d.data():{name:u.email};renderProfile();loadAll();loadUsers();}});
 function renderProfile(){myName.innerText=myData.name||'';myBio.innerText=myData.bio||'';myPhoto.src=myData.photo||'https://via.placeholder.com/90';stats.innerText=(myData.followers?myData.followers.length:0)+' Followers'}
 function to64(f){return new Promise(r=>{if(!f)return r('');if(f.size>900000)return r('BIG');let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)})}
-async function saveProfile(){let p=await to64(photoFile.files[0]);let d={bio:bio.value};if(p&&p!=='BIG')d.photo=p;await db.collection('users').doc(me.uid).update(d);myData={...myData,...d};renderProfile();alert('Save ho gaya')}
-async function createPost(){let f=postFile.files[0];let media=await to64(f);if(media==='BIG')return alert('File badi hai bhai, chhoti photo/video daalo (1MB se kam best hai)');
-await db.collection('posts').add({type:type.value,text:postText.value,image:media,uid:me.uid,name:myData.name,photo:myData.photo||'',likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Share ho gaya!');show(type.value==='reel'?'reels':'home')}
+async function saveProfile(){let p=await to64(photoFile.files[0]);let d={bio:bio.value};if(p&&p!=='BIG')d.photo=p;await db.collection('users').doc(me.uid).update(d);myData={...myData,...d};renderProfile();alert('Your profile has been saved successfully.')}
+async function createPost(){let media=await to64(postFile.files[0]);if(media==='BIG')return alert('The file is too large. Please select a smaller photo or video.');
+await db.collection('posts').add({type:type.value,text:postText.value,image:media,uid:me.uid,name:myData.name,photo:myData.photo||'',likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Shared successfully.');show(type.value==='reel'?'reels':'home')}
 function loadAll(){db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{let feedH='',reelH='',storyH='',expH='',myH='';
 s.forEach(d=>{let p=d.data();
 if(p.type==='story'){storyH+=`<div class="story"><img src="${p.image||p.photo}"><br>${p.name}</div>`}
 else if(p.type==='reel'){reelH+=`<div class="reel"><video src="${p.image}" controls loop playsinline></video><div class="reelInfo"><b>@${p.name}</b><p>${p.text||''}</p></div><div class="reelBtns"><span onclick="likePost('${d.id}')">❤️<br><small>${p.likes?p.likes.length:0}</small></span><span onclick="sharePost()">↗</span></div></div>`}
-else{feedH+=`<div class="post"><img class="avatar" src="${p.photo||'https://via.placeholder.com/42'}"> <b>${p.name}</b><p style="margin:8px 0">${p.text||''}</p>${p.image?`<img class="main" src="${p.image}" ondblclick="likePost('${d.id}')">`:''}<div style="font-size:24px"><span onclick="likePost('${d.id}')">❤️</span> ${p.likes?p.likes.length:0} <span onclick="sharePost()">↗</span> 🔖</div><div id="c-${d.id}" class="small"></div><input id="ci-${d.id}" placeholder="Comment..."><button onclick="commentPost('${d.id}')">Post</button></div>`;
+else{feedH+=`<div class="post"><img class="avatar" src="${p.photo||'https://via.placeholder.com/42'}"> <b>${p.name}</b><p style="margin:8px 0">${p.text||''}</p>${p.image?`<img class="main" src="${p.image}" ondblclick="likePost('${d.id}')">`:''}<div style="font-size:24px"><span onclick="likePost('${d.id}')">❤️</span> ${p.likes?p.likes.length:0} <span onclick="sharePost()">↗</span> 🔖</div><div id="c-${d.id}" class="small"></div><input id="ci-${d.id}" placeholder="Write a comment..."><button onclick="commentPost('${d.id}')">Post Comment</button></div>`;
 if(p.image)expH+=`<img src="${p.image}">`; if(p.uid===me.uid&&p.image)myH+=`<img src="${p.image}">`;}
 loadComments(d.id)});
-feed.innerHTML=feedH||'Koi post nahi';reels.innerHTML=reelH||'<div class="card">Koi reel nahi, ➕ se pehli reel daalo</div>';
-stories.innerHTML=`<div class="story" onclick="show('post')"><img src="${myData.photo||'https://via.placeholder.com/64'}"><br>Your Story +</div>`+storyH;
+feed.innerHTML=feedH||'No posts available yet.';reels.innerHTML=reelH||'<div class="card">No reels available yet. Create your first reel.</div>';
+stories.innerHTML=`<div class="story" onclick="show('post')"><img src="${myData.photo||'https://via.placeholder.com/64'}"><br>Your Story</div>`+storyH;
 explore.innerHTML=expH;myGrid.innerHTML=myH;})}
 async function loadComments(id){db.collection('posts').doc(id).collection('comments').orderBy('createdAt').onSnapshot(s=>{let el=document.getElementById('c-'+id);if(el){let h='';s.forEach(d=>h+=`<p><b>${d.data().name}:</b> ${d.data().text}</p>`);el.innerHTML=h}})}
 async function commentPost(id){let t=document.getElementById('ci-'+id).value;if(t)await db.collection('posts').doc(id).collection('comments').add({text:t,name:myData.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
 async function likePost(id){let ref=db.collection('posts').doc(id),d=await ref.get(),l=d.data().likes||[];l=l.includes(me.uid)?l.filter(x=>x!==me.uid):[...l,me.uid];await ref.update({likes:l})}
-function sharePost(){navigator.clipboard.writeText(location.href);alert('Link copy ho gaya!')}
-function loadUsers(){db.collection('users').onSnapshot(s=>{let h='';s.forEach(d=>{if(d.id===me.uid)return;let u=d.data();h+=`<div class="post"><img class="avatar" src="${u.photo||'https://via.placeholder.com/42'}"> <b>${u.name}</b><br><button onclick="followUser('${d.id}')">Follow</button> <button onclick="openChat('${d.id}','${u.name}')">💬 Message</button></div>`});users.innerHTML=h||'Dost ko link bhejo, yaha dikhega'})}
-async function followUser(id){let ref=db.collection('users').doc(id),d=await ref.get(),f=d.data().followers||[];if(!f.includes(me.uid))f.push(me.uid);await ref.update({followers:f});alert('Follow ho gaya')}
-function openChat(uid,name){chatTitle.innerText='Chat with '+name;chatId=[me.uid,uid].sort().join('_');show('chat');
+function sharePost(){navigator.clipboard.writeText(location.href);alert('Link copied successfully.')}
+function loadUsers(){db.collection('users').onSnapshot(s=>{let h='';s.forEach(d=>{if(d.id===me.uid)return;let u=d.data();h+=`<div class="post"><img class="avatar" src="${u.photo||'https://via.placeholder.com/42'}"> <b>${u.name}</b><br><button onclick="followUser('${d.id}')">Follow</button> <button onclick="openChat('${d.id}','${u.name}')">Message</button></div>`});users.innerHTML=h||'No other users yet. Invite your friends.'})}
+async function followUser(id){let ref=db.collection('users').doc(id),d=await ref.get(),f=d.data().followers||[];if(!f.includes(me.uid))f.push(me.uid);await ref.update({followers:f});alert('You are now following this person.')}
+function openChat(uid,name){chatTitle.innerText='Conversation with '+name;chatId=[me.uid,uid].sort().join('_');show('chat');
 db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<p style="text-align:${m.uid===me.uid?'right':'left'};margin:6px"><span style="background:${m.uid===me.uid?'#a855f7':'#222'};padding:8px 12px;border-radius:14px;display:inline-block">${m.text}</span></p>`});msgs.innerHTML=h})}
-async function sendMsg(){if(!chatId)return alert('Pehle Explore se kisi ko Message dabao');await db.collection('chats').doc(chatId).collection('messages').add({text:msgInput.value,uid:me.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msgInput.value=''}
+async function sendMsg(){if(!chatId)return alert('Please select a person from Explore to start a conversation.');await db.collection('chats').doc(chatId).collection('messages').add({text:msgInput.value,uid:me.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msgInput.value=''}
 </script></body></html>
