@@ -3,141 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Novagram - Apni Duniya, Apne Log</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Novagram - Real Social Media</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
-:root{--teal:#00BFA6;--teal-dark:#00A18C;--cream:#FFF9F0;--card:#ffffff;--text:#1a1a1a;--grey:#777;--border:#f0e8dd}
-body{background:var(--cream);color:var(--text)}
-/* NAVBAR */
-nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:12px 5%}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.5px}
-.logo span{width:42px;height:42px;background:var(--teal);color:#fff;display:grid;place-items:center;border-radius:13px;font-size:26px;box-shadow:0 8px 20px rgba(0,191,166,.35)}
-.logo b{color:var(--teal)}
-.search{flex:1;max-width:420px;margin:0 20px}
-.search input{width:100%;padding:11px 18px;border:1px solid var(--border);background:#FFFDF8;border-radius:30px;outline:none;font-size:14px}
-.search input:focus{border-color:var(--teal)}
-.nav-btns{display:flex;gap:10px;align-items:center}
-.nav-btns button{border:none;cursor:pointer;padding:10px 18px;border-radius:30px;font-weight:600}
-.btn-post{background:var(--teal);color:#fff}
-.btn-chat{background:#E6FFFB;color:#007A6E}
-.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#00BFA6,#00D9C0);display:grid;place-items:center;color:#fff;font-weight:800}
-/* LAYOUT */
-.main{max-width:1100px;margin:20px auto;display:grid;grid-template-columns:280px 1fr 280px;gap:20px;padding:0 15px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.03)}
-/* LEFT */
-.profile-card{text-align:center}
-.profile-card .big{width:80px;height:80px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#00BFA6,#FFD166);display:grid;place-items:center;font-size:32px;color:#fff;font-weight:800;border:4px solid #fff;box-shadow:0 5px 15px rgba(0,0,0,.1)}
-.profile-card h3{margin-top:10px}
-.profile-card p{color:var(--grey);font-size:13px}
-.stats{display:flex;justify-content:space-between;margin-top:15px;background:var(--cream);padding:12px;border-radius:14px;text-align:center}
-.stats b{display:block;font-size:16px}
-.stats span{font-size:11px;color:var(--grey)}
-.menu{margin-top:15px;display:flex;flex-direction:column;gap:5px;text-align:left}
-.menu a{padding:11px 12px;border-radius:12px;text-decoration:none;color:#333;font-weight:500;font-size:14px;cursor:pointer}
-.menu a.active,.menu a:hover{background:#E6FFFB;color:#007A6E}
-/* CENTER */
-.stories{display:flex;gap:12px;overflow-x:auto;padding-bottom:5px}
-.story{min-width:68px;text-align:center;cursor:pointer}
-.story div{width:62px;height:62px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#00BFA6,#FFD166);margin:0 auto}
-.story div img,.story div span{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;border:3px solid #fff}
-.story p{font-size:11px;margin-top:5px}
-.create{display:flex;gap:12px;margin-top:18px;align-items:center}
-.create input{flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:30px;outline:none;background:#FFFDF8}
-.post{margin-top:18px}
-.post-head{display:flex;gap:12px;align-items:center}
-.post-head .p-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
-.post-head small{color:var(--grey)}
-.post img{width:100%;border-radius:16px;margin-top:12px;max-height:380px;object-fit:cover}
-.post p{margin-top:12px;font-size:14px;line-height:1.6}
-.actions{display:flex;gap:20px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
-.actions button{border:none;background:none;cursor:pointer;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
-.actions button.liked{color:#FF3B5C}
-.comment-box{display:none;margin-top:12px;gap:8px}
-.comment-box input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:20px;outline:none}
-.comment-box button{background:var(--teal);color:#fff;border:none;padding:10px 16px;border-radius:20px;cursor:pointer}
-.comments{margin-top:10px;font-size:13px;color:#444}
-/* RIGHT */
-.chat-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;cursor:pointer}
-.chat-item:hover{background:var(--cream)}
-.chat-item .c-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;position:relative}
-.dot{width:10px;height:10px;background:#22C55E;border:2px solid #fff;border-radius:50%;position:absolute;bottom:0;right:0}
-.chat-item small{color:var(--grey)}
-.trend{padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
-.trend:last-child{border:none}
-.trend b{font-size:14px}
-.trend p{font-size:12px;color:var(--grey)}
-@media(max-width:900px){.main{grid-template-columns:1fr}.left,.right{display:none}.search{display:none}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff}
+.logo{font-family:Georgia,serif;font-size:42px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10}
+button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
+input,textarea{width:100%;padding:12px;margin:8px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px}
+.card{max-width:500px;margin:20px auto;background:#0a0a0a;border:1px solid #222;border-radius:16px;padding:16px}
+.post{border-top:1px solid #222;padding:14px 0}
+.small{color:#aaa;font-size:13px}
 </style>
 </head>
 <body>
-
-<nav>
-  <div class="logo"><span>N</span> Nova<b>gram</b></div>
-  <div class="search"><input placeholder="🔍 Novagram me search karo..."></div>
-  <div class="nav-btns"><button class="btn-chat" onclick="alert('Chat jald hi live hoga!')">💬 Chat</button><button class="btn-post" onclick="newPost()">+ Post</button><div class="avatar">R</div></div>
-</nav>
-
-<div class="main">
-  <!-- LEFT -->
-  <div class="left">
-    <div class="card profile-card">
-      <div class="big">R</div><h3>Roy</h3><p>@roy • Bihar, India</p>
-      <p style="margin-top:8px;font-size:13px">Apni Duniya, Apne Log ❤️</p>
-      <div class="stats"><div><b>1.2K</b><span>Followers</span></div><div><b>340</b><span>Following</span></div><div><b>89</b><span>Posts</span></div></div>
-    </div>
-    <div class="card menu">
-      <a class="active">🏠 Home Feed</a><a>🔔 Notifications</a><a>💬 Messages</a><a>👥 Friends</a><a>🔖 Saved</a><a>⚙️ Settings</a>
-    </div>
-  </div>
-
-  <!-- CENTER -->
-  <div class="center">
-    <div class="card">
-      <div class="stories" id="stories"></div>
-      <div class="create"><div class="avatar" style="width:44px;height:44px">R</div><input id="postInput" placeholder="Roy, aaj kya chal raha hai?"><button class="btn-post" style="border:none;padding:11px 20px;border-radius:30px;font-weight:700;cursor:pointer" onclick="newPost()">Post</button></div>
-    </div>
-    <div id="feed"></div>
-  </div>
-
-  <!-- RIGHT -->
-  <div class="right">
-    <div class="card"><h3 style="margin-bottom:10px">Online Friends 🟢</h3><div id="friends"></div></div>
-    <div class="card" style="margin-top:18px"><h3>Trending on Novagram 🔥</h3><div class="trend"><b>#NovagramLaunch</b><p>12.4K posts</p></div><div class="trend"><b>#RoseraVibes</b><p>8.2K posts</p></div><div class="trend"><b>#Dosti</b><p>5.1K posts</p></div></div>
-  </div>
+<header>
+<div class="logo">N <span style="font-size:22px">NOVAGRAM</span></div>
+<button id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
+</header>
+<div id="authBox" class="card">
+<h2 style="text-align:center">Welcome to Novagram</h2>
+<p class="small" style="text-align:center">LUXURY • INNOVATION • BEYOND</p>
+<input id="name" placeholder="Your Name (Signup ke liye)">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button style="width:100%" onclick="signup()">Create Account</button>
+<button style="width:100%;margin-top:8px;background:#222" onclick="login()">Login</button>
 </div>
-
+<div id="appBox" style="display:none">
+<div class="card">
+<h3 id="welcome"></h3>
+<textarea id="postText" placeholder="Kya soch rahe ho? Post likho..."></textarea>
+<input id="postImg" placeholder="Photo Link (optional)">
+<button style="width:100%" onclick="createPost()">Post Karo</button>
+</div>
+<div class="card"><h3>Feed - Sabki Posts</h3><div id="feed"></div></div>
+</div>
 <script>
-const stories=[['A','Aarav'],['P','Priya'],['S','Sahil'],['R','Riya'],['A','Aman'],['S','Sneha'],['V','Vikash']];
-document.getElementById('stories').innerHTML=stories.map(s=>`<div class="story"><div><span>${s[0]}</span></div><p>${s[1]}</p></div>`).join('');
-
-const friends=[['Priya','2 min ago','#FF6B9D'],['Aman','Online','#00BFA6'],['Sahil','5 min ago','#FF9F43'],['Riya','Online','#7C5CFF']];
-document.getElementById('friends').innerHTML=friends.map(f=>`<div class="chat-item" onclick="alert('${f[0]} se chat jald hi shuru hoga!')"><div class="c-av" style="background:${f[2]}">${f[0][0]}<span class="dot"></span></div><div><b style="font-size:14px">${f[0]}</b><br><small>${f[1]}</small></div></div>`).join('');
-
-let posts=[
-{name:'Priya Sharma',user:'@priya',time:'2h ago',color:'#FF6B9D',text:'Aaj Rosera ka mausam ekdum mast hai! Novagram pe pehla post ❤️ #NovagramLaunch',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',likes:124},
-{name:'Aman Kumar',user:'@aman',time:'4h ago',color:'#00BFA6',text:'Novagram aa gaya bhai log! Ab apni duniya yahi banegi. Follow kar lo sab 🔥',img:'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800',likes:89},
-{name:'Roy',user:'@roy',time:'1h ago',color:'#FF9F43',text:'Welcome to Novagram! Apni Duniya, Apne Log. Yaha sab apne hain 🙌',img:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800',likes:210},
-];
-function render(){
-  document.getElementById('feed').innerHTML=posts.map((p,i)=>`
-  <div class="card post">
-    <div class="post-head"><div class="p-av" style="background:${p.color}">${p.name[0]}</div><div><b>${p.name}</b> <small>${p.user} • ${p.time}</small><br><small>📍 Bihar, India</small></div></div>
-    <p>${p.text}</p><img src="${p.img}">
-    <div class="actions">
-      <button id="like-${i}" onclick="likePost(${i})">❤️ <span id="lc-${i}">${p.likes}</span></button>
-      <button onclick="toggleComment(${i})">💬 Comment</button>
-      <button onclick="alert('Share link copy ho gaya!')">↗️ Share</button>
-    </div>
-    <div class="comment-box" id="cb-${i}"><input id="ci-${i}" placeholder="Comment likho..."><button onclick="addComment(${i})">Send</button></div>
-    <div class="comments" id="cm-${i}"></div>
-  </div>`).join('');
+const firebaseConfig = {
+  apiKey: "AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",
+  authDomain: "novagram-4b844.firebaseapp.com",
+  projectId: "novagram-4b844",
+  storageBucket: "novagram-4b844.firebasestorage.app",
+  messagingSenderId: "841264170403",
+  appId: "1:841264170403:web:1d8de00b04d8f6f932c616"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+let currentUser=null;
+async function signup(){
+  try{
+  const name=document.getElementById('name').value;
+  const email=document.getElementById('email').value;
+  const pass=document.getElementById('password').value;
+  const res=await auth.createUserWithEmailAndPassword(email,pass);
+  await db.collection('users').doc(res.user.uid).set({name:name,email:email});
+  alert('Account ban gaya bhai!');
+  }catch(e){alert(e.message)}
 }
-function likePost(i){let btn=document.getElementById('like-'+i);let c=document.getElementById('lc-'+i);if(btn.classList.contains('liked')){btn.classList.remove('liked');c.innerText=posts[i].likes}else{btn.classList.add('liked');c.innerText=posts[i].likes+1}}
-function toggleComment(i){let el=document.getElementById('cb-'+i);el.style.display=el.style.display==='flex'?'none':'flex'}
-function addComment(i){let inp=document.getElementById('ci-'+i);if(!inp.value) return;document.getElementById('cm-'+i).innerHTML+=`<div><b>You:</b> ${inp.value}</div>`;inp.value=''}
-function newPost(){let inp=document.getElementById('postInput');let txt=inp.value||'Novagram pe naya post! 🔥';posts.unshift({name:'Roy',user:'@roy',time:'Abhi',color:'#FF9F43',text:txt,img:'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800',likes:0});inp.value='';render();alert('Post ho gaya bhai! 🎉')}
-render();
+async function login(){
+  try{await auth.signInWithEmailAndPassword(document.getElementById('email').value,document.getElementById('password').value);}catch(e){alert(e.message)}
+}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(async user=>{
+  currentUser=user;
+  document.getElementById('authBox').style.display=user?'none':'block';
+  document.getElementById('appBox').style.display=user?'block':'none';
+  document.getElementById('logoutBtn').style.display=user?'block':'none';
+  if(user){
+    const doc=await db.collection('users').doc(user.uid).get();
+    document.getElementById('welcome').innerText='Hello, '+(doc.exists?doc.data().name:user.email);
+    loadPosts();
+  }
+});
+async function createPost(){
+  const text=document.getElementById('postText').value;
+  const img=document.getElementById('postImg').value;
+  if(!text) return alert('Kuch likho pehle');
+  const doc=await db.collection('users').doc(currentUser.uid).get();
+  await db.collection('posts').add({text:text,image:img,uid:currentUser.uid,name:doc.exists?doc.data().name:currentUser.email,likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('postText').value='';
+}
+function loadPosts(){
+  db.collection('posts').orderBy('createdAt','desc').onSnapshot(snap=>{
+    let html='';
+    snap.forEach(d=>{
+      const p=d.data();
+      html+=`<div class="post"><b>${p.name}</b><p style="margin:8px 0">${p.text}</p>${p.image?`<img src="${p.image}" style="width:100%;border-radius:12px">`:''}<br><button onclick="likePost('${d.id}')" style="margin-top:8px">❤️ ${p.likes?p.likes.length:0} Like</button></div>`;
+    });
+    document.getElementById('feed').innerHTML=html||'<p class="small">Abhi koi post nahi hai, pehli post tum karo</p>';
+  });
+}
+async function likePost(id){
+  const ref=db.collection('posts').doc(id);
+  const doc=await ref.get(); let likes=doc.data().likes||[];
+  if(likes.includes(currentUser.uid)) likes=likes.filter(x=>x!==currentUser.uid);
+  else likes.push(currentUser.uid);
+  await ref.update({likes:likes});
+}
 </script>
 </body>
 </html>
