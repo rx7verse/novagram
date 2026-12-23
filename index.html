@@ -1,109 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Novagram - Real Social Media</title>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novagram</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff}
-.logo{font-family:Georgia,serif;font-size:42px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
-header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10}
-button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
-input,textarea{width:100%;padding:12px;margin:8px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px}
-.card{max-width:500px;margin:20px auto;background:#0a0a0a;border:1px solid #222;border-radius:16px;padding:16px}
-.post{border-top:1px solid #222;padding:14px 0}
-.small{color:#aaa;font-size:13px}
-</style>
-</head>
-<body>
-<header>
-<div class="logo">N <span style="font-size:22px">NOVAGRAM</span></div>
-<button id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
-</header>
-<div id="authBox" class="card">
-<h2 style="text-align:center">Welcome to Novagram</h2>
-<p class="small" style="text-align:center">LUXURY • INNOVATION • BEYOND</p>
-<input id="name" placeholder="Your Name (Signup ke liye)">
-<input id="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button style="width:100%" onclick="signup()">Create Account</button>
-<button style="width:100%;margin-top:8px;background:#222" onclick="login()">Login</button>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#000;color:#fff;padding-bottom:70px}
+header{position:sticky;top:0;background:#000;padding:12px 16px;border-bottom:1px solid #222;z-index:9}
+.logo{font-family:Georgia;font-size:34px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{max-width:500px;margin:14px auto;background:#0a0a0a;border:1px solid #222;border-radius:16px;padding:16px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px}
+button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px;font-size:24px;z-index:9}
+.nav span{cursor:pointer}.post{border-bottom:1px solid #222;padding:14px 0}.post img{width:100%;border-radius:12px;margin:8px 0}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#333;vertical-align:middle}
+.small{color:#aaa;font-size:13px}.hide{display:none}
+</style></head><body>
+<header><div class="logo">N NOVAGRAM</div></header>
+
+<div id="auth" class="card"><h2 style="text-align:center">Welcome to Novagram</h2><p class="small" style="text-align:center">LUXURY • INNOVATION • BEYOND</p>
+<input id="name" placeholder="Your Name"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
+<button style="width:100%" onclick="signup()">Create Account</button><button style="width:100%;margin-top:8px;background:#222" onclick="login()">Login</button></div>
+
+<div id="app" class="hide">
+<div id="page-home"><div class="card"><h3>Feed</h3><div id="feed"></div></div></div>
+
+<div id="page-search" class="hide"><div class="card"><h3>Connect - Sab Users</h3><div id="users"></div></div></div>
+
+<div id="page-post" class="hide"><div class="card"><h3>Nayi Post</h3>
+<textarea id="postText" placeholder="Caption likho..."></textarea>
+<input type="file" id="postFile" accept="image/*">
+<button style="width:100%" onclick="createPost()">Post Karo</button></div></div>
+
+<div id="page-chat" class="hide"><div class="card"><h3 id="chatTitle">Chat</h3><div id="msgs" style="height:300px;overflow:auto"></div>
+<input id="msgInput" placeholder="Message likho..."><button style="width:100%" onclick="sendMsg()">Send</button></div></div>
+
+<div id="page-profile" class="hide"><div class="card" style="text-align:center">
+<img id="myPhoto" class="avatar" style="width:90px;height:90px"><h2 id="myName"></h2><p id="myBio" class="small"></p>
+<input id="bio" placeholder="Bio likho"><input type="file" id="photoFile" accept="image/*">
+<button onclick="saveProfile()">Profile Save Karo</button>
+<button onclick="logout()" style="background:#222">Logout</button>
+<h3 style="margin-top:16px;text-align:left">Meri Posts</h3><div id="myPosts"></div></div></div>
+
+<div class="nav"><span onclick="show('home')">🏠</span><span onclick="show('search')">🔍</span><span onclick="show('post')">➕</span><span onclick="show('chat')">💬</span><span onclick="show('profile')">👤</span></div>
 </div>
-<div id="appBox" style="display:none">
-<div class="card">
-<h3 id="welcome"></h3>
-<textarea id="postText" placeholder="Kya soch rahe ho? Post likho..."></textarea>
-<input id="postImg" placeholder="Photo Link (optional)">
-<button style="width:100%" onclick="createPost()">Post Karo</button>
-</div>
-<div class="card"><h3>Feed - Sabki Posts</h3><div id="feed"></div></div>
-</div>
+
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",
-  authDomain: "novagram-4b844.firebaseapp.com",
-  projectId: "novagram-4b844",
-  storageBucket: "novagram-4b844.firebasestorage.app",
-  messagingSenderId: "841264170403",
-  appId: "1:841264170403:web:1d8de00b04d8f6f932c616"
-};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
-let currentUser=null;
-async function signup(){
-  try{
-  const name=document.getElementById('name').value;
-  const email=document.getElementById('email').value;
-  const pass=document.getElementById('password').value;
-  const res=await auth.createUserWithEmailAndPassword(email,pass);
-  await db.collection('users').doc(res.user.uid).set({name:name,email:email});
-  alert('Account ban gaya bhai!');
-  }catch(e){alert(e.message)}
-}
-async function login(){
-  try{await auth.signInWithEmailAndPassword(document.getElementById('email').value,document.getElementById('password').value);}catch(e){alert(e.message)}
-}
+const firebaseConfig={apiKey:"AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",authDomain:"novagram-4b844.firebaseapp.com",projectId:"novagram-4b844",storageBucket:"novagram-4b844.firebasestorage.app",messagingSenderId:"841264170403",appId:"1:841264170403:web:1d8de00b04d8f6f932c616"};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
+let me=null,myData={},chatWith=null,chatId=null;
+function show(p){['home','search','post','chat','profile'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p))}
+async function signup(){try{let r=await auth.createUserWithEmailAndPassword(email.value,pass.value);await db.collection('users').doc(r.user.uid).set({name:name.value,email:email.value,bio:'',photo:'',followers:[]})}catch(e){alert(e.message)}}
+async function login(){try{await auth.signInWithEmailAndPassword(email.value,pass.value)}catch(e){alert(e.message)}}
 function logout(){auth.signOut()}
-auth.onAuthStateChanged(async user=>{
-  currentUser=user;
-  document.getElementById('authBox').style.display=user?'none':'block';
-  document.getElementById('appBox').style.display=user?'block':'none';
-  document.getElementById('logoutBtn').style.display=user?'block':'none';
-  if(user){
-    const doc=await db.collection('users').doc(user.uid).get();
-    document.getElementById('welcome').innerText='Hello, '+(doc.exists?doc.data().name:user.email);
-    loadPosts();
-  }
-});
-async function createPost(){
-  const text=document.getElementById('postText').value;
-  const img=document.getElementById('postImg').value;
-  if(!text) return alert('Kuch likho pehle');
-  const doc=await db.collection('users').doc(currentUser.uid).get();
-  await db.collection('posts').add({text:text,image:img,uid:currentUser.uid,name:doc.exists?doc.data().name:currentUser.email,likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  document.getElementById('postText').value='';
-}
-function loadPosts(){
-  db.collection('posts').orderBy('createdAt','desc').onSnapshot(snap=>{
-    let html='';
-    snap.forEach(d=>{
-      const p=d.data();
-      html+=`<div class="post"><b>${p.name}</b><p style="margin:8px 0">${p.text}</p>${p.image?`<img src="${p.image}" style="width:100%;border-radius:12px">`:''}<br><button onclick="likePost('${d.id}')" style="margin-top:8px">❤️ ${p.likes?p.likes.length:0} Like</button></div>`;
-    });
-    document.getElementById('feed').innerHTML=html||'<p class="small">Abhi koi post nahi hai, pehli post tum karo</p>';
-  });
-}
-async function likePost(id){
-  const ref=db.collection('posts').doc(id);
-  const doc=await ref.get(); let likes=doc.data().likes||[];
-  if(likes.includes(currentUser.uid)) likes=likes.filter(x=>x!==currentUser.uid);
-  else likes.push(currentUser.uid);
-  await ref.update({likes:likes});
-}
-</script>
-</body>
-</html>
+auth.onAuthStateChanged(async u=>{me=u;authBox();if(u){let d=await db.collection('users').doc(u.uid).get();myData=d.exists?d.data():{name:u.email};renderProfile();loadFeed();loadUsers();}});
+function authBox(){document.getElementById('auth').classList.toggle('hide',!!me);document.getElementById('app').classList.toggle('hide',!me)}
+function fileToBase64(f){return new Promise(r=>{if(!f)return r('');let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)})}
+async function saveProfile(){let photo=await fileToBase64(photoFile.files[0]);let data={bio:bio.value};if(photo)data.photo=photo;await db.collection('users').doc(me.uid).update(data);myData={...myData,...data};renderProfile();alert('Profile save ho gaya')}
+function renderProfile(){myName.innerText=myData.name||'';myBio.innerText=myData.bio||'';myPhoto.src=myData.photo||'https://via.placeholder.com/90'}
+async function createPost(){let img=await fileToBase64(postFile.files[0]);await db.collection('posts').add({text:postText.value,image:img,uid:me.uid,name:myData.name,photo:myData.photo||'',likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});postText.value='';show('home');alert('Post ho gayi!')}
+function postHTML(id,p){return `<div class="post"><img class="avatar" src="${p.photo||'https://via.placeholder.com/44'}"> <b>${p.name}</b><p style="margin:8px 0">${p.text||''}</p>${p.image?`<img src="${p.image}">`:''}
+<button onclick="likePost('${id}')">❤️ ${p.likes?p.likes.length:0}</button> <button onclick="sharePost()">↗ Share</button>
+<div id="c-${id}" class="small"></div><input id="ci-${id}" placeholder="Comment likho..."><button onclick="commentPost('${id}')">Comment</button></div>`}
+function loadFeed(){db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{let h='',mine='';s.forEach(d=>{let p=d.data();h+=postHTML(d.id,p);if(p.uid===me.uid)mine+=postHTML(d.id,p);loadComments(d.id)});feed.innerHTML=h||'Koi post nahi';myPosts.innerHTML=mine||'Tumhari koi post nahi'})}
+async function loadComments(id){db.collection('posts').doc(id).collection('comments').orderBy('createdAt').onSnapshot(s=>{let el=document.getElementById('c-'+id);if(el){let h='';s.forEach(d=>h+=`<p><b>${d.data().name}:</b> ${d.data().text}</p>`);el.innerHTML=h}})}
+async function commentPost(id){let t=document.getElementById('ci-'+id).value;if(!t)return;await db.collection('posts').doc(id).collection('comments').add({text:t,name:myData.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
+async function likePost(id){let ref=db.collection('posts').doc(id),d=await ref.get(),l=d.data().likes||[];l=l.includes(me.uid)?l.filter(x=>x!==me.uid):[...l,me.uid];await ref.update({likes:l})}
+function sharePost(){navigator.clipboard.writeText(location.href);alert('Link copy ho gaya, share kar do!')}
+function loadUsers(){db.collection('users').onSnapshot(s=>{let h='';s.forEach(d=>{if(d.id===me.uid)return;let u=d.data();h+=`<div class="post"><img class="avatar" src="${u.photo||'https://via.placeholder.com/44'}"> <b>${u.name}</b> <span class="small">${u.bio||''}</span><br><button onclick="followUser('${d.id}')">Follow</button> <button onclick="openChat('${d.id}','${u.name}')">💬 Chat</button></div>`});users.innerHTML=h||'Abhi dusra user nahi hai, dost ko link bhejo'})}
+async function followUser(id){let ref=db.collection('users').doc(id),d=await ref.get(),f=d.data().followers||[];if(!f.includes(me.uid))f.push(me.uid);await ref.update({followers:f});alert('Follow kar liya!')}
+function openChat(uid,name){chatWith=uid;chatTitle.innerText='Chat with '+name;chatId=[me.uid,uid].sort().join('_');show('chat');
+db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<p style="text-align:${m.uid===me.uid?'right':'left'};margin:6px"><span style="background:#222;padding:8px 12px;border-radius:14px;display:inline-block">${m.text}</span></p>`});msgs.innerHTML=h;msgs.scrollTop=9999})}
+async function sendMsg(){if(!chatId)return alert('Pehle Search me jaake kisi user se Chat dabao');await db.collection('chats').doc(chatId).collection('messages').add({text:msgInput.value,uid:me.uid,name:myData.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msgInput.value=''}
+</script></body></html>
