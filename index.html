@@ -1662,4 +1662,188 @@ setInterval(async function(){
   }
 }, 1000);
 </script>
+<!-- V15.3 AVATAR / MUSIC / PROFILE BANNER -->
+<div id="avatarModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveAvatar()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Avatar</b>
+  </div>
+  <div style="text-align:center;margin:16px 0">
+    <div id="avatarPreview" style="width:110px;height:110px;border-radius:50%;background:#262626;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:60px">🧑</div>
+  </div>
+  <div class="epHead">Choose your avatar</div>
+  <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 16px;font-size:38px;text-align:center"></div>
+  <div class="epHead">Background colour</div>
+  <div id="avatarColors" style="display:flex;gap:12px;padding:0 16px"></div>
+</div>
+
+<div id="musicModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveMusic()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Music</b>
+  </div>
+  <div class="epSub">Pick a song for your profile banner. It will play on your profile.</div>
+  <div id="songList"></div>
+  <div class="epHead">Or add your own</div>
+  <div class="epBox"><label>Song name</label><input id="musicName" placeholder="Song name"></div>
+  <div class="epBox"><label>Song link (mp3)</label><input id="musicUrl" placeholder="https://...mp3"></div>
+  <div class="epRow" onclick="removeMusic()"><span style="color:#ff3040">Remove music</span></div>
+</div>
+
+<div id="profileBannerModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveProfileBanner()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Profile</b>
+  </div>
+  <div class="epSub">Add another profile to your banner.</div>
+  <div class="epBox"><label>Username</label><input id="bannerUsername" placeholder="username"></div>
+  <div class="epRow" onclick="removeProfileBanner()"><span style="color:#ff3040">Remove profile</span></div>
+</div>
+Le bhai *Part 2* 🔥 Part 1 ke seedha neeche chipka de:
+<script>
+// V15.3 LOGIC
+let selAvatar = '🧑', selAvatarColor = '#262626';
+let selSong = null;
+
+const avatarList = ['🧑','👦','👧','🧔','👩','😎','🦸','🧑‍🎤','👑','🔥','⭐','🐯','🦁','🐼','🤖'];
+const colorList = ['#262626','#0095f6','#ff3040','#ff8a00','#00c853','#7b1fa2','#f9a825'];
+const songListData = [
+  {name:'Chill Vibes', artist:'Novagram Beats', url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'},
+  {name:'Night Drive', artist:'Novagram Beats', url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3'},
+  {name:'Morning Light', artist:'Novagram Beats', url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'},
+  {name:'City Lights', artist:'Novagram Beats', url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3'},
+  {name:'Dream Wave', artist:'Novagram Beats', url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3'}
+];
+
+function buildAvatar(){
+  const grid = document.getElementById('avatarGrid');
+  grid.innerHTML = '';
+  avatarList.forEach(function(a){
+    const d = document.createElement('div');
+    d.innerText = a;
+    d.style.cssText = 'background:#1c1c1e;border-radius:14px;padding:10px 0;cursor:pointer';
+    d.onclick = function(){ selAvatar = a; updateAvatarPreview(); };
+    grid.appendChild(d);
+  });
+  const colors = document.getElementById('avatarColors');
+  colors.innerHTML = '';
+  colorList.forEach(function(c){
+    const d = document.createElement('div');
+    d.style.cssText = 'width:38px;height:38px;border-radius:50%;background:' + c + ';cursor:pointer;border:2px solid #444';
+    d.onclick = function(){ selAvatarColor = c; updateAvatarPreview(); };
+    colors.appendChild(d);
+  });
+}
+function updateAvatarPreview(){
+  const p = document.getElementById('avatarPreview');
+  p.innerText = selAvatar;
+  p.style.background = selAvatarColor;
+}
+async function openAvatar(){
+  const d = await getMyData();
+  selAvatar = d.avatar || '🧑';
+  selAvatarColor = d.avatarColor || '#262626';
+  buildAvatar(); updateAvatarPreview();
+  document.getElementById('avatarModal').style.display = 'block';
+}
+async function saveAvatar(){
+  await saveMyData({avatar: selAvatar, avatarColor: selAvatarColor});
+  document.getElementById('avatarModal').style.display = 'none';
+}
+
+function buildSongs(){
+  const box = document.getElementById('songList');
+  box.innerHTML = '';
+  songListData.forEach(function(s){
+    const row = document.createElement('div');
+    row.className = 'epRow';
+    row.innerHTML = '<span>🎵&nbsp; ' + s.name + '<br><small style="color:#aaa">' + s.artist + '</small></span><span>' + (selSong && selSong.url === s.url ? '✓' : '') + '</span>';
+    row.onclick = function(){ selSong = s; buildSongs(); };
+    box.appendChild(row);
+  });
+}
+async function openMusic(){
+  const d = await getMyData();
+  selSong = d.musicUrl ? {name:d.musicName, url:d.musicUrl} : null;
+  document.getElementById('musicName').value = '';
+  document.getElementById('musicUrl').value = '';
+  buildSongs();
+  document.getElementById('musicModal').style.display = 'block';
+}
+async function saveMusic(){
+  const ownUrl = document.getElementById('musicUrl').value.trim();
+  if(ownUrl){
+    await saveMyData({musicName: document.getElementById('musicName').value.trim() || 'My Song', musicUrl: ownUrl});
+  } else if(selSong){
+    await saveMyData({musicName: selSong.name, musicUrl: selSong.url});
+  }
+  document.getElementById('musicModal').style.display = 'none';
+}
+async function removeMusic(){
+  await saveMyData({musicName:'', musicUrl:''});
+  selSong = null; buildSongs();
+}
+
+async function openProfileBanner(){
+  const d = await getMyData();
+  document.getElementById('bannerUsername').value = d.bannerProfile || '';
+  document.getElementById('profileBannerModal').style.display = 'block';
+}
+async function saveProfileBanner(){
+  await saveMyData({bannerProfile: document.getElementById('bannerUsername').value.trim().replace('@','')});
+  document.getElementById('profileBannerModal').style.display = 'none';
+}
+async function removeProfileBanner(){
+  await saveMyData({bannerProfile:''});
+  document.getElementById('bannerUsername').value = '';
+}
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#editModal2')) return;
+  const text = (e.target.innerText || '').trim();
+  if(text === '🧑') openAvatar();
+  if(text.startsWith('🎵')) openMusic();
+  if(text.startsWith('👤')) openProfileBanner();
+});
+
+// Profile par avatar, music aur banner profile
+let bannerExtraDone = false;
+setInterval(async function(){
+  if(bannerExtraDone || !auth.currentUser) return;
+  const box = document.getElementById('profilePage')
+           || document.getElementById('profile')
+           || document.getElementById('myProfile');
+  if(!box) return;
+  bannerExtraDone = true;
+  const d = await getMyData();
+  if(d.avatar){
+    const a = document.createElement('div');
+    a.innerText = d.avatar;
+    a.style.cssText = 'width:54px;height:54px;border-radius:50%;background:' + (d.avatarColor||'#262626') + ';display:flex;align-items:center;justify-content:center;font-size:30px;margin:8px 16px';
+    box.appendChild(a);
+  }
+  if(d.musicUrl){
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;gap:10px;background:#1c1c1e;border-radius:12px;padding:10px 14px;margin:8px 16px;color:#fff';
+    bar.innerHTML = '<span style="cursor:pointer;font-size:20px">▶️</span><span>🎵 ' + (d.musicName||'Song') + '</span>';
+    const audio = new Audio(d.musicUrl);
+    bar.firstChild.onclick = function(){
+      if(audio.paused){ audio.play(); bar.firstChild.innerText = '⏸️'; }
+      else { audio.pause(); bar.firstChild.innerText = '▶️'; }
+    };
+    box.appendChild(bar);
+  }
+  if(d.bannerProfile){
+    const chip = document.createElement('div');
+    chip.innerText = '👤 @' + d.bannerProfile;
+    chip.style.cssText = 'display:inline-block;background:#262626;color:#fff;border-radius:20px;padding:6px 14px;margin:4px 16px;font-size:14px';
+    box.appendChild(chip);
+  }
+}, 1000);
+</script>
+Ab *Commit changes*, naam:
+Novagram V15.3 Avatar Music Banner
+Fir test kar bhai: Edit profile me avatar wale gole par, Music par, Profile par dabaa ke dekh. Gaana chun ke peeche aa, fir profile par ja ke play dabaa.
+
+Bata kaisa chala, fir *V15.4* me Reorder grid, Facebook Connect aur Verified karte hain.
 </body></html>
