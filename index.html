@@ -695,4 +695,155 @@ d.innerHTML=`<div class="section">Novagram V13</div>
 st.appendChild(d)}},1200)});
 </script>
 <!-- V13 PART 1 END -->
+<!-- V13 ENGLISH FIX -->
+<script>
+reportThing=function(type,id,uid){
+let reasons=['Bullying or harassment','Threats','Nudity or sexual activity','Fake account','Scam or fraud','Spam','Posting my photo without permission'];
+openSheet(reasons.map(r=>[r,`sendReport('${type}','${id}','${uid}','${r}')`]).concat([['Cancel','closeSheet()']]))};
+sendReport=async function(type,id,uid,reason){closeSheet();
+await db.collection('reports').add({type:type,targetId:id,targetUid:uid,reason:reason,by:me.uid,byName:myData.username,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+alert('Report submitted. Your name will not be shown to them.')};
+blockUser=async function(uid,name){closeSheet();if(!confirm('Block '+name+'? They will not be able to message, call or see your profile.'))return;
+await db.collection('users').doc(me.uid).collection('blocked').doc(uid).set({name:name,at:Date.now()});alert(name+' blocked 🚫')};
+muteUser=async function(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('muted').doc(uid).set({name:name,at:Date.now()});alert(name+' muted 🔇')};
+restrictUser=async function(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('restricted').doc(uid).set({name:name,at:Date.now()});alert(name+' restricted. Their comments will only be visible to them.')};
+closeFriend=async function(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('closeFriends').doc(uid).set({name:name,at:Date.now()});alert(name+' added to Close Friends 🟢')};
+userMenu=function(uid,name){openSheet([
+['🟢 Add to Close Friends',`closeFriend('${uid}','${name}')`],
+['🔇 Mute',`muteUser('${uid}','${name}')`],
+['👁️ Restrict',`restrictUser('${uid}','${name}')`],
+['🚫 Block',`blockUser('${uid}','${name}')`,'#ff3040'],
+['⚠️ Report',`reportThing('user','${uid}','${uid}')`,'#ff3040'],
+['Cancel','closeSheet()']])};
+postMenu=function(id,uid){
+if(uid===me.uid){openSheet([
+['🗂️ Archive',`closeSheet();db.collection('posts').doc('${id}').update({archived:true})`],
+['✏️ Edit caption',`editCaption('${id}')`],
+['🗑️ Delete post',`deletePost('${id}')`,'#ff3040'],
+['Cancel','closeSheet()']]);return}
+openSheet([
+['🔖 Save',`closeSheet();savePost('${id}')`],
+['👤 Account options',`userMenu('${uid}','user')`],
+['⚠️ Report',`reportThing('post','${id}','${uid}')`,'#ff3040'],
+['Cancel','closeSheet()']])};
+editCaption=async function(id){closeSheet();let d=await db.collection('posts').doc(id).get();
+let t=prompt('Edit caption',d.data().text||'');if(t===null)return;
+await db.collection('posts').doc(id).update({text:t});alert('Caption updated')};
+deletePost=async function(id){closeSheet();if(!confirm('Delete this post permanently?'))return;
+await db.collection('posts').doc(id).delete();alert('Post deleted')};
+guidelines=function(){openPage('Community Guidelines',`
+<p style="line-height:1.9;color:#ddd">Welcome to Novagram. These rules apply to everyone:<br><br>
+1. Bullying, threats and harassment are not allowed.<br>
+2. Nudity and any content involving children in a wrong way is strictly banned. The account will be removed immediately.<br>
+3. Do not post someone else's photo or video without permission.<br>
+4. Fake accounts, scams and spam are not allowed.<br>
+5. AI generated content must be labelled as AI.<br>
+6. Do not spread false information.<br><br>
+<b>What happens if you break the rules?</b><br>
+First a warning, then posting and messaging will be restricted for a few days, and repeated violations will disable the account. You will get a chance to appeal.</p>`)};
+accountStatus=async function(){let s=await db.collection('reports').where('targetUid','==',me.uid).get();
+openPage('Account Status',`<p style="line-height:1.8">Reports against your account: <b>${s.size}</b><br>
+Account status: <b style="color:#2ecc71">${s.size<3?'Good standing ✅':'Under review ⚠️'}</b><br><br>
+3 confirmed reports will give a warning, 5 will restrict your account, and more can disable it.</p>`)};
+privacyPage=function(){openPage('Privacy',`
+<div class="setRow">🔒 Private account <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.private?'checked':''} onchange="setPrivacy(this.checked)"></div>
+<p class="small" style="padding:0 16px;line-height:1.6">When your account is private, only your followers can see your posts and stories.</p>
+<div class="setRow" onclick="myList('closeFriends','Close Friends')">🟢 Close Friends</div>
+<div class="setRow" onclick="myList('blocked','Blocked')">🚫 Blocked</div>
+<div class="setRow" onclick="myList('muted','Muted')">🔇 Muted</div>
+<div class="setRow" onclick="myList('restricted','Restricted')">👁️ Restricted</div>`)};
+setPrivacy=async function(v){myData.private=v;await db.collection('users').doc(me.uid).update({private:v});
+alert(v?'Your account is now private 🔒':'Your account is now public 🌍')};
+editNote=async function(){let n=prompt('Write your note. It will show for 24 hours.',myData.note||'');if(n===null)return;
+myData.note=n;await db.collection('users').doc(me.uid).update({note:n,noteAt:Date.now()});renderMe();alert('Note shared 💭')};
+myList=async function(col,title){let s=await db.collection('users').doc(me.uid).collection(col).get();let h='';
+s.forEach(d=>{h+=`<div class="msgRow"><div style="flex:1"><b>${d.data().name||'user'}</b></div>
+<button class="greyBtn" style="flex:none;padding:8px 14px" onclick="removeFromList('${col}','${d.id}')">Remove</button></div>`});
+openPage(title,h||'<p class="small">No one here yet.</p>')};
+window.addEventListener('load',function(){setTimeout(function(){
+document.querySelectorAll('.setRow').forEach(function(r){
+if(r.innerText.includes('Note badlo'))r.innerHTML='💭 Edit note <span style="margin-left:auto">›</span>';});},1500)});
+</script>
+<!-- V13 ENGLISH FIX END -->
+<!-- NOVAGRAM V13 PART 2 -->
+<script>
+async function contentMenu(id,uid){let d=await db.collection('posts').doc(id).get(),p=d.data()||{};
+let kind=p.type==='reel'?'reel':'post';
+novaSheetBox.innerHTML=`
+<div style="width:44px;height:5px;background:#666;border-radius:9px;margin:6px auto 12px"></div>
+<div style="padding:4px 20px 12px;border-bottom:1px solid #333">
+<b style="font-size:17px">About this ${kind}</b>
+<p class="small" style="margin-top:5px;line-height:1.5">${p.text?p.text.slice(0,90):'No caption'}${p.text&&p.text.length>90?'...':''}</p></div>
+<div class="novaRow" onclick="askNova('${id}')">✨ Ask Nova AI...</div>
+${p.songName?`<div class="novaRow">🎵 ${p.songName}<div class="small">Audio</div></div>`:''}
+<div class="novaRow" onclick="whySeeing('${uid}')">ℹ️ Why you're seeing this</div>
+<div class="novaRow" onclick="setInterest('${id}','${uid}',true)">⭐ Interested</div>
+<div class="novaRow" onclick="setInterest('${id}','${uid}',false)">🚫 Not interested</div>
+${uid===me.uid?`<div class="novaRow" onclick="closeSheet();db.collection('posts').doc('${id}').update({archived:true})">🗂️ Archive</div>
+<div class="novaRow" style="color:#ff3040" onclick="deletePost('${id}')">🗑️ Delete</div>`
+:`<div class="novaRow" style="color:#ff3040" onclick="reportThing('${kind}','${id}','${uid}')">⚠️ Report</div>`}
+<div class="novaRow" onclick="managePrefs()">⚙️ Manage content preferences</div>
+<div class="novaRow" onclick="closeSheet()">Cancel</div>`;
+novaSheet.style.display='flex'}
+postMenu=function(id,uid){contentMenu(id,uid)};
+async function setInterest(id,uid,yes){closeSheet();
+await db.collection('users').doc(me.uid).collection('interests').doc(id).set({uid:uid,interested:yes,at:Date.now()});
+alert(yes?'Got it. You will see more like this ⭐':'Got it. You will see less like this 🚫')}
+function whySeeing(uid){closeSheet();openPage("Why you're seeing this",`
+<p style="line-height:1.8;color:#ddd">You are seeing this because:<br><br>
+• ${uid===me.uid?'You posted it':'You follow this account or interacted with similar content'}<br>
+• It is popular with people who like similar posts<br>
+• It was posted recently<br><br>
+Tap <b>Interested</b> to see more like this, or <b>Not interested</b> to see less.</p>`)}
+async function askNova(id){closeSheet();let d=await db.collection('posts').doc(id).get(),p=d.data()||{};
+let q=prompt('Ask Nova AI about this post');if(!q)return;
+let a=p.text?('This post is about: '+p.text):'This post has no caption, so I can only see the photo or video.';
+if(q.toLowerCase().includes('song')||q.toLowerCase().includes('audio'))
+a=p.songName?('The audio used is '+p.songName+'.'):'No audio was added to this post.';
+if(q.toLowerCase().includes('who'))a='This was posted by @'+cleanName(p.username||p.name||'user')+'.';
+openPage('Nova AI',`<p style="line-height:1.8"><b>You:</b> ${q}<br><br><b>✨ Nova AI:</b> ${a}</p>`)}
+function managePrefs(){closeSheet();let pr=myData.prefs||{};
+openPage('Manage content preferences',`
+<div class="setRow">Sensitive content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.sensitive?'checked':''} onchange="savePref('sensitive',this.checked)"></div>
+<p class="small" style="padding:0 16px">Show more sensitive content in Explore and Reels.</p>
+<div class="setRow">Suggested content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.suggested===false?'':'checked'} onchange="savePref('suggested',this.checked)"></div>
+<p class="small" style="padding:0 16px">Show posts from accounts you do not follow.</p>
+<div class="setRow">Political content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.political?'checked':''} onchange="savePref('political',this.checked)"></div>
+<p class="small" style="padding:0 16px">Show political content in recommendations.</p>`)}
+async function savePref(k,v){myData.prefs=myData.prefs||{};myData.prefs[k]=v;
+await db.collection('users').doc(me.uid).update({prefs:myData.prefs});alert('Preference saved ✅')}
+/* ONE VIEW */
+let oneViewInput=document.createElement('input');oneViewInput.type='file';oneViewInput.accept='image/*';oneViewInput.className='hide';
+document.body.appendChild(oneViewInput);
+oneViewInput.onchange=async function(){let img=await to64(oneViewInput.files[0]);
+if(img==='BIG')return alert('Photo is too large.');
+if(!img||!chatId)return;
+let mode=confirm('Send as View once?\n\nOK = View once (disappears after opening)\nCancel = Allow replay');
+await db.collection('chats').doc(chatId).collection('messages').add({uid:me.uid,type:'photo',image:img,
+viewOnce:mode,viewedBy:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+notify(chatUid,'sent you a photo 📷');oneViewInput.value=''};
+async function openOneView(mid,img,once,uid){openPage('Photo',`<img src="${img}" style="width:100%;border-radius:14px">
+${once?'<p class="small" style="margin-top:10px">👁️ View once. This photo has now disappeared from the chat.</p>':''}`);
+if(once&&uid!==me.uid)await db.collection('chats').doc(chatId).collection('messages').doc(mid).update({image:'',opened:true})}
+var oldOpenChat=openChat;
+openChat=function(uid,name,photo){chatUid=uid;chatName.innerText=cleanName(name);
+chatPhoto.src=photo||'https://via.placeholder.com/80';
+chatId=[me.uid,uid].sort().join('_');show('chat');
+db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
+s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
+if(m.type==='photo'){h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
+<span class="${mine?'bubbleMe':'bubbleThem'}" style="cursor:pointer" onclick="openOneView('${d.id}','${m.image||''}',${!!m.viewOnce},'${m.uid}')">
+${m.opened&&!mine?'👁️ Opened':(m.viewOnce?'👁️ Photo · View once':'🖼️ Photo')}</span></div>`}
+else h+=`<div style="text-align:${mine?'right':'left'};margin:7px"><span class="${mine?'bubbleMe':'bubbleThem'}">${m.text||''}</span></div>`});
+msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})};
+window.addEventListener('load',function(){setTimeout(function(){
+let bar=document.querySelector('.chatInput');
+if(bar&&!document.getElementById('oneViewBtn')){let b=document.createElement('span');
+b.id='oneViewBtn';b.innerText='👁️';b.style.cssText='font-size:22px;cursor:pointer';
+b.onclick=function(){oneViewInput.click()};bar.appendChild(b)}},1500)});
+</script>
+<!-- V13 PART 2 END -->
 </body></html>
