@@ -598,4 +598,101 @@ var saved=localStorage.getItem('novaLang')||'en';
 if(saved!=='en')applyFullLang(saved);}
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<!-- NOVAGRAM V13 PART 1 -->
+<style>
+#novaSheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end}
+#novaSheetBox{background:#262626;width:100%;border-radius:22px 22px 0 0;padding:10px 0 24px;max-height:82vh;overflow:auto}
+.novaRow{padding:15px 20px;font-size:16px;cursor:pointer;border-bottom:1px solid #333}
+.novaRow:active{background:#333}
+#novaPage{position:fixed;inset:0;background:#000;z-index:210;display:none;overflow:auto;padding:16px}
+</style>
+<div id="novaSheet" onclick="if(event.target===this)closeSheet()"><div id="novaSheetBox"></div></div>
+<div id="novaPage"></div>
+<script>
+function openSheet(rows){novaSheetBox.innerHTML='<div style="width:44px;height:5px;background:#666;border-radius:9px;margin:6px auto 12px"></div>'+rows.map(r=>`<div class="novaRow" style="color:${r[2]||'#fff'}" onclick="${r[1]}">${r[0]}</div>`).join('');novaSheet.style.display='flex'}
+function closeSheet(){novaSheet.style.display='none'}
+function openPage(title,html){novaPage.innerHTML=`<div style="display:flex;align-items:center;gap:16px;margin-bottom:16px"><span style="font-size:26px;cursor:pointer" onclick="novaPage.style.display='none'">←</span><b style="font-size:19px">${title}</b></div>`+html;novaPage.style.display='block'}
+async function reportThing(type,id,uid){
+let reasons=['Gali galauj / pareshan karna','Dhamki','Gandi photo ya video','Nakli account','Dhokha / fraud','Spam','Meri photo bina ijazat'];
+openSheet(reasons.map(r=>[r,`sendReport('${type}','${id}','${uid}','${r}')`]).concat([['Cancel','closeSheet()']]))}
+async function sendReport(type,id,uid,reason){closeSheet();
+await db.collection('reports').add({type:type,targetId:id,targetUid:uid,reason:reason,by:me.uid,byName:myData.username,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+alert('Report bhej di gayi. Tumhara naam samne wale ko nahi dikhega.')}
+async function blockUser(uid,name){closeSheet();if(!confirm(name+' ko block karna hai? Wo tumhe message, call aur profile nahi dekh payega.'))return;
+await db.collection('users').doc(me.uid).collection('blocked').doc(uid).set({name:name,at:Date.now()});
+alert(name+' block ho gaya 🚫')}
+async function muteUser(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('muted').doc(uid).set({name:name,at:Date.now()});
+alert(name+' mute ho gaya 🔇 Uski post aur story kam dikhegi.')}
+async function restrictUser(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('restricted').doc(uid).set({name:name,at:Date.now()});
+alert(name+' restrict ho gaya. Uske comment sirf use dikhenge.')}
+async function closeFriend(uid,name){closeSheet();
+await db.collection('users').doc(me.uid).collection('closeFriends').doc(uid).set({name:name,at:Date.now()});
+alert(name+' Close Friends me jud gaya 🟢')}
+function userMenu(uid,name){openSheet([
+['🟢 Close Friends me dalo',`closeFriend('${uid}','${name}')`],
+['🔇 Mute karo',`muteUser('${uid}','${name}')`],
+['👁️ Restrict karo',`restrictUser('${uid}','${name}')`],
+['🚫 Block karo',`blockUser('${uid}','${name}')`,'#ff3040'],
+['⚠️ Report karo',`reportThing('user','${uid}','${uid}')`,'#ff3040'],
+['Cancel','closeSheet()']])}
+var oldPostMenu=postMenu;
+postMenu=function(id,uid){
+if(uid===me.uid){openSheet([
+['🗂️ Archive karo',`closeSheet();db.collection('posts').doc('${id}').update({archived:true})`],
+['✏️ Caption badlo',`editCaption('${id}')`],
+['🗑️ Post delete karo',`deletePost('${id}')`,'#ff3040'],
+['Cancel','closeSheet()']]);return}
+openSheet([
+['🔖 Save karo',`closeSheet();savePost('${id}')`],
+['👤 Is bande ke option',`userMenu('${uid}','user')`],
+['⚠️ Report karo',`reportThing('post','${id}','${uid}')`,'#ff3040'],
+['Cancel','closeSheet()']])};
+async function editCaption(id){closeSheet();let d=await db.collection('posts').doc(id).get();
+let t=prompt('Caption badlo',d.data().text||'');if(t===null)return;
+await db.collection('posts').doc(id).update({text:t});alert('Caption badal gaya')}
+async function deletePost(id){closeSheet();if(!confirm('Post hamesha ke liye delete karna hai?'))return;
+await db.collection('posts').doc(id).delete();alert('Post delete ho gaya')}
+function guidelines(){openPage('Community Guidelines',`
+<p style="line-height:1.7;color:#ddd">Novagram par sabka swagat hai, bas ye rule sabke liye hain:</p><br>
+<p style="line-height:1.9">1. Gali, dhamki aur kisi ko pareshan karna mana hai.<br>
+2. Gandi photo/video aur bachcho se judi galat cheez bilkul mana hai, account turant band hoga.<br>
+3. Dusre ki photo/video bina ijazat mat dalo.<br>
+4. Nakli account, dhokha aur spam mana hai.<br>
+5. AI se bani photo par AI likhna lazmi hai.<br>
+6. Galat khabar failana mana hai.<br><br>
+<b>Rule toda to kya hoga?</b><br>
+Pehle warning, fir kuch din post/message band, baar baar kiya to account band. Band hone par appeal karne ka mauka milega.</p>`)}
+async function accountStatus(){let s=await db.collection('reports').where('targetUid','==',me.uid).get();
+openPage('Account Status',`<p style="line-height:1.8">Tumhare khilaf report: <b>${s.size}</b><br>
+Account ki halat: <b style="color:#2ecc71">${s.size<3?'Thik hai ✅':'Jaach chal rahi hai ⚠️'}</b><br><br>
+3 report sahi nikli to warning, 5 par kuch din ki bandi, uske baad account band ho sakta hai.</p>`)}
+async function myList(col,title){let s=await db.collection('users').doc(me.uid).collection(col).get();let h='';
+s.forEach(d=>{h+=`<div class="msgRow"><div style="flex:1"><b>${d.data().name||'user'}</b></div>
+<button class="greyBtn" style="flex:none;padding:8px 14px" onclick="removeFromList('${col}','${d.id}')">Hatao</button></div>`});
+openPage(title,h||'<p class="small">Yaha abhi koi nahi hai.</p>')}
+async function removeFromList(col,id){await db.collection('users').doc(me.uid).collection(col).doc(id).delete();myList(col,col)}
+function privacyPage(){openPage('Privacy',`
+<div class="setRow">🔒 Private account <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.private?'checked':''} onchange="setPrivacy(this.checked)"></div>
+<p class="small" style="padding:0 16px;line-height:1.6">Private karne par sirf tumhare follower tumhari post aur story dekh payenge.</p>
+<div class="setRow" onclick="myList('closeFriends','Close Friends')">🟢 Close Friends</div>
+<div class="setRow" onclick="myList('blocked','Blocked')">🚫 Blocked</div>
+<div class="setRow" onclick="myList('muted','Muted')">🔇 Muted</div>
+<div class="setRow" onclick="myList('restricted','Restricted')">👁️ Restricted</div>`)}
+async function setPrivacy(v){myData.private=v;await db.collection('users').doc(me.uid).update({private:v});
+alert(v?'Account private ho gaya 🔒':'Account public ho gaya 🌍')}
+async function editNote(){let n=prompt('Apna note likho, 24 ghante dikhega',myData.note||'');if(n===null)return;
+myData.note=n;await db.collection('users').doc(me.uid).update({note:n,noteAt:Date.now()});renderMe();alert('Note lag gaya 💭')}
+window.addEventListener('load',function(){setTimeout(function(){
+let st=document.getElementById('page-settings');
+if(st){let d=document.createElement('div');
+d.innerHTML=`<div class="section">Novagram V13</div>
+<div class="setRow" onclick="privacyPage()">🔐 Privacy <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="accountStatus()">✅ Account Status <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="editNote()">💭 Note badlo <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="guidelines()">📜 Community Guidelines <span style="margin-left:auto">›</span></div>`;
+st.appendChild(d)}},1200)});
+</script>
+<!-- V13 PART 1 END -->
 </body></html>
