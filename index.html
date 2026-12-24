@@ -1,80 +1,227 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Novagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,Arial}body{background:#000;color:#fff;padding-bottom:65px}
-header{position:sticky;top:0;background:#000;padding:10px 16px;border-bottom:1px solid #222;z-index:9;display:flex;justify-content:space-between}
-.logo{font-size:30px;font-weight:bold;background:linear-gradient(45deg,#FFD700,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.card{max-width:500px;margin:12px auto;background:#0a0a0a;border:1px solid #222;border-radius:16px;padding:16px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#111;border:1px solid #333;color:#fff;border-radius:10px;font-family:Arial}
-button{background:linear-gradient(45deg,#a855f7,#ec4899);color:#fff;border:none;padding:9px 13px;border-radius:10px;font-weight:bold;cursor:pointer}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px;font-size:24px;z-index:9}
-.nav span{cursor:pointer}.hide{display:none}.small{color:#aaa;font-size:13px;font-family:Arial}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#333;vertical-align:middle}
-.storybar{display:flex;gap:14px;overflow-x:auto;padding:12px}.story{text-align:center;font-size:12px}
-.story img{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#FFD700,#ec4899);object-fit:cover}
-.post{border-bottom:1px solid #222;padding:14px 0}.post img.main{width:100%;border-radius:12px;margin:8px 0}
-.reel{height:82vh;scroll-snap-align:start;position:relative;background:#111;border-radius:16px;margin:10px auto;max-width:500px;overflow:hidden}
-.reel video{width:100%;height:100%;object-fit:cover}.reelInfo{position:absolute;bottom:16px;left:14px;text-shadow:0 1px 5px #000}
-.reelBtns{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:16px;font-size:26px;text-align:center}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}.grid img{width:100%;height:120px;object-fit:cover}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Arial}body{background:#000;color:#fff;padding-bottom:62px}
+button{cursor:pointer;border:none}input,textarea,select{outline:none}
+.logo{font-family:'Grand Hotel',cursive;font-size:40px;line-height:1}
+.top{position:sticky;top:0;background:#000;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+.icon{font-size:26px;background:none;color:#fff;position:relative}.dot{position:absolute;top:2px;right:0;width:9px;height:9px;background:#ff3040;border-radius:50%}
+.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #262626;display:flex;justify-content:space-around;align-items:center;z-index:30;font-size:25px}
+.nav span{cursor:pointer}.nav img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.hide{display:none!important}.small{color:#a8a8a8;font-size:13px}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.story{text-align:center;font-size:12px;min-width:68px;cursor:pointer}
+.ring{width:68px;height:68px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.ring img,.plainRing img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #000;background:#262626}
+.plainRing{width:68px;height:68px;border-radius:50%;position:relative}
+.plus{position:absolute;bottom:0;right:0;background:#0095f6;border:3px solid #000;width:22px;height:22px;border-radius:50%;font-weight:bold}
+.post{padding-bottom:14px;border-bottom:1px solid #1a1a1a}
+.postHead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.postHead .ring{width:40px;height:40px;padding:2px}
+.followBtn{background:#262626;color:#fff;padding:7px 14px;border-radius:8px;font-weight:600;margin-left:auto}
+.postImg{width:100%;max-height:560px;object-fit:cover;background:#111}
+.actions{display:flex;gap:16px;padding:10px 12px;font-size:26px}.actions span{cursor:pointer}.actions .right{margin-left:auto}
+.pad{padding:0 12px}
+.searchBox{background:#262626;border-radius:24px;padding:11px 16px;color:#a8a8a8;display:flex;gap:8px;align-items:center;flex:1}
+.searchBox input{background:none;border:none;color:#fff;width:100%;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}.grid .cell{position:relative;height:135px;background:#111}
+.grid img,.grid video{width:100%;height:100%;object-fit:cover}.views{position:absolute;bottom:6px;left:7px;font-size:13px;font-weight:bold;text-shadow:0 1px 4px #000}
+.reelWrap{height:calc(100vh - 58px);overflow-y:auto;scroll-snap-type:y mandatory}
+.reel{height:calc(100vh - 58px);scroll-snap-align:start;position:relative;background:#111}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reelBtns{position:absolute;right:10px;bottom:76px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:27px}
+.reelBtns small{display:block;font-size:12px;font-weight:bold}
+.reelInfo{position:absolute;left:12px;bottom:22px;right:76px;text-shadow:0 1px 5px #000}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#262626;vertical-align:middle}
+.blueBtn{background:#0095f6;color:#fff;padding:8px 18px;border-radius:9px;font-weight:bold}
+.greyBtn{background:#262626;color:#fff;padding:9px;border-radius:9px;font-weight:600;flex:1}
+.card{max-width:520px;margin:auto}.auth{max-width:400px;margin:50px auto;padding:24px;text-align:center}
+.auth input{width:100%;padding:13px;margin:7px 0;background:#121212;border:1px solid #363636;color:#fff;border-radius:8px}
+.auth button{width:100%;padding:12px;margin-top:8px;border-radius:9px;background:#0095f6;color:#fff;font-weight:bold}
+.setRow{display:flex;align-items:center;gap:16px;padding:15px 16px;font-size:16px;cursor:pointer}
+.section{padding:18px 16px 6px;color:#a8a8a8;font-size:14px}
+.msgRow{display:flex;align-items:center;gap:13px;padding:9px 16px;cursor:pointer}
+.bubbleMe{background:linear-gradient(45deg,#7b2ff7,#c13584);padding:9px 14px;border-radius:20px;display:inline-block;max-width:75%}
+.bubbleThem{background:#262626;padding:9px 14px;border-radius:20px;display:inline-block;max-width:75%}
+.chatInput{display:flex;align-items:center;gap:10px;background:#262626;border-radius:26px;padding:6px 8px 6px 14px;margin:10px}
+.chatInput input{flex:1;background:none;border:none;color:#fff;font-size:15px}
+.camera{height:calc(100vh - 58px);background:#000;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;overflow:hidden}
+#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
+.shutter{width:76px;height:76px;border:5px solid #fff;border-radius:50%;background:rgba(255,255,255,.25);position:relative;z-index:2}
+.tabs{display:flex;justify-content:center;gap:28px;font-weight:bold;position:relative;z-index:2}
+.tabs span{opacity:.55;cursor:pointer;padding:6px}.tabs .on{opacity:1;border-bottom:2px solid #fff}
+.discover{display:flex;gap:12px;overflow-x:auto;padding:12px;scrollbar-width:none}
+.dCard{min-width:150px;background:#121212;border:1px solid #262626;border-radius:14px;padding:16px;text-align:center}
+.noteBubble{background:#262626;border-radius:14px;padding:7px 10px;font-size:12px;display:inline-block;max-width:110px}
+.callScreen{position:fixed;inset:0;background:#000;z-index:99;text-align:center}
+#remoteVideo{width:100%;height:100%;object-fit:cover;background:#111}
+#localVideo{position:absolute;right:14px;top:70px;width:110px;height:160px;object-fit:cover;border-radius:14px;border:2px solid #fff;background:#262626}
+.callBtns{position:absolute;bottom:36px;left:0;right:0;display:flex;justify-content:center;gap:26px;font-size:28px}
+.callBtns button{width:62px;height:62px;border-radius:50%;background:#262626;color:#fff;font-size:26px}
 </style></head><body>
-<header><div class="logo">Novagram</div><div style="font-size:22px"><span onclick="show('chat')">💬</span></div></header>
 
-<div id="auth" class="card"><h2 style="text-align:center" class="logo">N NOVAGRAM</h2><p class="small" style="text-align:center">LUXURY • INNOVATION • BEYOND</p>
-<input id="name" placeholder="Your Name"><input id="email" placeholder="Email Address"><input id="pass" type="password" placeholder="Password">
-<button style="width:100%" onclick="signup()">Create Account</button><button style="width:100%;margin-top:8px;background:#222" onclick="login()">Sign In</button></div>
+<div id="auth" class="auth"><div class="logo" style="font-size:64px">Novagram</div>
+<input id="name" placeholder="Full Name"><input id="username" placeholder="Username">
+<input id="email" placeholder="Email Address"><input id="pass" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button><button style="background:#262626" onclick="login()">Log In</button>
+<p class="small" style="margin-top:18px">from<br><b style="color:#fff;font-size:16px">Nova</b></p></div>
 
 <div id="app" class="hide">
-<div id="page-home"><div class="storybar" id="stories"></div><div class="card"><h3>Home Feed</h3><div id="feed"></div></div></div>
-<div id="page-reels" class="hide"><div id="reels" style="scroll-snap-type:y mandatory;overflow-y:auto;height:84vh"></div></div>
-<div id="page-post" class="hide"><div class="card"><h3>Create New</h3>
-<select id="type"><option value="post">Photo Post</option><option value="reel">Reel Video</option><option value="story">Story</option></select>
-<textarea id="postText" placeholder="Write a caption..."></textarea><input type="file" id="postFile" accept="image/*,video/*">
-<button style="width:100%" onclick="createPost()">Share</button></div></div>
-<div id="page-explore" class="hide"><div class="card"><h3>Explore</h3><div class="grid" id="explore"></div><h3 style="margin-top:16px">Connect with People</h3><div id="users"></div></div></div>
-<div id="page-chat" class="hide"><div class="card"><h3 id="chatTitle">Messages</h3><div id="msgs" style="height:320px;overflow:auto"></div><input id="msgInput" placeholder="Write a message..."><button style="width:100%" onclick="sendMsg()">Send Message</button></div></div>
-<div id="page-profile" class="hide"><div class="card" style="text-align:center"><h3>My Profile</h3><img id="myPhoto" class="avatar" style="width:90px;height:90px"><h2 id="myName"></h2><p id="myBio" class="small"></p><p id="stats"></p>
-<input id="bio" placeholder="Write your biography"><input type="file" id="photoFile" accept="image/*"><button onclick="saveProfile()">Save Profile</button> <button onclick="logout()" style="background:#222">Sign Out</button>
-<h3 style="text-align:left;margin-top:14px">My Posts</h3><div class="grid" id="myGrid"></div></div></div>
-<div class="nav"><span onclick="show('home')">🏠</span><span onclick="show('reels')">🎬</span><span onclick="show('post')">➕</span><span onclick="show('explore')">🔍</span><span onclick="show('profile')">👤</span></div>
+<div id="page-home">
+<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><div class="logo">Novagram</div>
+<button class="icon" onclick="show('notifications')">♡<span class="dot" id="notifDot"></span></button></div>
+<div class="stories" id="stories"></div><div id="feed" class="card"></div></div>
+
+<div id="page-notifications" class="hide">
+<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('home')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Notifications</b></div>
+<div id="notifList"></div></div>
+
+<div id="page-saved" class="hide">
+<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Saved</b></div>
+<div class="grid" id="savedGrid"></div></div>
+
+<div id="page-archive" class="hide">
+<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Archive</b></div>
+<div class="grid" id="archiveGrid"></div><p class="pad small" style="padding-top:12px">Archived posts are hidden from your profile. Tap a post to bring it back.</p></div>
+
+<div id="page-reels" class="hide"><div class="reelWrap" id="reels"></div></div>
+
+<div id="page-explore" class="hide">
+<div style="display:flex;gap:12px;padding:10px 14px;align-items:center">
+<div class="searchBox" onclick="show('search')">🔍 <span>Search with Nova AI</span></div>
+<span style="font-size:24px;cursor:pointer" onclick="show('saved')">🔖</span></div>
+<div class="grid" id="exploreGrid"></div></div>
+
+<div id="page-search" class="hide">
+<div style="display:flex;gap:12px;padding:10px 14px;align-items:center"><span style="font-size:26px;cursor:pointer" onclick="show('explore')">←</span>
+<div class="searchBox">🔍 <input id="searchInput" placeholder="Search with Nova AI" oninput="searchUsers()"></div></div>
+<div style="display:flex;justify-content:space-between;padding:14px 16px"><b>Recent</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
+<div id="searchResults"></div></div>
+
+<div id="page-messages" class="hide">
+<div class="top"><span></span><b style="font-size:19px"><span id="dmUser">novagram</span> ⌄<span style="color:#ff3040"> ●</span></b><span style="font-size:23px">✎</span></div>
+<div style="padding:6px 14px"><div class="searchBox">🔍 <span>Search or ask Nova AI</span></div></div>
+<div class="stories"><div class="story"><div class="noteBubble">Make this space yours...</div><div class="plainRing"><img id="notePhoto"><span class="plus">+</span></div>Your note<br><span class="small">Location off</span></div>
+<div class="story"><div class="plainRing"><img src="https://images.unsplash.com/photo-1524661136-423995f22d0b?w=200"></div><br>Map</div></div>
+<div style="display:flex;justify-content:space-between;padding:8px 16px"><b>Messages</b><span style="color:#0095f6;font-weight:bold">Requests</span></div>
+<div id="chatList"></div>
+<div style="padding:16px"><b>Accounts to follow</b><br><span class="small">Suggested for you</span></div><div id="suggestList"></div></div>
+
+<div id="page-chat" class="hide">
+<div class="top" style="border-bottom:1px solid #262626"><span style="font-size:26px;cursor:pointer" onclick="show('messages')">←</span>
+<div style="flex:1;margin-left:12px"><img id="chatPhoto" class="avatar" style="width:36px;height:36px"> <b id="chatName"></b> ›</div>
+<span style="font-size:22px"><span style="cursor:pointer" onclick="startCall(false)">📞</span> &nbsp; <span style="cursor:pointer" onclick="startCall(true)">🎥</span></span></div>
+<div id="msgs" style="height:calc(100vh - 190px);overflow:auto;padding:14px"></div>
+<div class="chatInput"><span style="font-size:24px;cursor:pointer" onclick="show('create');startCamera()">📷</span><input id="msgInput" placeholder="Message...">
+<span style="font-size:22px">🎤 🖼️ 😀</span><button class="blueBtn" style="border-radius:50%;padding:8px 11px" onclick="sendMsg()">➤</button></div></div>
+
+<div id="page-profile" class="hide">
+<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><b style="font-size:19px"><span id="profUser">username</span> ⌄</b>
+<button class="icon" onclick="show('settings')">☰<span class="dot"></span></button></div>
+<div style="display:flex;align-items:center;gap:26px;padding:8px 18px">
+<div style="text-align:center"><div class="noteBubble" id="noteText">Can't decide...</div><br>
+<img id="profPhoto" onclick="changePhoto()" style="width:86px;height:86px;border-radius:50%;object-fit:cover;background:#262626;cursor:pointer">
+<input type="file" id="photoInput" accept="image/*" class="hide"></div>
+<div style="display:flex;gap:30px;text-align:center;flex:1;justify-content:space-around">
+<div><b id="postCount">0</b><br><span class="small">posts</span></div>
+<div><b id="followerCount">0</b><br><span class="small">followers</span></div>
+<div><b id="followingCount">0</b><br><span class="small">following</span></div></div></div>
+<div style="padding:6px 18px"><b id="profName"></b><p id="profBio" style="font-style:italic;margin:3px 0"></p>
+<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="playMySong()">▷ <span id="mySongName">Nova Music</span></button>
+<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="editProfile()">＋ Add</button></div>
+<div style="display:flex;gap:8px;padding:12px 16px"><button class="greyBtn" onclick="editProfile()">Edit profile</button>
+<button class="greyBtn" onclick="shareProfile()">Share profile</button></div>
+<div style="display:flex;justify-content:space-between;padding:4px 16px"><b>Discover people</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
+<div class="discover" id="discover"></div>
+<div style="display:flex;border-top:1px solid #262626"><div style="flex:1;text-align:center;padding:11px;border-bottom:2px solid #fff;font-size:22px">▦</div>
+<div style="flex:1;text-align:center;padding:11px;font-size:22px;opacity:.6;cursor:pointer" onclick="show('saved')">🔖</div></div>
+<div class="grid" id="myGrid"></div></div>
+
+<div id="page-settings" class="hide">
+<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('profile')">←</span><b style="font-size:19px;flex:1;margin-left:16px">Settings and activity</b></div>
+<div style="padding:8px 14px"><div class="searchBox">🔍 <span>Search</span></div></div>
+<div class="section">Your account</div>
+<div class="setRow">👤 <div><div>Nova Account</div><div class="small">Password, security, personal details</div></div><span style="margin-left:auto">›</span></div>
+<div class="section">How you use Novagram</div>
+<div class="setRow" onclick="show('saved')">🔖 Saved <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="show('archive')">🗂️ Archive <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="show('notifications')">🕐 Your activity <span style="margin-left:auto">›</span></div>
+<div class="setRow" onclick="show('notifications')">🔔 Notifications <span style="margin-left:auto">›</span></div>
+<div class="section">Who can see your content</div>
+<div class="setRow">🔒 Profile privacy <span class="small" style="margin-left:auto">Public</span> ›</div>
+<div class="setRow">🟢 Close Friends <span style="margin-left:auto">›</span></div>
+<div class="setRow">🚫 Blocked <span style="margin-left:auto">›</span></div>
+<div class="section">How others can interact with you</div>
+<div class="setRow" onclick="show('messages')">💬 Messages and story replies <span style="margin-left:auto">›</span></div>
+<div class="setRow">💭 Comments <span style="margin-left:auto">›</span></div>
+<div class="setRow">⭐ Favorites <span style="margin-left:auto">›</span></div>
+<div class="setRow">🔇 Muted <span style="margin-left:auto">›</span></div>
+<div class="section">Also from Nova</div>
+<div class="setRow">✨ Novagram Plus <span style="margin-left:auto">›</span></div>
+<div class="setRow">◆ Nova One <span style="margin-left:auto">›</span></div>
+<div class="section">Login</div>
+<div class="setRow" style="color:#0095f6">Add profile</div>
+<div class="setRow" style="color:#ff3040" onclick="logout()">Log out</div></div>
+
+<div id="page-create" class="hide"><div class="camera">
+<video id="camVideo" autoplay playsinline muted></video>
+<div style="display:flex;justify-content:space-between;font-size:26px;position:relative;z-index:2;text-shadow:0 1px 5px #000">
+<span style="cursor:pointer" onclick="stopCamera();show('home')">×</span>
+<span id="flashBtn" style="cursor:pointer" onclick="toggleFlash()">⚡</span><span>⚙️</span></div>
+<div style="position:absolute;left:16px;top:110px;display:flex;flex-direction:column;gap:24px;font-size:22px;z-index:2;text-shadow:0 1px 5px #000">
+<span>Aa</span><span>∞</span><span>▦</span><span>⌄</span></div>
+<div style="text-align:center;position:relative;z-index:2">
+<img id="previewImg" class="hide" style="width:180px;height:180px;object-fit:cover;border-radius:16px;border:2px solid #fff">
+<textarea id="caption" placeholder="Write a caption..." style="width:88%;background:rgba(38,38,38,.92);border:none;color:#fff;border-radius:14px;padding:12px;margin-top:8px"></textarea>
+<select id="songSelect" style="width:88%;background:rgba(38,38,38,.92);color:#fff;border:none;border-radius:12px;padding:11px;margin-top:7px">
+<option value="">🎵 No music</option>
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3|Nova Song 1">🎵 Nova Song 1</option>
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3|Nova Song 2">🎵 Nova Song 2</option>
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3|Nova Song 3">🎵 Nova Song 3</option>
+<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3|Nova Song 9">🎵 Nova Song 9</option></select>
+<input type="file" id="fileInput" accept="image/*,video/*" style="margin:10px;color:#fff"></div>
+<div style="position:relative;z-index:2">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
+<span style="font-size:28px;cursor:pointer" onclick="fileInput.click()">🖼️</span>
+<button class="shutter" onclick="capturePhoto()"></button>
+<span style="font-size:28px;cursor:pointer" onclick="flipCamera()">🔄</span></div>
+<button class="blueBtn" style="width:100%;margin-top:12px;padding:13px" onclick="createPost()">Share</button>
+<div class="tabs" style="margin-top:12px"><span id="tab-post" class="on" onclick="setType('post')">POST</span>
+<span id="tab-story" onclick="setType('story')">STORY</span><span id="tab-reel" onclick="setType('reel')">REEL</span></div>
+</div></div></div>
+
+<div class="nav">
+<span onclick="show('home')">⌂</span><span onclick="show('reels')">🎬</span>
+<span onclick="show('messages')">✈️</span><span onclick="show('explore')">🔍</span>
+<span onclick="show('profile')"><img id="navPhoto"></span></div>
 </div>
 
+<div id="callScreen" class="callScreen hide">
+<video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video>
+<div style="position:absolute;top:24px;left:0;right:0;text-shadow:0 1px 6px #000"><h2 id="callTitle">Calling...</h2><p id="callStatus" class="small" style="color:#ddd"></p></div>
+<div class="callBtns"><button onclick="toggleMute()" id="muteBtn">🎤</button>
+<button style="background:#ff3040" onclick="endCall()">📞</button>
+<button onclick="toggleCam()" id="camBtn">🎥</button></div></div>
+
+<audio id="songPlayer" loop></audio>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",authDomain:"novagram-4b844.firebaseapp.com",projectId:"novagram-4b844",storageBucket:"novagram-4b844.firebasestorage.app",messagingSenderId:"841264170403",appId:"1:841264170403:web:1d8de00b04d8f6f932c616"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myData={},chatId=null;
-function show(p){['home','reels','post','explore','chat','profile'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p))}
-async function signup(){try{let r=await auth.createUserWithEmailAndPassword(email.value,pass.value);await db.collection('users').doc(r.user.uid).set({name:name.value,email:email.value,bio:'',photo:'',followers:[]})}catch(e){alert(e.message)}}
+let me=null,myData={},allUsers=[],chatId=null,chatUid=null,postType='post';
+let camStream=null,facing='environment',flashOn=false,captured='';
+let pc=null,localStream=null,currentCallId=null,callUnsubs=[];
+const pages=['home','reels','explore','search','messages','chat','profile','settings','create','notifications','saved','archive'];
+function show(p){pages.forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));window.scrollTo(0,0);
+if(p!=='create')stopCamera()}
+function setType(t){postType=t;['post','story','reel'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===t))}
+async function signup(){try{let r=await auth.createUserWithEmailAndPassword(email.value,pass.value);
+await db.collection('users').doc(r.user.uid).set({name:name.value,username:username.value||name.value,email:email.value,bio:'',photo:'',followers:[],following:[],saved:[]})}catch(e){alert(e.message)}}
 async function login(){try{await auth.signInWithEmailAndPassword(email.value,pass.value)}catch(e){alert(e.message)}}
 function logout(){auth.signOut()}
-auth.onAuthStateChanged(async u=>{me=u;document.getElementById('auth').classList.toggle('hide',!!u);document.getElementById('app').classList.toggle('hide',!u);
-if(u){let d=await db.collection('users').doc(u.uid).get();myData=d.exists?d.data():{name:u.email};renderProfile();loadAll();loadUsers();}});
-function renderProfile(){myName.innerText=myData.name||'';myBio.innerText=myData.bio||'';myPhoto.src=myData.photo||'https://via.placeholder.com/90';stats.innerText=(myData.followers?myData.followers.length:0)+' Followers'}
-function to64(f){return new Promise(r=>{if(!f)return r('');if(f.size>900000)return r('BIG');let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)})}
-async function saveProfile(){let p=await to64(photoFile.files[0]);let d={bio:bio.value};if(p&&p!=='BIG')d.photo=p;await db.collection('users').doc(me.uid).update(d);myData={...myData,...d};renderProfile();alert('Your profile has been saved successfully.')}
-async function createPost(){let media=await to64(postFile.files[0]);if(media==='BIG')return alert('The file is too large. Please select a smaller photo or video.');
-await db.collection('posts').add({type:type.value,text:postText.value,image:media,uid:me.uid,name:myData.name,photo:myData.photo||'',likes:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Shared successfully.');show(type.value==='reel'?'reels':'home')}
-function loadAll(){db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{let feedH='',reelH='',storyH='',expH='',myH='';
-s.forEach(d=>{let p=d.data();
-if(p.type==='story'){storyH+=`<div class="story"><img src="${p.image||p.photo}"><br>${p.name}</div>`}
-else if(p.type==='reel'){reelH+=`<div class="reel"><video src="${p.image}" controls loop playsinline></video><div class="reelInfo"><b>@${p.name}</b><p>${p.text||''}</p></div><div class="reelBtns"><span onclick="likePost('${d.id}')">❤️<br><small>${p.likes?p.likes.length:0}</small></span><span onclick="sharePost()">↗</span></div></div>`}
-else{feedH+=`<div class="post"><img class="avatar" src="${p.photo||'https://via.placeholder.com/42'}"> <b>${p.name}</b><p style="margin:8px 0">${p.text||''}</p>${p.image?`<img class="main" src="${p.image}" ondblclick="likePost('${d.id}')">`:''}<div style="font-size:24px"><span onclick="likePost('${d.id}')">❤️</span> ${p.likes?p.likes.length:0} <span onclick="sharePost()">↗</span> 🔖</div><div id="c-${d.id}" class="small"></div><input id="ci-${d.id}" placeholder="Write a comment..."><button onclick="commentPost('${d.id}')">Post Comment</button></div>`;
-if(p.image)expH+=`<img src="${p.image}">`; if(p.uid===me.uid&&p.image)myH+=`<img src="${p.image}">`;}
-loadComments(d.id)});
-feed.innerHTML=feedH||'No posts available yet.';reels.innerHTML=reelH||'<div class="card">No reels available yet. Create your first reel.</div>';
-stories.innerHTML=`<div class="story" onclick="show('post')"><img src="${myData.photo||'https://via.placeholder.com/64'}"><br>Your Story</div>`+storyH;
-explore.innerHTML=expH;myGrid.innerHTML=myH;})}
-async function loadComments(id){db.collection('posts').doc(id).collection('comments').orderBy('createdAt').onSnapshot(s=>{let el=document.getElementById('c-'+id);if(el){let h='';s.forEach(d=>h+=`<p><b>${d.data().name}:</b> ${d.data().text}</p>`);el.innerHTML=h}})}
-async function commentPost(id){let t=document.getElementById('ci-'+id).value;if(t)await db.collection('posts').doc(id).collection('comments').add({text:t,name:myData.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
-async function likePost(id){let ref=db.collection('posts').doc(id),d=await ref.get(),l=d.data().likes||[];l=l.includes(me.uid)?l.filter(x=>x!==me.uid):[...l,me.uid];await ref.update({likes:l})}
-function sharePost(){navigator.clipboard.writeText(location.href);alert('Link copied successfully.')}
-function loadUsers(){db.collection('users').onSnapshot(s=>{let h='';s.forEach(d=>{if(d.id===me.uid)return;let u=d.data();h+=`<div class="post"><img class="avatar" src="${u.photo||'https://via.placeholder.com/42'}"> <b>${u.name}</b><br><button onclick="followUser('${d.id}')">Follow</button> <button onclick="openChat('${d.id}','${u.name}')">Message</button></div>`});users.innerHTML=h||'No other users yet. Invite your friends.'})}
-async function followUser(id){let ref=db.collection('users').doc(id),d=await ref.get(),f=d.data().followers||[];if(!f.includes(me.uid))f.push(me.uid);await ref.update({followers:f});alert('You are now following this person.')}
-function openChat(uid,name){chatTitle.innerText='Conversation with '+name;chatId=[me.uid,uid].sort().join('_');show('chat');
-db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<p style="text-align:${m.uid===me.uid?'right':'left'};margin:6px"><span style="background:${m.uid===me.uid?'#a855f7':'#222'};padding:8px 12px;border-radius:14px;display:inline-block">${m.text}</span></p>`});msgs.innerHTML=h})}
-async function sendMsg(){if(!chatId)return alert('Please select a person from Explore to start a conversation.');await db.collection('chats').doc(chatId).collection('messages').add({text:msgInput.value,uid:me.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});msgInput.value=''}
-</script></body></html>
+auth.onAuthStateChanged(async u=>{me=u;document.getElementById('auth').classList.toggle('hide',!!u);
+document.getElementById('app')
