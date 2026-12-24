@@ -947,4 +947,99 @@ d.innerHTML=`<div class="setRow" onclick="storyViewers()">👁️ Story viewers 
 st.appendChild(d)}},1600)});
 </script>
 <!-- V13 PART 3 END -->
+<!-- NOVAGRAM V13 PART 4 -->
+<script>
+/* MAP + LOCATION */
+function openMap(){openPage('Map',`
+<p style="line-height:1.7;color:#ddd">Share your location so your friends can see you on the map. Only people you follow can see it.</p><br>
+<div class="setRow">📍 Share my location <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.shareLocation?'checked':''} onchange="toggleLocation(this.checked)"></div>
+<div class="setRow" onclick="setLocationName()">🏙️ My location <span class="small" style="margin-left:auto">${myData.locationName||'Not set'}</span> ›</div>
+<br><b>Friends sharing location</b><div id="mapFriends" style="margin-top:10px"></div>`);
+let h='';allUsers.filter(u=>u.id!==me.uid&&u.shareLocation).forEach(u=>{
+h+=`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">📍 ${u.locationName||'Location shared'}</div></div>
+${u.lat?`<button class="blueBtn" onclick="window.open('https://www.google.com/maps?q=${u.lat},${u.lng}')">Open map</button>`:''}</div>`});
+document.getElementById('mapFriends').innerHTML=h||'<p class="small">No friend is sharing location yet.</p>'}
+async function toggleLocation(on){myData.shareLocation=on;
+if(on&&navigator.geolocation){navigator.geolocation.getCurrentPosition(async pos=>{
+myData.lat=pos.coords.latitude;myData.lng=pos.coords.longitude;
+await db.collection('users').doc(me.uid).update({shareLocation:true,lat:myData.lat,lng:myData.lng});
+alert('Location sharing on 📍')},async function(){
+await db.collection('users').doc(me.uid).update({shareLocation:true});
+alert('Location permission not given. Only your city name will show.')})}
+else{await db.collection('users').doc(me.uid).update({shareLocation:false});alert('Location sharing off')}}
+async function setLocationName(){let c=prompt('Your city or area',myData.locationName||'');if(c===null)return;
+myData.locationName=c;await db.collection('users').doc(me.uid).update({locationName:c});openMap()}
+/* MESSAGE REQUESTS */
+var oldSendMsg2=sendMsg;
+sendMsg=async function(){let text=msgInput.value;await oldSendMsg2();
+if(chatId&&chatUid){let following=(myData.following||[]).includes(chatUid);
+await db.collection('chats').doc(chatId).set({participants:[me.uid,chatUid],lastFrom:me.uid,
+lastText:text,request:!following,updatedAt:Date.now()},{merge:true})}};
+async function openRequests(){let h='';
+try{let s=await db.collection('chats').where('participants','array-contains',me.uid).where('request','==',true).get();
+s.forEach(d=>{let c=d.data();if(c.lastFrom===me.uid)return;
+let other=c.participants.find(x=>x!==me.uid),u=allUsers.find(x=>x.id===other)||{username:'user'};
+h+=`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">${c.lastText||'Wants to message you'}</div></div>
+<button class="blueBtn" onclick="acceptRequest('${d.id}','${other}','${u.username}','${u.photo||''}')">Accept</button>
+<button class="greyBtn" style="flex:none;padding:8px 12px" onclick="declineRequest('${d.id}')">Delete</button></div>`})}catch(e){}
+openPage('Message requests',h||'<p class="small" style="line-height:1.7">No message requests.<br><br>When someone you do not follow messages you, it will show here first.</p>')}
+async function acceptRequest(id,uid,name,photo){await db.collection('chats').doc(id).update({request:false});
+novaPage.style.display='none';openChat(uid,name,photo)}
+async function declineRequest(id){await db.collection('chats').doc(id).update({request:false,declined:true});openRequests()}
+/* NEW MESSAGE (PENCIL) */
+function newMessage(){openPage('New message',`
+<div class="searchBox" style="margin-bottom:12px">🔍 <input id="nmSearch" placeholder="Search" oninput="filterNewMessage()"></div>
+<div id="nmList"></div>`);filterNewMessage()}
+function filterNewMessage(){let q=(document.getElementById('nmSearch').value||'').toLowerCase();
+document.getElementById('nmList').innerHTML=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q))
+.map(u=>`<div class="msgRow" onclick="novaPage.style.display='none';groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}"><div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')}
+/* SWITCH ACCOUNT */
+function switchAccount(){let saved=JSON.parse(localStorage.getItem('novaAccounts')||'[]');
+if(myData.username&&!saved.includes(myData.username)){saved.push(myData.username);
+localStorage.setItem('novaAccounts',JSON.stringify(saved))}
+openSheet(saved.map(u=>[ (u===myData.username?'✅ ':'👤 ')+u,
+u===myData.username?'closeSheet()':`switchTo('${u}')`])
+.concat([['➕ Add account','addAccount()'],['Cancel','closeSheet()']]))}
+function switchTo(u){closeSheet();localStorage.setItem('novaSwitchTo',u);
+alert('Logging out. Now log in as @'+u);logout()}
+function addAccount(){closeSheet();alert('Logging out. Log in with your other account, it will be added to this list.');logout()}
+/* SEARCH OR ASK NOVA AI */
+function dmSearch(q){q=q.trim();if(!q){renderUsers();return}
+if(q.endsWith('?')||q.toLowerCase().startsWith('ask ')){
+openPage('Nova AI',`<p style="line-height:1.8"><b>You:</b> ${q}<br><br>
+<b>✨ Nova AI:</b> I can help you find people, posts and reels on Novagram. Try searching a username, or ask me about a post from its ⋮ menu.</p>`);return}
+let found=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q.toLowerCase()));
+chatList.innerHTML=found.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}"><div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')
+||'<p class="pad small">No account found. Add ? at the end to ask Nova AI.</p>'}
+/* NOTES OF FRIENDS */
+function showNotes(){let box=document.getElementById('notesRow');if(!box)return;
+box.innerHTML=allUsers.filter(u=>u.id!==me.uid&&u.note).map(u=>
+`<div class="story" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
+<div class="noteBubble">${u.note}</div><div class="plainRing"><img src="${u.photo||'https://via.placeholder.com/120'}"></div>${u.username}</div>`).join('')}
+/* WIRE UP OLD BUTTONS */
+window.addEventListener('load',function(){setTimeout(function(){
+document.querySelectorAll('#page-messages .story').forEach(function(el){
+if(el.innerText.includes('Map')){el.style.cursor='pointer';el.onclick=openMap}
+if(el.innerText.includes('Your note')){el.style.cursor='pointer';el.onclick=editNote}});
+document.querySelectorAll('#page-messages span').forEach(function(el){
+if(el.innerText.trim()==='Requests'){el.style.cursor='pointer';el.onclick=openRequests}
+if(el.innerText.trim()==='✎'){el.style.cursor='pointer';el.onclick=newMessage}});
+let dm=document.getElementById('dmUser');
+if(dm){dm.style.cursor='pointer';dm.parentElement.onclick=switchAccount}
+let pu=document.getElementById('profUser');
+if(pu){pu.style.cursor='pointer';pu.parentElement.onclick=switchAccount}
+let boxes=document.querySelectorAll('#page-messages .searchBox');
+if(boxes.length){boxes[0].innerHTML='🔍 <input placeholder="Search or ask Nova AI" oninput="dmSearch(this.value)">'}
+let st=document.querySelector('#page-messages .stories');
+if(st&&!document.getElementById('notesRow')){let d=document.createElement('div');
+d.id='notesRow';d.style.cssText='display:flex;gap:16px';st.appendChild(d);setInterval(showNotes,3000)}
+let sw=localStorage.getItem('novaSwitchTo');
+if(sw){let li=document.getElementById('loginId');if(li)li.value=sw;localStorage.removeItem('novaSwitchTo')}
+},1800)});
+</script>
+<!-- V13 PART 4 END -->
 </body></html>
