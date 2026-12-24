@@ -1927,4 +1927,145 @@ setInterval(function(){
   });
 }, 100);
 </script>
+<!-- V15.4 REORDER / FACEBOOK / VERIFIED -->
+<div id="reorderModal" style="display:none;position:absolute;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveReorder()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Reorder grid</b>
+  </div>
+  <div class="epSub">Use ↑ ↓ to change the order of your posts on your profile.</div>
+  <div id="reorderList"></div>
+</div>
+
+<div id="facebookModal" style="display:none;position:absolute;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveFacebook()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Facebook</b>
+  </div>
+  <div style="text-align:center;font-size:56px;margin:20px 0">ⓕ</div>
+  <div class="epSub">Connect your Facebook profile so people can find you there too.</div>
+  <div class="epBox"><label>Facebook username</label><input id="fbUsername" placeholder="your.facebook.name"></div>
+  <div class="epRow" onclick="removeFacebook()"><span style="color:#ff3040">Disconnect Facebook</span></div>
+</div>
+
+<div id="verifiedModal" style="display:none;position:absolute;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="document.getElementById('verifiedModal').style.display='none'" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Novagram Verified</b>
+  </div>
+  <div style="text-align:center;margin:24px 0">
+    <div style="font-size:64px">☑️</div>
+    <b style="font-size:20px">Get verified on Novagram</b>
+  </div>
+  <div class="epRow"><span>☑️&nbsp; Verified badge</span><span style="color:#aaa">Next to your name</span></div>
+  <div class="epRow"><span>🛡️&nbsp; Impersonation protection</span><span></span></div>
+  <div class="epRow"><span>⭐&nbsp; Exclusive stickers</span><span></span></div>
+  <div class="epRow"><span>🎧&nbsp; Priority support</span><span></span></div>
+  <div style="padding:20px 16px">
+    <button id="verifyBtn" onclick="applyVerified()" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-size:16px;font-weight:bold;cursor:pointer">Get verified</button>
+  </div>
+</div>
+<script>
+// V15.4 LOGIC
+let reorderPosts = [];
+
+async function openReorder(){
+  document.getElementById('reorderModal').style.display = 'block';
+  const list = document.getElementById('reorderList');
+  list.innerHTML = '<div class="epSub">Loading your posts...</div>';
+  reorderPosts = [];
+  const uid = auth.currentUser.uid;
+  let snap = await db.collection('posts').where('uid','==',uid).get();
+  if(snap.empty) snap = await db.collection('posts').where('userId','==',uid).get();
+  snap.forEach(function(doc){ reorderPosts.push({id:doc.id, data:doc.data()}); });
+  reorderPosts.sort(function(a,b){
+    return (b.data.createdAt && b.data.createdAt.seconds || 0) - (a.data.createdAt && a.data.createdAt.seconds || 0);
+  });
+  drawReorder();
+}
+function drawReorder(){
+  const list = document.getElementById('reorderList');
+  if(!reorderPosts.length){
+    list.innerHTML = '<div class="epSub">No posts yet. Post something first.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  reorderPosts.forEach(function(p, i){
+    const img = p.data.imageUrl || p.data.image || p.data.photo || p.data.mediaUrl || '';
+    const row = document.createElement('div');
+    row.className = 'epRow';
+    row.innerHTML = '<span style="display:flex;align-items:center;gap:12px">' +
+      (img ? '<img src="' + img + '" style="width:52px;height:52px;object-fit:cover;border-radius:8px">' : '🖼️') +
+      '<span>' + ((p.data.caption || 'Post').slice(0,24)) + '</span></span>' +
+      '<span><span style="cursor:pointer;font-size:20px;padding:0 8px" onclick="movePost(' + i + ',-1)">↑</span>' +
+      '<span style="cursor:pointer;font-size:20px;padding:0 8px" onclick="movePost(' + i + ',1)">↓</span></span>';
+    list.appendChild(row);
+  });
+}
+function movePost(i, dir){
+  const j = i + dir;
+  if(j < 0 || j >= reorderPosts.length) return;
+  const t = reorderPosts[i]; reorderPosts[i] = reorderPosts[j]; reorderPosts[j] = t;
+  drawReorder();
+}
+async function saveReorder(){
+  const now = Date.now();
+  for(let i = 0; i < reorderPosts.length; i++){
+    await db.collection('posts').doc(reorderPosts[i].id).update({
+      gridOrder: i,
+      createdAt: firebase.firestore.Timestamp.fromMillis(now - i * 60000)
+    });
+  }
+  document.getElementById('reorderModal').style.display = 'none';
+}
+
+async function openFacebook(){
+  const d = await getMyData();
+  document.getElementById('fbUsername').value = d.facebook || '';
+  document.getElementById('facebookModal').style.display = 'block';
+}
+async function saveFacebook(){
+  await saveMyData({facebook: document.getElementById('fbUsername').value.trim()});
+  document.getElementById('facebookModal').style.display = 'none';
+}
+async function removeFacebook(){
+  await saveMyData({facebook:''});
+  document.getElementById('fbUsername').value = '';
+}
+
+async function openVerified(){
+  const d = await getMyData();
+  const btn = document.getElementById('verifyBtn');
+  btn.innerText = d.verified ? '☑️ You are verified' : 'Get verified';
+  document.getElementById('verifiedModal').style.display = 'block';
+}
+async function applyVerified(){
+  await saveMyData({verified:true});
+  document.getElementById('verifyBtn').innerText = '☑️ You are verified';
+}
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#editModal2')) return;
+  const text = (e.target.innerText || '').trim();
+  if(text.startsWith('Reorder grid')) openReorder();
+  if(text.startsWith('Facebook')) openFacebook();
+  if(text.includes('Verified')) openVerified();
+});
+
+// Naam ke bagal me neela tick
+setInterval(async function(){
+  if(document.getElementById('verifyTick') || !auth.currentUser) return;
+  const d = await getMyData();
+  if(!d || !d.verified || !d.username) return;
+  document.querySelectorAll('div, span, b, h1, h2, h3').forEach(function(el){
+    if(el.children.length === 0 && el.innerText && el.innerText.trim() === d.username){
+      const tick = document.createElement('span');
+      tick.id = 'verifyTick';
+      tick.innerText = ' ☑️';
+      tick.style.fontSize = '15px';
+      el.appendChild(tick);
+    }
+  });
+}, 1500);
+</script>
 </body></html>
