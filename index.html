@@ -1333,4 +1333,57 @@ window.addEventListener('load',function(){
 setTimeout(function(){polishDm();setInterval(polishDm,2500)},2300)});
 </script>
 <!-- V13 PART 4.5 END -->
+<!-- NOVAGRAM V13 PART 4.6 DM HEADER FIX -->
+<style>
+#page-messages .top{display:block!important;position:relative!important;height:58px!important;padding:0!important}
+.dmLeft{position:absolute;left:16px;top:12px;cursor:pointer}
+.dmCenter{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:21px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dmRight{position:absolute;right:16px;top:12px;display:flex;gap:22px;align-items:center}
+#dmChips{display:flex!important;gap:10px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+#dmChips .dmChip{border:1px solid #3a3d42;background:#101214;color:#fff;padding:11px 20px;border-radius:24px;font-weight:600;white-space:nowrap}
+</style>
+<script>
+buildDmHeader=function(){let top=document.querySelector('#page-messages .top');
+if(!top||selectMode)return;
+let name=(myData&&myData.username)||'novagram';
+top.innerHTML=`
+<span class="dmLeft" onclick="openChatLists()">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+<circle cx="4" cy="6" r="1.6" fill="#fff"/><line x1="9" y1="6" x2="21" y2="6"/>
+<circle cx="4" cy="12" r="1.6" fill="#fff"/><line x1="9" y1="12" x2="21" y2="12"/>
+<circle cx="4" cy="18" r="1.6" fill="#fff"/><line x1="9" y1="18" x2="21" y2="18"/></svg></span>
+<span class="dmCenter" onclick="switchAccount()">${name} <span style="font-size:15px">⌄</span></span>
+<span class="dmRight">
+<span onclick="openTrending()" style="cursor:pointer">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
+<span onclick="newMessage()" style="cursor:pointer">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+</span>`};
+function fixDmPage(){if(selectMode)return;buildDmHeader();
+/* purani Messages / Requests line gayab */
+document.querySelectorAll('#page-messages *').forEach(el=>{
+if(el.children.length===0&&el.innerText&&el.innerText.trim()==='Messages'){
+let row=el.parentElement;if(row)row.style.display='none'}});
+/* chips wapas lao */
+let mp=document.getElementById('page-messages'),list=document.getElementById('chatList');
+let chips=document.getElementById('dmChips');
+if(!chips){chips=document.createElement('div');chips.id='dmChips';
+chips.innerHTML=`
+<button class="dmChip" onclick="dmFilters()">⚙ Filters ⌄</button>
+<button class="dmChip" onclick="dmTab('primary',this)"><span style="color:#ff3040">●</span> Primary</button>
+<button class="dmChip" onclick="dmTab('requests',this)">Requests</button>
+<button class="dmChip" onclick="dmTab('general',this)">General</button>`}
+if(list&&chips.nextElementSibling!==list)mp.insertBefore(chips,list);
+/* map wala gola */
+document.querySelectorAll('#page-messages .story').forEach(el=>{
+if(el.innerText.includes('Map')){el.onclick=openMap;
+let ring=el.querySelector('.plainRing');
+if(ring){ring.style.cssText='width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a90c2,#123a5c);display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden';
+if(ring.innerText!=='🌍')ring.innerHTML='🌍'}}})}
+window.addEventListener('load',function(){
+setTimeout(function(){fixDmPage();setInterval(fixDmPage,2000)},2400)});
+</script>
+<!-- V13 PART 4.6 END -->
 </body></html>
