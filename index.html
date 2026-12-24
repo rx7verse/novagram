@@ -1,1255 +1,653 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Novagram</title>
-<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
-<script>
-var signupMethod='email';
-function authShow(v){
-['login','choice','signup','forgot','lang'].forEach(function(x){
-document.getElementById(x+'View').classList.toggle('hide',x!==v);});
-document.getElementById('createBtn').classList.toggle('hide',v!=='login');
-window.scrollTo(0,0);}
-function startSignup(m){signupMethod=m;
-var c=document.getElementById('signupContact');
-c.placeholder=m==='mobile'?'Mobile number':'Email address';
-c.type=m==='mobile'?'tel':'email';
-document.getElementById('recoveryEmail').classList.toggle('hide',m!=='mobile');
-authShow('signup');}
-var LANGS={
-en:{label:'English (US)',userPh:'Username, email or mobile number',pass:'Password',login:'Log in',forgot:'Forgot password?',create:'Create new account',createTitle:'Create new account',how:'How do you want to sign up?',sm:'Sign up with mobile number',se:'Sign up with email',whats:"What's your name?",nameHint:'Enter the name you use in real life.',first:'First name',last:'Last name',username:'Username',createAcc:'Create account',forgotTitle:'Forgot password?',forgotHint:'Enter your mobile number, username or email and we will send you a link to reset your password.',forgotPh:'Mobile number, username or email',send:'Send reset link',back:'Back to log in',recovery:'Recovery email (for password reset)'},
-hi:{label:'हिन्दी',userPh:'यूज़रनेम, ईमेल या मोबाइल नंबर',pass:'पासवर्ड',login:'लॉग इन करें',forgot:'पासवर्ड भूल गए?',create:'नया अकाउंट बनाएं',createTitle:'नया अकाउंट बनाएं',how:'आप कैसे साइन अप करना चाहते हैं?',sm:'मोबाइल नंबर से साइन अप करें',se:'ईमेल से साइन अप करें',whats:'आपका नाम क्या है?',nameHint:'वही नाम डालें जो आप असल ज़िंदगी में इस्तेमाल करते हैं।',first:'पहला नाम',last:'आखिरी नाम',username:'यूज़रनेम',createAcc:'अकाउंट बनाएं',forgotTitle:'पासवर्ड भूल गए?',forgotHint:'अपना मोबाइल नंबर, यूज़रनेम या ईमेल डालें, हम पासवर्ड रीसेट का लिंक भेजेंगे।',forgotPh:'मोबाइल नंबर, यूज़रनेम या ईमेल',send:'रीसेट लिंक भेजें',back:'लॉग इन पर वापस जाएं',recovery:'रिकवरी ईमेल (पासवर्ड रीसेट के लिए)'},
-ur:{label:'اردو',userPh:'یوزرنیم، ای میل یا موبائل نمبر',pass:'پاس ورڈ',login:'لاگ ان کریں',forgot:'پاس ورڈ بھول گئے؟',create:'نیا اکاؤنٹ بنائیں',createTitle:'نیا اکاؤنٹ بنائیں',how:'آپ کیسے سائن اپ کرنا چاہتے ہیں؟',sm:'موبائل نمبر سے سائن اپ کریں',se:'ای میل سے سائن اپ کریں',whats:'آپ کا نام کیا ہے؟',nameHint:'وہی نام لکھیں جو آپ اصل زندگی میں استعمال کرتے ہیں۔',first:'پہلا نام',last:'آخری نام',username:'یوزرنیم',createAcc:'اکاؤنٹ بنائیں',forgotTitle:'پاس ورڈ بھول گئے؟',forgotHint:'اپنا موبائل نمبر، یوزرنیم یا ای میل لکھیں، ہم پاس ورڈ ری سیٹ لنک بھیجیں گے۔',forgotPh:'موبائل نمبر، یوزرنیم یا ای میل',send:'ری سیٹ لنک بھیجیں',back:'لاگ ان پر واپس جائیں',recovery:'ریکوری ای میل (پاس ورڈ ری سیٹ کے لیے)'},
-bn:{label:'বাংলা',userPh:'ইউজারনেম, ইমেল বা মোবাইল নম্বর',pass:'পাসওয়ার্ড',login:'লগ ইন করুন',forgot:'পাসওয়ার্ড ভুলে গেছেন?',create:'নতুন অ্যাকাউন্ট তৈরি করুন',createTitle:'নতুন অ্যাকাউন্ট তৈরি করুন',how:'আপনি কীভাবে সাইন আপ করতে চান?',sm:'মোবাইল নম্বর দিয়ে সাইন আপ করুন',se:'ইমেল দিয়ে সাইন আপ করুন',whats:'আপনার নাম কী?',nameHint:'বাস্তব জীবনে যে নাম ব্যবহার করেন সেটাই দিন।',first:'প্রথম নাম',last:'শেষ নাম',username:'ইউজারনেম',createAcc:'অ্যাকাউন্ট তৈরি করুন',forgotTitle:'পাসওয়ার্ড ভুলে গেছেন?',forgotHint:'আপনার মোবাইল নম্বর, ইউজারনেম বা ইমেল দিন, আমরা পাসওয়ার্ড রিসেটের লিংক পাঠাব।',forgotPh:'মোবাইল নম্বর, ইউজারনেম বা ইমেল',send:'রিসেট লিংক পাঠান',back:'লগ ইনে ফিরে যান',recovery:'রিকভারি ইমেল (পাসওয়ার্ড রিসেটের জন্য)'},
-ta:{label:'தமிழ்',userPh:'பயனர்பெயர், மின்னஞ்சல் அல்லது மொபைல் எண்',pass:'கடவுச்சொல்',login:'உள்நுழைக',forgot:'கடவுச்சொல் மறந்துவிட்டீர்களா?',create:'புதிய கணக்கை உருவாக்கு',createTitle:'புதிய கணக்கை உருவாக்கு',how:'எப்படி பதிவு செய்ய விரும்புகிறீர்கள்?',sm:'மொபைல் எண்ணுடன் பதிவு செய்க',se:'மின்னஞ்சலுடன் பதிவு செய்க',whats:'உங்கள் பெயர் என்ன?',nameHint:'உண்மையான வாழ்க்கையில் பயன்படுத்தும் பெயரை உள்ளிடவும்.',first:'முதல் பெயர்',last:'கடைசி பெயர்',username:'பயனர்பெயர்',createAcc:'கணக்கை உருவாக்கு',forgotTitle:'கடவுச்சொல் மறந்துவிட்டீர்களா?',forgotHint:'உங்கள் மொபைல் எண், பயனர்பெயர் அல்லது மின்னஞ்சலை உள்ளிடவும், கடவுச்சொல்லை மீட்டமைக்க இணைப்பை அனுப்புவோம்.',forgotPh:'மொபைல் எண், பயனர்பெயர் அல்லது மின்னஞ்சல்',send:'மீட்டமைப்பு இணைப்பை அனுப்பு',back:'உள்நுழைவுக்குத் திரும்பு',recovery:'மீட்பு மின்னஞ்சல்'},
-te:{label:'తెలుగు',userPh:'వినియోగదారు పేరు, ఇమెయిల్ లేదా మొబైల్ నంబర్',pass:'పాస్‌వర్డ్',login:'లాగిన్ అవ్వండి',forgot:'పాస్‌వర్డ్ మర్చిపోయారా?',create:'కొత్త ఖాతాను సృష్టించండి',createTitle:'కొత్త ఖాతాను సృష్టించండి',how:'మీరు ఎలా సైన్ అప్ చేయాలనుకుంటున్నారు?',sm:'మొబైల్ నంబర్‌తో సైన్ అప్ చేయండి',se:'ఇమెయిల్‌తో సైన్ అప్ చేయండి',whats:'మీ పేరు ఏమిటి?',nameHint:'నిజ జీవితంలో మీరు ఉపయోగించే పేరును నమోదు చేయండి.',first:'మొదటి పేరు',last:'చివరి పేరు',username:'వినియోగదారు పేరు',createAcc:'ఖాతాను సృష్టించండి',forgotTitle:'పాస్‌వర్డ్ మర్చిపోయారా?',forgotHint:'మీ మొబైల్ నంబర్, వినియోగదారు పేరు లేదా ఇమెయిల్ నమోదు చేయండి, పాస్‌వర్డ్ రీసెట్ లింక్ పంపుతాము.',forgotPh:'మొబైల్ నంబర్, వినియోగదారు పేరు లేదా ఇమెయిల్',send:'రీసెట్ లింక్ పంపండి',back:'లాగిన్‌కు తిరిగి వెళ్ళండి',recovery:'రికవరీ ఇమెయిల్'},
-mr:{label:'मराठी',userPh:'यूझरनेम, ईमेल किंवा मोबाईल नंबर',pass:'पासवर्ड',login:'लॉग इन करा',forgot:'पासवर्ड विसरलात?',create:'नवे खाते तयार करा',createTitle:'नवे खाते तयार करा',how:'तुम्हाला कसे साइन अप करायचे आहे?',sm:'मोबाईल नंबरने साइन अप करा',se:'ईमेलने साइन अप करा',whats:'तुमचे नाव काय आहे?',nameHint:'खऱ्या आयुष्यात वापरता तेच नाव टाका.',first:'पहिले नाव',last:'आडनाव',username:'यूझरनेम',createAcc:'खाते तयार करा',forgotTitle:'पासवर्ड विसरलात?',forgotHint:'तुमचा मोबाईल नंबर, यूझरनेम किंवा ईमेल टाका, आम्ही पासवर्ड रीसेटची लिंक पाठवू.',forgotPh:'मोबाईल नंबर, यूझरनेम किंवा ईमेल',send:'रीसेट लिंक पाठवा',back:'लॉग इनकडे परत जा',recovery:'रिकव्हरी ईमेल'},
-gu:{label:'ગુજરાતી',userPh:'યુઝરનેમ, ઈમેલ અથવા મોબાઈલ નંબર',pass:'પાસવર્ડ',login:'લોગ ઇન કરો',forgot:'પાસવર્ડ ભૂલી ગયા?',create:'નવું એકાઉન્ટ બનાવો',createTitle:'નવું એકાઉન્ટ બનાવો',how:'તમે કેવી રીતે સાઇન અપ કરવા માંગો છો?',sm:'મોબાઈલ નંબરથી સાઇન અપ કરો',se:'ઈમેલથી સાઇન અપ કરો',whats:'તમારું નામ શું છે?',nameHint:'વાસ્તવિક જીવનમાં વાપરો છો તે નામ નાખો.',first:'પહેલું નામ',last:'છેલ્લું નામ',username:'યુઝરનેમ',createAcc:'એકાઉન્ટ બનાવો',forgotTitle:'પાસવર્ડ ભૂલી ગયા?',forgotHint:'તમારો મોબાઈલ નંબર, યુઝરનેમ અથવા ઈમેલ નાખો, અમે પાસવર્ડ રીસેટની લિંક મોકલીશું.',forgotPh:'મોબાઈલ નંબર, યુઝરનેમ અથવા ઈમેલ',send:'રીસેટ લિંક મોકલો',back:'લોગ ઇન પર પાછા જાઓ',recovery:'રિકવરી ઈમેલ'},
-pa:{label:'ਪੰਜਾਬੀ',userPh:'ਯੂਜ਼ਰਨੇਮ, ਈਮੇਲ ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ',pass:'ਪਾਸਵਰਡ',login:'ਲੌਗ ਇਨ ਕਰੋ',forgot:'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',create:'ਨਵਾਂ ਅਕਾਊਂਟ ਬਣਾਓ',createTitle:'ਨਵਾਂ ਅਕਾਊਂਟ ਬਣਾਓ',how:'ਤੁਸੀਂ ਕਿਵੇਂ ਸਾਈਨ ਅਪ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?',sm:'ਮੋਬਾਈਲ ਨੰਬਰ ਨਾਲ ਸਾਈਨ ਅਪ ਕਰੋ',se:'ਈਮੇਲ ਨਾਲ ਸਾਈਨ ਅਪ ਕਰੋ',whats:'ਤੁਹਾਡਾ ਨਾਮ ਕੀ ਹੈ?',nameHint:'ਅਸਲ ਜ਼ਿੰਦਗੀ ਵਿੱਚ ਵਰਤਦੇ ਹੋ ਉਹੀ ਨਾਮ ਪਾਓ।',first:'ਪਹਿਲਾ ਨਾਮ',last:'ਆਖਰੀ ਨਾਮ',username:'ਯੂਜ਼ਰਨੇਮ',createAcc:'ਅਕਾਊਂਟ ਬਣਾਓ',forgotTitle:'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',forgotHint:'ਆਪਣਾ ਮੋਬਾਈਲ ਨੰਬਰ, ਯੂਜ਼ਰਨੇਮ ਜਾਂ ਈਮੇਲ ਪਾਓ, ਅਸੀਂ ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਦਾ ਲਿੰਕ ਭੇਜਾਂਗੇ।',forgotPh:'ਮੋਬਾਈਲ ਨੰਬਰ, ਯੂਜ਼ਰਨੇਮ ਜਾਂ ਈਮੇਲ',send:'ਰੀਸੈੱਟ ਲਿੰਕ ਭੇਜੋ',back:'ਲੌਗ ਇਨ ਤੇ ਵਾਪਸ ਜਾਓ',recovery:'ਰਿਕਵਰੀ ਈਮੇਲ'},
-es:{label:'Español',userPh:'Usuario, correo o número de móvil',pass:'Contraseña',login:'Iniciar sesión',forgot:'¿Olvidaste tu contraseña?',create:'Crear cuenta nueva',createTitle:'Crear cuenta nueva',how:'¿Cómo quieres registrarte?',sm:'Registrarse con número de móvil',se:'Registrarse con correo',whats:'¿Cómo te llamas?',nameHint:'Escribe el nombre que usas en la vida real.',first:'Nombre',last:'Apellido',username:'Nombre de usuario',createAcc:'Crear cuenta',forgotTitle:'¿Olvidaste tu contraseña?',forgotHint:'Escribe tu número de móvil, usuario o correo y te enviaremos un enlace para restablecer tu contraseña.',forgotPh:'Número de móvil, usuario o correo',send:'Enviar enlace',back:'Volver a iniciar sesión',recovery:'Correo de recuperación'},
-fr:{label:'Français',userPh:"Nom d'utilisateur, e-mail ou mobile",pass:'Mot de passe',login:'Se connecter',forgot:'Mot de passe oublié ?',create:'Créer un nouveau compte',createTitle:'Créer un nouveau compte',how:"Comment veux-tu t'inscrire ?",sm:"S'inscrire avec un numéro de mobile",se:"S'inscrire avec un e-mail",whats:'Quel est ton nom ?',nameHint:'Entre le nom que tu utilises dans la vraie vie.',first:'Prénom',last:'Nom',username:"Nom d'utilisateur",createAcc:'Créer le compte',forgotTitle:'Mot de passe oublié ?',forgotHint:'Entre ton numéro de mobile, ton nom d’utilisateur ou ton e-mail et nous t’enverrons un lien pour réinitialiser ton mot de passe.',forgotPh:"Numéro de mobile, nom d'utilisateur ou e-mail",send:'Envoyer le lien',back:'Retour à la connexion',recovery:'E-mail de récupération'},
-ar:{label:'العربية',userPh:'اسم المستخدم أو البريد أو رقم الجوال',pass:'كلمة المرور',login:'تسجيل الدخول',forgot:'هل نسيت كلمة المرور؟',create:'إنشاء حساب جديد',createTitle:'إنشاء حساب جديد',how:'كيف تريد التسجيل؟',sm:'التسجيل برقم الجوال',se:'التسجيل بالبريد الإلكتروني',whats:'ما اسمك؟',nameHint:'أدخل الاسم الذي تستخدمه في الحياة الواقعية.',first:'الاسم الأول',last:'اسم العائلة',username:'اسم المستخدم',createAcc:'إنشاء الحساب',forgotTitle:'هل نسيت كلمة المرور؟',forgotHint:'أدخل رقم الجوال أو اسم المستخدم أو البريد وسنرسل لك رابط إعادة تعيين كلمة المرور.',forgotPh:'رقم الجوال أو اسم المستخدم أو البريد',send:'إرسال رابط إعادة التعيين',back:'العودة لتسجيل الدخول',recovery:'بريد الاسترداد'}
-};
-function setLang(code){var t=LANGS[code]||LANGS.en;localStorage.setItem('novaLang',code);
-document.getElementById('langLabel').innerText=t.label+' ⌄';
-document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(t[k])el.innerText=t[k];});
-document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(t[k])el.placeholder=t[k];});
-authShow('login');}
-window.addEventListener('DOMContentLoaded',function(){setLang(localStorage.getItem('novaLang')||'en');});
-</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
-*{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-input,textarea{-webkit-user-select:text;user-select:text}
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Arial}body{background:#000;color:#fff;padding-bottom:62px}
-button{cursor:pointer;border:none}input,textarea,select{outline:none}
-.logo{font-family:'Grand Hotel',cursive;font-size:40px;line-height:1.4;padding-bottom:4px}
-.top{position:sticky;top:0;background:#000;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:4px 16px}
-.icon{font-size:26px;background:none;color:#fff;position:relative}.dot{position:absolute;top:2px;right:0;width:9px;height:9px;background:#ff3040;border-radius:50%}
-.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #262626;display:flex;justify-content:space-around;align-items:center;z-index:30;font-size:25px}
-.nav span{cursor:pointer}.nav img{width:28px;height:28px;border-radius:50%;object-fit:cover}
-.hide{display:none!important}.small{color:#a8a8a8;font-size:13px}
-.stories{display:flex;gap:16px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
-.story{text-align:center;font-size:12px;min-width:68px;cursor:pointer}
-.ring{width:68px;height:68px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
-.ring img,.plainRing img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #000;background:#262626}
-.plainRing{width:68px;height:68px;border-radius:50%;position:relative}
-.plus{position:absolute;bottom:0;right:0;background:#0095f6;border:3px solid #000;width:22px;height:22px;border-radius:50%;font-weight:bold}
-.post{padding-bottom:14px;border-bottom:1px solid #1a1a1a}
-.postHead{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.postHead .ring{width:40px;height:40px;padding:2px}
-.followBtn{background:#262626;color:#fff;padding:7px 14px;border-radius:8px;font-weight:600;margin-left:auto}
-.postImg{width:100%;max-height:560px;object-fit:cover;background:#111}
-.actions{display:flex;gap:16px;padding:10px 12px;font-size:26px}.actions span{cursor:pointer}.actions .right{margin-left:auto}
-.pad{padding:0 12px}
-.searchBox{background:#262626;border-radius:24px;padding:11px 16px;color:#a8a8a8;display:flex;gap:8px;align-items:center;flex:1}
-.searchBox input{background:none;border:none;color:#fff;width:100%;font-size:15px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}.grid .cell{position:relative;height:135px;background:#111}
-.grid img,.grid video{width:100%;height:100%;object-fit:cover}.views{position:absolute;bottom:6px;left:7px;font-size:13px;font-weight:bold;text-shadow:0 1px 4px #000}
-.reelWrap{height:calc(100vh - 58px);overflow-y:auto;scroll-snap-type:y mandatory}
-.reel{height:calc(100vh - 58px);scroll-snap-align:start;position:relative;background:#111}
-.reel video{width:100%;height:100%;object-fit:cover}
-.reelBtns{position:absolute;right:10px;bottom:76px;display:flex;flex-direction:column;gap:18px;text-align:center;font-size:27px}
-.reelBtns small{display:block;font-size:12px;font-weight:bold}
-.reelInfo{position:absolute;left:12px;bottom:22px;right:76px;text-shadow:0 1px 5px #000}
-.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#262626;vertical-align:middle}
-.blueBtn{background:#0095f6;color:#fff;padding:8px 18px;border-radius:9px;font-weight:bold}
-.greyBtn{background:#262626;color:#fff;padding:9px;border-radius:9px;font-weight:600;flex:1}
-.card{max-width:520px;margin:auto}
-.auth{max-width:430px;margin:auto;padding:18px 22px;min-height:100vh;display:flex;flex-direction:column;background:#1c1e21}
-.auth .lang{text-align:center;color:#b0b3b8;font-size:15px;margin-top:26px;cursor:pointer}
-.auth .bigLogo{text-align:center;font-size:76px;line-height:1.5;padding-bottom:8px;margin:38px 0 34px}
-.auth input{width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;color:#fff;border-radius:14px;font-size:16px}
-.auth input:focus{border-color:#8a8d91}
-.auth .loginBtn{width:100%;padding:14px;margin-top:10px;border-radius:26px;background:#0064e0;color:#fff;font-weight:bold;font-size:16px}
-.auth .loginBtn:disabled{opacity:.45}
-.auth .forgot{text-align:center;margin-top:20px;font-size:15px;cursor:pointer}
-.auth .spacer{flex:1}
-.auth .createBtn{width:100%;padding:13px;border-radius:26px;background:none;border:1px solid #0064e0;color:#2d88ff;font-weight:bold;font-size:15px}
-.auth .fromNova{text-align:center;color:#b0b3b8;margin:16px 0 4px;font-size:14px}
-.auth .fromNova b{color:#e4e6eb;font-size:17px}
-.auth .back{font-size:26px;cursor:pointer}
-.auth h2{font-size:24px;margin:22px 0 8px}
-.choiceBtn{width:100%;padding:16px;margin:7px 0;border-radius:14px;background:#262626;color:#fff;font-size:16px;text-align:left}
-.setRow{display:flex;align-items:center;gap:16px;padding:15px 16px;font-size:16px;cursor:pointer}
-.section{padding:18px 16px 6px;color:#a8a8a8;font-size:14px}
-.msgRow{display:flex;align-items:center;gap:13px;padding:9px 16px;cursor:pointer}
-.bubbleMe{background:linear-gradient(45deg,#7b2ff7,#c13584);padding:9px 14px;border-radius:20px;display:inline-block;max-width:75%}
-.bubbleThem{background:#262626;padding:9px 14px;border-radius:20px;display:inline-block;max-width:75%}
-.chatInput{display:flex;align-items:center;gap:10px;background:#262626;border-radius:26px;padding:6px 8px 6px 14px;margin:10px}
-.chatInput input{flex:1;background:none;border:none;color:#fff;font-size:15px}
-.camera{height:calc(100vh - 58px);background:#000;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;overflow:hidden}
-#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.shutter{width:76px;height:76px;border:5px solid #fff;border-radius:50%;background:rgba(255,255,255,.25);position:relative;z-index:2}
-.tabs{display:flex;justify-content:center;gap:28px;font-weight:bold;position:relative;z-index:2}
-.tabs span{opacity:.55;cursor:pointer;padding:6px}.tabs .on{opacity:1;border-bottom:2px solid #fff}
-.discover{display:flex;gap:12px;overflow-x:auto;padding:12px;scrollbar-width:none}
-.dCard{min-width:150px;background:#121212;border:1px solid #262626;border-radius:14px;padding:16px;text-align:center}
-.noteBubble{background:#262626;border-radius:14px;padding:7px 10px;font-size:12px;display:inline-block;max-width:110px}
-.callScreen{position:fixed;inset:0;background:#000;z-index:99;text-align:center}
-#remoteVideo{width:100%;height:100%;object-fit:cover;background:#111}
-#localVideo{position:absolute;right:14px;top:70px;width:110px;height:160px;object-fit:cover;border-radius:14px;border:2px solid #fff;background:#262626}
-.callBtns{position:absolute;bottom:36px;left:0;right:0;display:flex;justify-content:center;gap:26px}
-.callBtns button{width:62px;height:62px;border-radius:50%;background:#262626;color:#fff;font-size:26px}
-.goog-te-banner-frame,.skiptranslate{display:none!important}body{top:0!important}
-</style></head><body>
-<!-- PART1 END -->
-<div id="auth" class="auth">
-<div id="loginView">
-<div class="lang notranslate" id="langLabel" onclick="authShow('lang')">English (US) ⌄</div>
-<div class="logo bigLogo notranslate">Novagram</div>
-<input id="loginId" data-i18n-ph="userPh" placeholder="Username, email or mobile number" autocomplete="username">
-<input id="loginPass" type="password" data-i18n-ph="pass" placeholder="Password" autocomplete="current-password">
-<button type="button" class="loginBtn" id="loginBtn" data-i18n="login" onclick="login()">Log in</button>
-<div class="forgot" data-i18n="forgot" onclick="authShow('forgot')">Forgot password?</div>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff}
+button{border:none;cursor:pointer;background:none;color:#fff}
+input,textarea,select{outline:none;color:#fff}
+img{object-fit:cover}
+#app{max-width:470px;margin:auto;min-height:100vh;position:relative;padding-bottom:62px}
+.page{display:none}.page.active{display:block}
+.logo{font-family:Georgia,serif;font-style:italic;font-weight:700}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;background:#000;z-index:50}
+.topbar .logo{font-size:29px}
+.topIcons{display:flex;gap:24px;align-items:center;font-size:25px}
+.iconBtn{cursor:pointer;position:relative;line-height:1}
+.badge{position:absolute;top:-7px;right:-9px;background:#ff3040;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.stories{display:flex;gap:18px;overflow-x:auto;padding:8px 16px 14px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{width:82px;flex:none;text-align:center;font-size:13px;cursor:pointer;position:relative}
+.ring{width:80px;height:80px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);margin:0 auto 5px}
+.ring img,.plainRing img{width:100%;height:100%;border-radius:50%;border:3px solid #000;display:block;background:#262626}
+.plainRing{width:80px;height:80px;border-radius:50%;margin:0 auto 5px;background:#262626}
+.noteBubble{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#2b2e33;padding:8px 11px;border-radius:16px;font-size:13px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.noteBubble:after{content:"";position:absolute;left:14px;bottom:-4px;width:9px;height:9px;background:#2b2e33;border-radius:50%}
+.plusBadge{position:absolute;right:2px;bottom:22px;width:24px;height:24px;border-radius:50%;background:#0095f6;border:3px solid #000;color:#fff;font-size:16px;line-height:18px;font-weight:700}
+.post{padding-bottom:16px;border-bottom:1px solid #1c1c1c;margin-bottom:14px}
+.postHead{display:flex;align-items:center;gap:11px;padding:8px 14px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#262626;flex:none}
+.small{color:#a8a8a8;font-size:13px}
+.postMedia{width:100%;aspect-ratio:4/5;background:#111;display:block}
+.postMedia video{width:100%;height:100%;object-fit:cover;display:block}
+.actions{display:flex;gap:19px;padding:11px 14px 6px;font-size:27px;align-items:center}
+.actions .right{margin-left:auto}
+.caption{padding:3px 14px;line-height:1.45;font-size:15px}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #262626;z-index:80}
+#bottomNav .inner{max-width:470px;margin:auto;display:flex;justify-content:space-around;padding:9px 0 11px;font-size:27px}
+#bottomNav img{width:29px;height:29px;border-radius:50%}
+.navItem{cursor:pointer;opacity:.92}.navItem.on{opacity:1;font-weight:700}
+.searchBar{display:flex;align-items:center;gap:10px;background:#26292e;border-radius:28px;height:54px;padding:0 19px;margin:8px 16px 14px;color:#a8a8a8;font-size:17px}
+.searchBar input{flex:1;background:none;border:none;font-size:17px;color:#fff}
+.chips{display:flex;gap:10px;padding:4px 16px 14px;overflow-x:auto;scrollbar-width:none}
+.chip{border:1px solid #3a3d42;background:#101214;color:#fff;padding:11px 20px;border-radius:24px;font-weight:600;white-space:nowrap;font-size:15px;cursor:pointer}
+.chip.on{background:#3a3a3a}
+.dmHead{position:relative;height:58px}
+.dmLeft{position:absolute;left:16px;top:12px;cursor:pointer}
+.dmCenter{position:absolute;left:50%;top:15px;transform:translateX(-50%);font-size:21px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dmRight{position:absolute;right:16px;top:13px;display:flex;gap:22px;align-items:center}
+.row{display:flex;align-items:center;gap:13px;padding:10px 16px;cursor:pointer}
+.row .avatar{width:56px;height:56px}
+.blueBtn{background:#0095f6;color:#fff;padding:9px 22px;border-radius:10px;font-weight:600;font-size:15px}
+.greyBtn{background:#363636;color:#fff;padding:9px 22px;border-radius:10px;font-weight:600;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.cell{aspect-ratio:1;background:#161616;position:relative;cursor:pointer;overflow:hidden}
+.cell img,.cell video{width:100%;height:100%;display:block;object-fit:cover}
+.cell .tag{position:absolute;top:7px;right:8px;font-size:17px;text-shadow:0 1px 4px #000}
+.tabs{display:flex;border-top:1px solid #262626;margin-top:14px}
+.tab{flex:1;text-align:center;padding:13px;font-size:24px;color:#777;cursor:pointer}
+.tab.on{color:#fff;border-top:2px solid #fff;margin-top:-1px}
+.stats{display:flex;justify-content:space-around;text-align:center;flex:1}
+.stats b{font-size:18px;display:block}
+#sheetWrap{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:flex-end;justify-content:center}
+#sheetBox{background:#26292e;width:100%;max-width:470px;border-radius:24px 24px 0 0;padding:10px 0 22px;max-height:88vh;overflow:auto}
+.sheetItem{padding:16px 24px;font-size:17px;cursor:pointer}
+.grab{width:44px;height:5px;background:#888;border-radius:9px;margin:6px auto 14px}
+#fullPage{position:fixed;inset:0;background:#000;z-index:180;display:none;overflow:auto}
+#fullInner{max-width:470px;margin:auto;padding-bottom:40px}
+.pageHead{display:flex;align-items:center;gap:18px;padding:15px 16px;position:sticky;top:0;background:#000;z-index:5}
+.pageHead b{font-size:20px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#26292e;color:#fff;padding:13px 22px;border-radius:26px;z-index:400;display:none;font-size:15px;white-space:nowrap}
+#auth{max-width:430px;margin:auto;padding:26px 24px;display:none}
+#auth .logo{text-align:center;font-size:58px;margin:38px 0 30px}
+.authInput{width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;border-radius:14px;font-size:16px}
+.authBtn{width:100%;padding:15px;margin-top:13px;border-radius:28px;background:#0064e0;color:#fff;font-weight:700;font-size:16px}
+.authBtn.outline{background:none;border:1px solid #555}
+.center{text-align:center}
+.reelBox{height:calc(100vh - 62px);position:relative;background:#000;scroll-snap-align:start}
+.reelBox video{width:100%;height:100%;object-fit:cover}
+.reelInfo{position:absolute;left:14px;bottom:22px;right:84px;line-height:1.5;text-shadow:0 1px 5px #000}
+.reelActions{position:absolute;right:12px;bottom:22px;text-align:center;font-size:29px;line-height:1.9}
+#reelsFeed{scroll-snap-type:y mandatory;overflow-y:auto;height:calc(100vh - 62px)}
+.setRow{display:flex;align-items:center;gap:15px;padding:16px;font-size:17px;cursor:pointer}
+.switch{margin-left:auto;width:50px;height:29px;border-radius:15px;background:#3a3a3a;position:relative;flex:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#0095f6}.switch.on:after{left:24px}
+</style></head>
+<body>
+
+<div id="auth"><div id="authBody"></div></div>
+
+<div id="app" style="display:none">
+<section id="page-home" class="page active">
+<div class="topbar"><span class="logo">Novagram</span>
+<span class="topIcons">
+<span class="iconBtn" onclick="openNotifications()">♡<span class="badge" id="notifBadge" style="display:none">1</span></span>
+<span class="iconBtn" onclick="showPage('messages')">➤<span class="badge" id="msgBadge" style="display:none">1</span></span>
+</span></div>
+<div class="stories" id="homeStories"></div>
+<div id="feed"></div>
+</section>
+
+<section id="page-explore" class="page">
+<div class="searchBar">🔍<input id="exploreSearch" placeholder="Search" oninput="exploreSearchFn(this.value)"></div>
+<div id="exploreResults"></div>
+<div class="grid" id="exploreGrid"></div>
+</section>
+
+<section id="page-reels" class="page"><div id="reelsFeed"></div></section>
+
+<section id="page-messages" class="page">
+<div class="dmHead" id="dmHead"></div>
+<div class="searchBar">🔍<input placeholder="Search or ask Nova AI" oninput="dmSearch(this.value)"></div>
+<div class="stories" id="dmStories"></div>
+<div class="chips" id="dmChips">
+<button class="chip" onclick="dmFilters()">⚙ Filters ⌄</button>
+<button class="chip on" onclick="dmTab('primary',this)"><span style="color:#ff3040">●</span> Primary</button>
+<button class="chip" onclick="dmTab('requests',this)">Requests</button>
+<button class="chip" onclick="dmTab('general',this)">General</button>
 </div>
-
-<div id="langView" class="hide notranslate">
-<span class="back" onclick="authShow('login')">←</span>
-<h2>Select language</h2><br>
-<button type="button" class="choiceBtn" onclick="setLang('en')">English (US)</button>
-<button type="button" class="choiceBtn" onclick="setLang('hi')">हिन्दी</button>
-<button type="button" class="choiceBtn" onclick="setLang('ur')">اردو</button>
-<button type="button" class="choiceBtn" onclick="setLang('bn')">বাংলা</button>
-<button type="button" class="choiceBtn" onclick="setLang('ta')">தமிழ்</button>
-<button type="button" class="choiceBtn" onclick="setLang('te')">తెలుగు</button>
-<button type="button" class="choiceBtn" onclick="setLang('mr')">मराठी</button>
-<button type="button" class="choiceBtn" onclick="setLang('gu')">ગુજરાતી</button>
-<button type="button" class="choiceBtn" onclick="setLang('pa')">ਪੰਜਾਬੀ</button>
-<button type="button" class="choiceBtn" onclick="setLang('es')">Español</button>
-<button type="button" class="choiceBtn" onclick="setLang('fr')">Français</button>
-<button type="button" class="choiceBtn" onclick="setLang('ar')">العربية</button>
-</div>
-
-<div id="forgotView" class="hide">
-<span class="back" onclick="authShow('login')">←</span>
-<h2 data-i18n="forgotTitle">Forgot password?</h2>
-<p class="small" data-i18n="forgotHint">Enter your mobile number, username or email and we will send you a link to reset your password.</p><br>
-<input id="forgotId" data-i18n-ph="forgotPh" placeholder="Mobile number, username or email">
-<button type="button" class="loginBtn" id="forgotBtn" data-i18n="send" onclick="forgotPassword()">Send reset link</button>
-<div class="forgot" data-i18n="back" onclick="authShow('login')">Back to log in</div>
-</div>
-
-<div id="choiceView" class="hide">
-<span class="back" onclick="authShow('login')">←</span>
-<h2 data-i18n="createTitle">Create new account</h2><p class="small" data-i18n="how">How do you want to sign up?</p><br>
-<button type="button" class="choiceBtn" onclick="startSignup('mobile')">📱 &nbsp;<span data-i18n="sm">Sign up with mobile number</span></button>
-<button type="button" class="choiceBtn" onclick="startSignup('email')">✉️ &nbsp;<span data-i18n="se">Sign up with email</span></button>
-</div>
-
-<div id="signupView" class="hide">
-<span class="back" onclick="authShow('choice')">←</span>
-<h2 data-i18n="whats">What's your name?</h2><p class="small" data-i18n="nameHint">Enter the name you use in real life.</p><br>
-<input id="firstName" data-i18n-ph="first" placeholder="First name"><input id="lastName" data-i18n-ph="last" placeholder="Last name">
-<input id="signupContact" placeholder="Mobile number">
-<input id="recoveryEmail" type="email" class="hide" data-i18n-ph="recovery" placeholder="Recovery email (for password reset)">
-<input id="signupUsername" data-i18n-ph="username" placeholder="Username" maxlength="20" oninput="checkUsername()">
-<p class="small" id="usernameHint">5 to 20 characters. Only letters, numbers, _ and .</p>
-<input id="signupPass" type="password" data-i18n-ph="pass" placeholder="Password">
-<button type="button" class="loginBtn" data-i18n="createAcc" onclick="signup()">Create account</button>
-</div>
-
-<div class="spacer"></div>
-<button type="button" class="createBtn" id="createBtn" data-i18n="create" onclick="authShow('choice')">Create new account</button>
-<div class="fromNova">from<br><b class="notranslate">Nova</b></div>
-</div>
-
-<div id="app" class="hide">
-<div id="page-home">
-<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><div class="logo notranslate">Novagram</div>
-<button class="icon" onclick="show('notifications')">♡<span class="dot" id="notifDot"></span></button></div>
-<div class="stories" id="stories"></div><div id="feed" class="card"></div></div>
-
-<div id="page-notifications" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('home')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Notifications</b></div>
-<div id="notifList"></div></div>
-
-<div id="page-saved" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Saved</b></div>
-<div class="grid" id="savedGrid"></div></div>
-
-<div id="page-archive" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Archive</b></div>
-<div class="grid" id="archiveGrid"></div><p class="pad small" style="padding-top:12px">Archived posts are hidden from your profile. Tap a post to bring it back.</p></div>
-
-<div id="page-reels" class="hide"><div class="reelWrap" id="reels"></div></div>
-
-<div id="page-explore" class="hide">
-<div style="display:flex;gap:12px;padding:10px 14px;align-items:center">
-<div class="searchBox" onclick="show('search')">🔍 <span>Search with Nova AI</span></div>
-<span style="font-size:24px;cursor:pointer" onclick="show('saved')">🔖</span></div>
-<div class="grid" id="exploreGrid"></div></div>
-
-<div id="page-search" class="hide">
-<div style="display:flex;gap:12px;padding:10px 14px;align-items:center"><span style="font-size:26px;cursor:pointer" onclick="show('explore')">←</span>
-<div class="searchBox">🔍 <input id="searchInput" placeholder="Search with Nova AI" oninput="searchUsers()"></div></div>
-<div style="display:flex;justify-content:space-between;padding:14px 16px"><b>Recent</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
-<div id="searchResults"></div></div>
-
-<div id="page-messages" class="hide">
-<div class="top"><span></span><b style="font-size:19px"><span id="dmUser" class="notranslate">novagram</span> ⌄<span style="color:#ff3040"> ●</span></b><span style="font-size:23px">✎</span></div>
-<div style="padding:6px 14px"><div class="searchBox">🔍 <span>Search or ask Nova AI</span></div></div>
-<div class="stories"><div class="story"><div class="noteBubble">Make this space yours...</div><div class="plainRing"><img id="notePhoto"><span class="plus">+</span></div>Your note<br><span class="small">Location off</span></div>
-<div class="story"><div class="plainRing"><img src="https://images.unsplash.com/photo-1524661136-423995f22d0b?w=200"></div><br>Map</div></div>
-<div style="display:flex;justify-content:space-between;padding:8px 16px"><b>Messages</b><span style="color:#0095f6;font-weight:bold">Requests</span></div>
 <div id="chatList"></div>
-<div style="padding:16px"><b>Accounts to follow</b><br><span class="small">Suggested for you</span></div><div id="suggestList"></div></div>
+<div id="groupList"></div>
+</section>
 
-<div id="page-chat" class="hide">
-<div class="top" style="border-bottom:1px solid #262626"><span style="font-size:26px;cursor:pointer" onclick="show('messages')">←</span>
-<div style="flex:1;margin-left:12px"><img id="chatPhoto" class="avatar" style="width:36px;height:36px"> <b id="chatName" class="notranslate"></b> ›</div>
-<span style="font-size:22px"><span style="cursor:pointer" onclick="startCall(false)">📞</span> &nbsp; <span style="cursor:pointer" onclick="startCall(true)">🎥</span></span></div>
-<div id="msgs" style="height:calc(100vh - 190px);overflow:auto;padding:14px"></div>
-<div class="chatInput"><span style="font-size:24px;cursor:pointer" onclick="show('create');startCamera()">📷</span><input id="msgInput" placeholder="Message...">
-<span style="font-size:22px">🎤 🖼️ 😀</span><button class="blueBtn" style="border-radius:50%;padding:8px 11px" onclick="sendMsg()">➤</button></div></div>
-
-<div id="page-profile" class="hide">
-<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><b style="font-size:19px"><span id="profUser" class="notranslate">username</span> ⌄</b>
-<button class="icon" onclick="show('settings')">☰<span class="dot"></span></button></div>
-<div style="display:flex;align-items:center;gap:26px;padding:8px 18px">
-<div style="text-align:center"><div class="noteBubble" id="noteText">Can't decide...</div><br>
-<img id="profPhoto" onclick="changePhoto()" style="width:86px;height:86px;border-radius:50%;object-fit:cover;background:#262626;cursor:pointer">
-<input type="file" id="photoInput" accept="image/*" class="hide"></div>
-<div style="display:flex;gap:30px;text-align:center;flex:1;justify-content:space-around">
-<div><b id="postCount">0</b><br><span class="small">posts</span></div>
-<div><b id="followerCount">0</b><br><span class="small">followers</span></div>
-<div><b id="followingCount">0</b><br><span class="small">following</span></div></div></div>
-<div style="padding:6px 18px"><b id="profName"></b><p id="profBio" style="font-style:italic;margin:3px 0"></p>
-<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="playMySong()">▷ <span id="mySongName">Nova Music</span></button>
-<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="editProfile()">＋ Add</button></div>
-<div style="display:flex;gap:8px;padding:12px 16px"><button class="greyBtn" onclick="editProfile()">Edit profile</button>
-<button class="greyBtn" onclick="shareProfile()">Share profile</button></div>
-<div style="display:flex;justify-content:space-between;padding:4px 16px"><b>Discover people</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
-<div class="discover" id="discover"></div>
-<div style="display:flex;border-top:1px solid #262626"><div style="flex:1;text-align:center;padding:11px;border-bottom:2px solid #fff;font-size:22px">▦</div>
-<div style="flex:1;text-align:center;padding:11px;font-size:22px;opacity:.6;cursor:pointer" onclick="show('saved')">🔖</div></div>
-<div class="grid" id="myGrid"></div></div>
-
-<div id="page-settings" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('profile')">←</span><b style="font-size:19px;flex:1;margin-left:16px">Settings and activity</b></div>
-<div style="padding:8px 14px"><div class="searchBox">🔍 <span>Search</span></div></div>
-<div class="section">Your account</div>
-<div class="setRow">👤 <div><div>Nova Account</div><div class="small">Password, security, personal details</div></div><span style="margin-left:auto">›</span></div>
-<div class="section">How you use Novagram</div>
-<div class="setRow" onclick="show('saved')">🔖 Saved <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('archive')">🗂️ Archive <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('notifications')">🕐 Your activity <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('notifications')">🔔 Notifications <span style="margin-left:auto">›</span></div>
-<div class="section">Who can see your content</div>
-<div class="setRow">🔒 Profile privacy <span class="small" style="margin-left:auto">Public</span> ›</div>
-<div class="setRow">🟢 Close Friends <span style="margin-left:auto">›</span></div>
-<div class="setRow">🚫 Blocked <span style="margin-left:auto">›</span></div>
-<div class="section">How others can interact with you</div>
-<div class="setRow" onclick="show('messages')">💬 Messages and story replies <span style="margin-left:auto">›</span></div>
-<div class="setRow">💭 Comments <span style="margin-left:auto">›</span></div>
-<div class="setRow">⭐ Favorites <span style="margin-left:auto">›</span></div>
-<div class="setRow">🔇 Muted <span style="margin-left:auto">›</span></div>
-<div class="section">Also from Nova</div>
-<div class="setRow">✨ Novagram Plus <span style="margin-left:auto">›</span></div>
-<div class="setRow">◆ Nova One <span style="margin-left:auto">›</span></div>
-<div class="section">Login</div>
-<div class="setRow" style="color:#0095f6">Add profile</div>
-<div class="setRow" style="color:#ff3040" onclick="logout()">Log out</div></div>
-
-<div id="page-create" class="hide"><div class="camera">
-<video id="camVideo" autoplay playsinline muted></video>
-<div style="display:flex;justify-content:space-between;font-size:26px;position:relative;z-index:2;text-shadow:0 1px 5px #000">
-<span style="cursor:pointer" onclick="stopCamera();show('home')">×</span>
-<span id="flashBtn" style="cursor:pointer" onclick="toggleFlash()">⚡</span><span>⚙️</span></div>
-<div style="position:absolute;left:16px;top:110px;display:flex;flex-direction:column;gap:24px;font-size:22px;z-index:2;text-shadow:0 1px 5px #000">
-<span>Aa</span><span>∞</span><span>▦</span><span>⌄</span></div>
-<div style="text-align:center;position:relative;z-index:2">
-<img id="previewImg" class="hide" style="width:180px;height:180px;object-fit:cover;border-radius:16px;border:2px solid #fff">
-<textarea id="caption" placeholder="Write a caption..." style="width:88%;background:rgba(38,38,38,.92);border:none;color:#fff;border-radius:14px;padding:12px;margin-top:8px"></textarea>
-<select id="songSelect" style="width:88%;background:rgba(38,38,38,.92);color:#fff;border:none;border-radius:12px;padding:11px;margin-top:7px">
-<option value="">🎵 No music</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3|Nova Song 1">🎵 Nova Song 1</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3|Nova Song 2">🎵 Nova Song 2</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3|Nova Song 3">🎵 Nova Song 3</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3|Nova Song 9">🎵 Nova Song 9</option></select>
-<input type="file" id="fileInput" accept="image/*,video/*" style="margin:10px;color:#fff"></div>
-<div style="position:relative;z-index:2">
-<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
-<span style="font-size:28px;cursor:pointer" onclick="fileInput.click()">🖼️</span>
-<button class="shutter" onclick="capturePhoto()"></button>
-<span style="font-size:28px;cursor:pointer" onclick="flipCamera()">🔄</span></div>
-<button class="blueBtn" style="width:100%;margin-top:12px;padding:13px" onclick="createPost()">Share</button>
-<div class="tabs" style="margin-top:12px"><span id="tab-post" class="on" onclick="setType('post')">POST</span>
-<span id="tab-story" onclick="setType('story')">STORY</span><span id="tab-reel" onclick="setType('reel')">REEL</span></div>
-</div></div></div>
-
-<div class="nav">
-<span onclick="show('home')">⌂</span><span onclick="show('reels')">🎬</span>
-<span onclick="show('messages')">✈️</span><span onclick="show('explore')">🔍</span>
-<span onclick="show('profile')"><img id="navPhoto"></span></div>
+<section id="page-profile" class="page"><div id="profileBody"></div></section>
 </div>
 
-<div id="callScreen" class="callScreen hide">
-<video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video>
-<div style="position:absolute;top:24px;left:0;right:0;text-shadow:0 1px 6px #000"><h2 id="callTitle">Calling...</h2><p id="callStatus" class="small" style="color:#ddd"></p></div>
-<div class="callBtns"><button onclick="toggleMute()">🎤</button>
-<button style="background:#ff3040" onclick="endCall()">📞</button>
-<button onclick="toggleCam()">🎥</button></div></div>
+<nav id="bottomNav" style="display:none"><div class="inner">
+<span class="navItem" data-nav="home" onclick="showPage('home')">⌂</span>
+<span class="navItem" data-nav="explore" onclick="showPage('explore')">🔍</span>
+<span class="navItem" onclick="createMenu()">⊞</span>
+<span class="navItem" data-nav="reels" onclick="showPage('reels')">🎬</span>
+<span class="navItem" data-nav="profile" onclick="showPage('profile')"><img id="navPhoto" src="https://via.placeholder.com/60"></span>
+</div></nav>
 
-<audio id="songPlayer" loop></audio>
-<!-- PART2 END -->
+<div id="sheetWrap" onclick="if(event.target===this)closeSheet()"><div id="sheetBox"></div></div>
+<div id="fullPage"><div id="fullInner"></div></div>
+<div id="toast"></div>
+<input type="file" id="filePick" accept="image/*,video/*" style="display:none">
 <script>
-const firebaseConfig={apiKey:"AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",authDomain:"novagram-4b844.firebaseapp.com",projectId:"novagram-4b844",storageBucket:"novagram-4b844.firebasestorage.app",messagingSenderId:"841264170403",appId:"1:841264170403:web:1d8de00b04d8f6f932c616"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myData={},allUsers=[],chatId=null,chatUid=null,postType='post';
-let camStream=null,facing='environment',flashOn=false,captured='';
-let pc=null,localStream=null,currentCallId=null,callUnsubs=[];
-const pages=['home','reels','explore','search','messages','chat','profile','settings','create','notifications','saved','archive'];
-function cleanName(v){return (v||'user').toString().split('@')[0]}
-function safeUser(u){let un=cleanName(u.username||u.name||'user').replace(/\s/g,'').toLowerCase();
-return {...u,username:un,name:cleanName(u.name||un)}}
-function show(p){pages.forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));window.scrollTo(0,0);
-if(p!=='create')stopCamera()}
-function setType(t){postType=t;['post','story','reel'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===t))}
-function usernameError(un){
-if(un.length<5)return 'Username must be at least 5 characters';
-if(un.length>20)return 'Username cannot be more than 20 characters';
-if(!/^[a-z0-9._]+$/.test(un))return 'Only letters, numbers, _ and . are allowed';
-if(un.startsWith('.')||un.endsWith('.'))return 'Username cannot start or end with .';
-if(un.includes('..'))return 'Username cannot have two dots together';
+/* ===== NOVAGRAM V14 PART 2 : ACCOUNT SYSTEM ===== */
+const firebaseConfig = {
+  /* YAHAN APNI PURANI WALI CONFIG DALNI HAI, AAKHIR ME BATAUNGA */
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+let me=null, myData={}, allUsers=[], secondaryAuth=null;
+const $=id=>document.getElementById(id);
+const cleanName=s=>(s||'user').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20)||'user';
+function toast(t){let e=$('toast');e.innerText=t;e.style.display='block';
+clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2400)}
+function openSheet(html){$('sheetBox').innerHTML='<div class="grab"></div>'+html;
+$('sheetWrap').style.display='flex'}
+function closeSheet(){$('sheetWrap').style.display='none'}
+function sheetItems(items){openSheet(items.map(i=>
+`<div class="sheetItem" onclick="${i[1]}">${i[0]}</div>`).join(''))}
+function openFull(title,html){$('fullInner').innerHTML=
+`<div class="pageHead"><span style="font-size:27px;cursor:pointer" onclick="closeFull()">←</span><b>${title}</b></div>`+html;
+$('fullPage').style.display='block';$('fullPage').scrollTop=0}
+function closeFull(){$('fullPage').style.display='none'}
+function usernameError(u){
+if(u.length<5||u.length>20)return 'Username must be 5 to 20 characters.';
+if(!/^[a-z0-9_.]+$/.test(u))return 'Only small letters, numbers, _ and . are allowed.';
+if(/^[_.]|[_.]$/.test(u))return 'Username cannot start or end with _ or .';
+if(/__|\.\./.test(u))return 'Do not use __ or .. together.';
 return ''}
-function checkUsername(){let un=document.getElementById('signupUsername').value.trim().toLowerCase(),e=usernameError(un);
-let h=document.getElementById('usernameHint');
-h.innerText=un?(e||'✓ Username looks good'):'5 to 20 characters. Only letters, numbers, _ and .';
-h.style.color=e?'#ff3040':'#2ecc71'}
-function mobileEmail(v){return v.replace(/\D/g,'')+'@mobile.novagram.app'}
 async function resolveLogin(id){id=id.trim().toLowerCase();
 if(id.includes('@'))return id;
-if(/^[+\d][\d\s-]{7,}$/.test(id))return mobileEmail(id);
 let d=await db.collection('usernames').doc(id).get();
-if(d.exists)return d.data().email;
-let q=await db.collection('users').where('username','==',id).get();
-if(!q.empty&&q.docs[0].data().loginEmail)return q.docs[0].data().loginEmail;
-return null}
-async function signup(){let fn=document.getElementById('firstName').value.trim(),
-ln=document.getElementById('lastName').value.trim(),
-contact=document.getElementById('signupContact').value.trim(),
-recovery=document.getElementById('recoveryEmail').value.trim().toLowerCase(),
-un=document.getElementById('signupUsername').value.trim().toLowerCase(),
-pw=document.getElementById('signupPass').value;
-if(!fn)return alert('Please enter your first name');
-if(!contact)return alert(signupMethod==='mobile'?'Please enter your mobile number':'Please enter your email');
-if(signupMethod==='mobile'&&!recovery.includes('@'))return alert('Please enter a recovery email for password reset');
-let e=usernameError(un);if(e)return alert(e);
-if(pw.length<6)return alert('Password must be at least 6 characters');
-let loginEmail=signupMethod==='mobile'?mobileEmail(contact):contact.toLowerCase();
-if(signupMethod==='mobile'&&contact.replace(/\D/g,'').length<10)return alert('Enter a correct mobile number');
-try{let taken=await db.collection('usernames').doc(un).get();
-if(taken.exists)return alert('This username is already taken. Choose another one.');
-let q=await db.collection('users').where('username','==',un).get();
-if(!q.empty)return alert('This username is already taken. Choose another one.');
-let r=await auth.createUserWithEmailAndPassword(loginEmail,pw);
-await db.collection('users').doc(r.user.uid).set({name:(fn+' '+ln).trim(),firstName:fn,lastName:ln,
-username:un,bio:'',photo:'',followers:[],following:[],saved:[]});
-await db.collection('usernames').doc(un).set({email:loginEmail,recovery:recovery||loginEmail,uid:r.user.uid});
-if(signupMethod==='mobile')await db.collection('contacts').doc(contact.replace(/\D/g,'')).set({email:loginEmail,recovery:recovery,username:un,uid:r.user.uid})}
-catch(err){alert(err.message)}}
-async function login(){let id=document.getElementById('loginId').value.trim(),
-pw=document.getElementById('loginPass').value,btn=document.getElementById('loginBtn');
-if(!id||!pw)return alert('Enter your username and password');
-btn.disabled=true;
-try{let em=await resolveLogin(id);
-if(!em)alert('No account found with this username. Log in once with your email, then username will work.');
-else await auth.signInWithEmailAndPassword(em,pw)}
-catch(err){alert('Incorrect password or account not found. Tap Forgot password? to reset.')}
-btn.disabled=false}
-async function forgotPassword(){let id=document.getElementById('forgotId').value.trim(),
-btn=document.getElementById('forgotBtn');
-if(!id)return alert('Enter your mobile number, username or email');
-btn.disabled=true;
-try{let em=null;
-if(id.includes('@'))em=id.toLowerCase();
-else if(/^[+\d][\d\s-]{7,}$/.test(id)){
-let d=await db.collection('contacts').doc(id.replace(/\D/g,'')).get();
-if(d.exists)em=d.data().recovery||d.data().email;}
-else{let d=await db.collection('usernames').doc(id.toLowerCase()).get();
-if(d.exists)em=d.data().recovery||d.data().email;}
-if(!em)alert('No account found. Check your mobile number, username or email.');
-else if(em.endsWith('@mobile.novagram.app'))alert('This old mobile account has no recovery email.');
-else{await auth.sendPasswordResetEmail(em);
-alert('Password reset link sent to your email. Check your inbox and spam folder.');
-authShow('login')}}
-catch(err){alert(err.message)}
-btn.disabled=false}
-function logout(){auth.signOut()}
-auth.onAuthStateChanged(async u=>{me=u;document.getElementById('auth').classList.toggle('hide',!!u);
-document.getElementById('app').classList.toggle('hide',!u);
-if(u){let d=await db.collection('users').doc(u.uid).get();
-let base=d.exists?d.data():{name:cleanName(u.email),username:cleanName(u.email)};
-myData=safeUser(base);
-if(!d.exists||!base.username||(base.name&&base.name.includes('@')))
-await db.collection('users').doc(u.uid).set({name:myData.name,username:myData.username},{merge:true});
-if(myData.username&&u.email)db.collection('usernames').doc(myData.username).set({email:u.email,uid:u.uid},{merge:true});
-renderMe();loadPosts();loadUsers();loadNotifs();listenCalls()}});
-function renderMe(){let ph=myData.photo||'https://via.placeholder.com/150?text=N';
-profPhoto.src=ph;navPhoto.src=ph;notePhoto.src=ph;
-profUser.innerText=myData.username;dmUser.innerText=myData.username;
-profName.innerText=myData.name||'';profBio.innerText=myData.bio||'';
-if(myData.note)noteText.innerText=myData.note;if(myData.songName)mySongName.innerText=myData.songName;
-followerCount.innerText=(myData.followers||[]).length;followingCount.innerText=(myData.following||[]).length}
-function to64(f){return new Promise(r=>{if(!f)return r('');if(f.size>900000)return r('BIG');
-let rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(f)})}
-function changePhoto(){photoInput.click()}
-photoInput.onchange=async()=>{let p=await to64(photoInput.files[0]);if(p==='BIG')return alert('Photo is too large.');
-await db.collection('users').doc(me.uid).update({photo:p});myData.photo=p;renderMe();alert('Profile photo updated')};
-async function startCamera(){try{stopCamera();
-camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
-camVideo.srcObject=camStream}catch(e){alert('Camera permission needed. Allow camera, or choose from gallery 🖼️')}}
-function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
-function flipCamera(){facing=facing==='environment'?'user':'environment';startCamera()}
-async function toggleFlash(){if(!camStream)return alert('Start camera first');
-let track=camStream.getVideoTracks()[0],caps=track.getCapabilities?track.getCapabilities():{};
-if(!caps.torch)return alert('Flash is not available on this camera. Try back camera 🔄');
-flashOn=!flashOn;await track.applyConstraints({advanced:[{torch:flashOn}]});
-flashBtn.style.color=flashOn?'#feda75':'#fff'}
-function capturePhoto(){if(!camStream)return alert('Camera is off. Allow permission or choose from gallery.');
-let c=document.createElement('canvas');c.width=720;c.height=720;
-let ctx=c.getContext('2d'),v=camVideo,s=Math.min(v.videoWidth,v.videoHeight);
-ctx.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,720,720);
-captured=c.toDataURL('image/jpeg',.72);previewImg.src=captured;previewImg.classList.remove('hide');
-alert('Photo captured 📷 Now tap Share')}
-async function createPost(){let media=captured||await to64(fileInput.files[0]);
-if(media==='BIG')return alert('File is too large. Please choose a smaller photo or video.');
-if(!media&&!caption.value)return alert('Take a photo 📷 or choose from gallery 🖼️');
-let song=songSelect.value?songSelect.value.split('|'):['',''];
-await db.collection('posts').add({type:postType,text:caption.value,image:media,uid:me.uid,
-name:myData.name,username:myData.username,photo:myData.photo||'',likes:[],archived:false,
-song:song[0],songName:song[1],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-caption.value='';fileInput.value='';captured='';previewImg.classList.add('hide');stopCamera();
-show(postType==='reel'?'reels':'home')}
-function playSong(url){if(!url)return;songPlayer.src=url;songPlayer.play()}
-function playMySong(){if(myData.song)playSong(myData.song);else alert('No song yet. Edit profile and add one 🎵')}
-async function notify(to,text){if(to===me.uid)return;
-await db.collection('users').doc(to).collection('notifications').add({text:text,from:myData.username,
-photo:myData.photo||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()})}
-function loadNotifs(){db.collection('users').doc(me.uid).collection('notifications').orderBy('createdAt','desc').onSnapshot(s=>{
-notifDot.style.display=s.empty?'none':'block';let h='';
-s.forEach(d=>{let n=d.data();h+=`<div class="msgRow"><img class="avatar" src="${n.photo||'https://via.placeholder.com/90'}">
-<div><b>${cleanName(n.from)}</b> ${n.text}</div></div>`});
-notifList.innerHTML=h||'<p class="pad small" style="padding-top:16px">No notifications yet.</p>'})}
-<!-- PART3 END -->
-function loadPosts(){db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{
-let feedH='',reelH='',storyH='',expH='',myH='',savedH='',archH='',myCount=0,saved=myData.saved||[];
-s.forEach(d=>{let p=d.data();p.username=cleanName(p.username||p.name||'user');p.name=cleanName(p.name||p.username);
-let likes=(p.likes||[]).length,isSaved=saved.includes(d.id);
-if(p.archived){if(p.uid===me.uid&&p.image)archH+=`<div class="cell" onclick="unarchivePost('${d.id}')"><img src="${p.image}"></div>`;return}
-if(isSaved&&p.image)savedH+=`<div class="cell"><img src="${p.image}"></div>`;
-if(p.type==='story'){storyH+=`<div class="story" onclick="playSong('${p.song||''}')"><div class="ring"><img src="${p.image||p.photo}"></div>${p.username}</div>`}
-else if(p.type==='reel'){reelH+=`<div class="reel"><video src="${p.image}" controls loop playsinline onplay="playSong('${p.song||''}')"></video>
-<div class="reelBtns"><span onclick="likePost('${d.id}','${p.uid}')">❤️<small>${likes}</small></span><span>💬<small>0</small></span>
-<span>🔁<small>0</small></span><span onclick="shareProfile()">✈️<small>0</small></span>
-<span onclick="savePost('${d.id}')">${isSaved?'🔖':'🏷️'}<small>Save</small></span></div>
-<div class="reelInfo"><b>@${p.username}</b> <button class="followBtn" onclick="followUser('${p.uid}')">Follow</button>
-<p style="margin-top:8px">${p.text||''}</p>${p.songName?`<p class="small" style="color:#fff">🎵 ${p.songName}</p>`:''}</div></div>`;
-if(p.image)expH+=`<div class="cell"><video src="${p.image}"></video><span class="views">👁 ${likes}</span></div>`}
-else{feedH+=`<div class="post"><div class="postHead"><div class="ring"><img src="${p.photo||'https://via.placeholder.com/80'}"></div>
-<div><b>${p.username}</b><div class="small">🎵 ${p.songName||'Original audio'}</div></div>
-${p.uid!==me.uid?`<button class="followBtn" onclick="followUser('${p.uid}')">Follow</button>`:''}
-<span style="font-size:22px;cursor:pointer" onclick="postMenu('${d.id}','${p.uid}')">☰</span></div>
-${p.image?`<img class="postImg" src="${p.image}" ondblclick="likePost('${d.id}','${p.uid}')">`:''}
-<div class="actions"><span onclick="likePost('${d.id}','${p.uid}')">${(p.likes||[]).includes(me.uid)?'❤️':'♡'}</span><span>💬</span>
-<span onclick="shareProfile()">✈️</span><span class="right" onclick="savePost('${d.id}')">${isSaved?'🔖':'🏷️'}</span></div>
-<div class="pad"><b>${likes} likes</b><p><b>${p.username}</b> ${p.text||''}</p>
-<div id="c-${d.id}" class="small"></div>
-<input id="ci-${d.id}" placeholder="Add a comment..." style="background:none;border:none;color:#fff;width:72%;padding:7px 0">
-<button style="background:none;color:#0095f6;font-weight:bold" onclick="commentPost('${d.id}','${p.uid}')">Post</button></div></div>`;
-if(p.image)expH+=`<div class="cell"><img src="${p.image}"><span class="views">👁 ${likes}</span></div>`}
-if(p.uid===me.uid){myCount++;if(p.image&&p.type!=='story')myH+=`<div class="cell"><img src="${p.image}"></div>`}
-loadComments(d.id)});
-feed.innerHTML=feedH||'<p class="pad small">No posts yet. Tap + to create.</p>';
-reels.innerHTML=reelH||'<div style="padding:30px" class="small">No reels yet.</div>';
-stories.innerHTML=`<div class="story" onclick="show('create');setType('story');startCamera()"><div class="plainRing"><img src="${myData.photo||'https://via.placeholder.com/120'}"><span class="plus">+</span></div>Your story</div>`+storyH;
-exploreGrid.innerHTML=expH;myGrid.innerHTML=myH;savedGrid.innerHTML=savedH||'<p class="pad small">Nothing saved yet. Tap 🏷️ on a post.</p>';
-archiveGrid.innerHTML=archH||'<p class="pad small">No archived posts.</p>';postCount.innerText=myCount})}
-async function postMenu(id,uid){if(uid!==me.uid)return alert('Saved / Report options coming soon');
-if(confirm('Archive this post? It will hide from your profile.'))
-await db.collection('posts').doc(id).update({archived:true})}
-async function unarchivePost(id){if(confirm('Bring this post back to your profile?'))
-await db.collection('posts').doc(id).update({archived:false})}
-async function savePost(id){let s=myData.saved||[];
-s=s.includes(id)?s.filter(x=>x!==id):[...s,id];myData.saved=s;
-await db.collection('users').doc(me.uid).update({saved:s});loadPosts();
-alert(s.includes(id)?'Saved 🔖':'Removed from Saved')}
-async function loadComments(id){db.collection('posts').doc(id).collection('comments').orderBy('createdAt').onSnapshot(s=>{
-let el=document.getElementById('c-'+id);if(el){let h='';s.forEach(d=>h+=`<p><b style="color:#fff">${cleanName(d.data().name)}</b> ${d.data().text}</p>`);el.innerHTML=h}})}
-async function commentPost(id,uid){let t=document.getElementById('ci-'+id).value;if(!t)return;
-await db.collection('posts').doc(id).collection('comments').add({text:t,name:myData.username,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-notify(uid,'commented: '+t)}
-async function likePost(id,uid){let ref=db.collection('posts').doc(id),d=await ref.get(),l=d.data().likes||[];
-let adding=!l.includes(me.uid);l=adding?[...l,me.uid]:l.filter(x=>x!==me.uid);
-await ref.update({likes:l});if(adding)notify(uid,'liked your post ❤️')}
-function loadUsers(){db.collection('users').onSnapshot(s=>{allUsers=[];
-s.forEach(d=>allUsers.push(safeUser({id:d.id,...d.data()})));renderUsers()})}
-function userRow(u){return `<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div style="flex:1" onclick="openChat('${u.id}','${u.username}','${u.photo||''}')"><b>${u.username}</b><div class="small">${u.name||''}</div></div>
-<button class="blueBtn" onclick="followUser('${u.id}')">Follow</button></div>`}
-function renderUsers(){let others=allUsers.filter(u=>u.id!==me.uid);
-chatList.innerHTML=others.map(u=>`<div class="msgRow" onclick="openChat('${u.id}','${u.username}','${u.photo||''}')">
-<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}"><div><b>${u.username}</b><div class="small">Tap to message</div></div></div>`).join('')||'<p class="pad small">No messages yet.</p>';
-suggestList.innerHTML=others.map(userRow).join('');
-discover.innerHTML=others.map(u=>`<div class="dCard"><img class="avatar" style="width:74px;height:74px" src="${u.photo||'https://via.placeholder.com/120'}"><br><b>${u.username}</b>
-<div class="small">${u.name||''}</div><br><button class="blueBtn" style="width:100%" onclick="followUser('${u.id}')">Follow</button></div>`).join('');
-searchResults.innerHTML=others.map(userRow).join('')}
-function searchUsers(){let q=searchInput.value.toLowerCase();
-searchResults.innerHTML=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q)).map(userRow).join('')}
-async function followUser(id){if(id===me.uid)return;let ref=db.collection('users').doc(id),d=await ref.get(),f=d.data().followers||[];
-if(!f.includes(me.uid)){f.push(me.uid);await ref.update({followers:f});notify(id,'started following you')}alert('Following')}
-function openChat(uid,name,photo){chatUid=uid;chatName.innerText=cleanName(name);chatPhoto.src=photo||'https://via.placeholder.com/80';
-chatId=[me.uid,uid].sort().join('_');show('chat');
-db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
-s.forEach(d=>{let m=d.data();h+=`<div style="text-align:${m.uid===me.uid?'right':'left'};margin:7px">
-<span class="${m.uid===me.uid?'bubbleMe':'bubbleThem'}">${m.text}</span></div>`});
-msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})}
-async function sendMsg(){if(!msgInput.value)return;
-await db.collection('chats').doc(chatId).collection('messages').add({text:msgInput.value,uid:me.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-notify(chatUid,'sent you a message 💬');msgInput.value=''}
-async function editProfile(){let bio=prompt('Write your bio',myData.bio||'');if(bio===null)return;
-let note=prompt('Write your note',myData.note||"Can't decide...");if(note===null)return;
-let songPick=prompt('Profile song number 1, 2, 3 or 9 (blank = none)','');
-let songs={'1':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3','2':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3','3':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3','9':'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3'};
-let d={bio:bio,note:note};if(songs[songPick]){d.song=songs[songPick];d.songName='Nova Song '+songPick}
-await db.collection('users').doc(me.uid).update(d);Object.assign(myData,d);renderMe()}
-function shareProfile(){navigator.clipboard.writeText(location.href);alert('Profile link copied')}
-function newPC(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
-pc.ontrack=e=>{remoteVideo.srcObject=e.streams[0]};return pc}
-async function startCall(video){if(!chatUid)return alert('Open a chat first');
-try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video})}catch(e){return alert('Camera/mic permission needed for call')}
-callScreen.classList.remove('hide');localVideo.srcObject=localStream;
-callTitle.innerText=chatName.innerText;callStatus.innerText=video?'Video calling...':'Calling...';
-newPC();localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-currentCallId=chatId+'_'+Date.now();
-let ref=db.collection('calls').doc(currentCallId);
-pc.onicecandidate=e=>{if(e.candidate)ref.collection('callerCandidates').add(e.candidate.toJSON())};
-let offer=await pc.createOffer();await pc.setLocalDescription(offer);
-await ref.set({from:me.uid,to:chatUid,fromName:myData.username,video:video,status:'ringing',
-offer:{type:offer.type,sdp:offer.sdp},createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-callUnsubs.push(ref.onSnapshot(async s=>{let d=s.data();if(!d)return;
-if(d.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(d.answer));callStatus.innerText='Connected'}
-if(d.status==='ended')cleanupCall()}));
-callUnsubs.push(ref.collection('calleeCandidates').onSnapshot(s=>s.docChanges().forEach(c=>{
-if(c.type==='added')pc.addIceCandidate(new RTCIceCandidate(c.doc.data()))})))}
-function listenCalls(){db.collection('calls').where('to','==',me.uid).where('status','==','ringing').onSnapshot(s=>{
-s.docChanges().forEach(async c=>{if(c.type!=='added')return;let d=c.doc.data();
-if(!confirm((d.video?'🎥 Video call':'📞 Voice call')+' from '+cleanName(d.fromName)+'. Answer?')){
-await c.doc.ref.update({status:'ended'});return}
-try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:d.video})}catch(e){return alert('Camera/mic permission needed')}
-callScreen.classList.remove('hide');localVideo.srcObject=localStream;
-callTitle.innerText=cleanName(d.fromName);callStatus.innerText='Connected';currentCallId=c.doc.id;
-newPC();localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-pc.onicecandidate=e=>{if(e.candidate)c.doc.ref.collection('calleeCandidates').add(e.candidate.toJSON())};
-await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
-let answer=await pc.createAnswer();await pc.setLocalDescription(answer);
-await c.doc.ref.update({answer:{type:answer.type,sdp:answer.sdp},status:'connected'});
-callUnsubs.push(c.doc.ref.collection('callerCandidates').onSnapshot(sn=>sn.docChanges().forEach(ch=>{
-if(ch.type==='added')pc.addIceCandidate(new RTCIceCandidate(ch.doc.data()))})));
-callUnsubs.push(c.doc.ref.onSnapshot(sn=>{if(sn.data()&&sn.data().status==='ended')cleanupCall()}))})})}
-function toggleMute(){if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)}
-function toggleCam(){if(localStream)localStream.getVideoTracks().forEach(t=>t.enabled=!t.enabled)}
-async function endCall(){if(currentCallId)await db.collection('calls').doc(currentCallId).update({status:'ended'});cleanupCall()}
-function cleanupCall(){callUnsubs.forEach(u=>u());callUnsubs=[];
-if(pc)pc.close();pc=null;if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;
-callScreen.classList.add('hide');currentCallId=null}
-</script>
-
-<div id="google_translate_element" style="display:none"></div>
-<script>
-var oldSetLang=setLang;
-function applyFullLang(code){
-document.querySelectorAll('.logo').forEach(function(el){el.classList.add('notranslate');});
-var tries=0;
-var timer=setInterval(function(){
-var combo=document.querySelector('.goog-te-combo');
-tries++;
-if(combo){combo.value=code;combo.dispatchEvent(new Event('change'));clearInterval(timer);}
-else if(tries>20)clearInterval(timer);
-},500);}
-setLang=function(code){oldSetLang(code);applyFullLang(code);};
-function googleTranslateElementInit(){
-new google.translate.TranslateElement({pageLanguage:'en',
-includedLanguages:'en,hi,ur,bn,ta,te,mr,gu,pa,es,fr,ar',
-autoDisplay:false},'google_translate_element');
-var saved=localStorage.getItem('novaLang')||'en';
-if(saved!=='en')applyFullLang(saved);}
-</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-<!-- NOVAGRAM V13 PART 1 -->
-<style>
-#novaSheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end}
-#novaSheetBox{background:#262626;width:100%;border-radius:22px 22px 0 0;padding:10px 0 24px;max-height:82vh;overflow:auto}
-.novaRow{padding:15px 20px;font-size:16px;cursor:pointer;border-bottom:1px solid #333}
-.novaRow:active{background:#333}
-#novaPage{position:fixed;inset:0;background:#000;z-index:210;display:none;overflow:auto;padding:16px}
-</style>
-<div id="novaSheet" onclick="if(event.target===this)closeSheet()"><div id="novaSheetBox"></div></div>
-<div id="novaPage"></div>
-<script>
-function openSheet(rows){novaSheetBox.innerHTML='<div style="width:44px;height:5px;background:#666;border-radius:9px;margin:6px auto 12px"></div>'+rows.map(r=>`<div class="novaRow" style="color:${r[2]||'#fff'}" onclick="${r[1]}">${r[0]}</div>`).join('');novaSheet.style.display='flex'}
-function closeSheet(){novaSheet.style.display='none'}
-function openPage(title,html){novaPage.innerHTML=`<div style="display:flex;align-items:center;gap:16px;margin-bottom:16px"><span style="font-size:26px;cursor:pointer" onclick="novaPage.style.display='none'">←</span><b style="font-size:19px">${title}</b></div>`+html;novaPage.style.display='block'}
-async function reportThing(type,id,uid){
-let reasons=['Gali galauj / pareshan karna','Dhamki','Gandi photo ya video','Nakli account','Dhokha / fraud','Spam','Meri photo bina ijazat'];
-openSheet(reasons.map(r=>[r,`sendReport('${type}','${id}','${uid}','${r}')`]).concat([['Cancel','closeSheet()']]))}
-async function sendReport(type,id,uid,reason){closeSheet();
-await db.collection('reports').add({type:type,targetId:id,targetUid:uid,reason:reason,by:me.uid,byName:myData.username,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-alert('Report bhej di gayi. Tumhara naam samne wale ko nahi dikhega.')}
-async function blockUser(uid,name){closeSheet();if(!confirm(name+' ko block karna hai? Wo tumhe message, call aur profile nahi dekh payega.'))return;
-await db.collection('users').doc(me.uid).collection('blocked').doc(uid).set({name:name,at:Date.now()});
-alert(name+' block ho gaya 🚫')}
-async function muteUser(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('muted').doc(uid).set({name:name,at:Date.now()});
-alert(name+' mute ho gaya 🔇 Uski post aur story kam dikhegi.')}
-async function restrictUser(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('restricted').doc(uid).set({name:name,at:Date.now()});
-alert(name+' restrict ho gaya. Uske comment sirf use dikhenge.')}
-async function closeFriend(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('closeFriends').doc(uid).set({name:name,at:Date.now()});
-alert(name+' Close Friends me jud gaya 🟢')}
-function userMenu(uid,name){openSheet([
-['🟢 Close Friends me dalo',`closeFriend('${uid}','${name}')`],
-['🔇 Mute karo',`muteUser('${uid}','${name}')`],
-['👁️ Restrict karo',`restrictUser('${uid}','${name}')`],
-['🚫 Block karo',`blockUser('${uid}','${name}')`,'#ff3040'],
-['⚠️ Report karo',`reportThing('user','${uid}','${uid}')`,'#ff3040'],
-['Cancel','closeSheet()']])}
-var oldPostMenu=postMenu;
-postMenu=function(id,uid){
-if(uid===me.uid){openSheet([
-['🗂️ Archive karo',`closeSheet();db.collection('posts').doc('${id}').update({archived:true})`],
-['✏️ Caption badlo',`editCaption('${id}')`],
-['🗑️ Post delete karo',`deletePost('${id}')`,'#ff3040'],
-['Cancel','closeSheet()']]);return}
-openSheet([
-['🔖 Save karo',`closeSheet();savePost('${id}')`],
-['👤 Is bande ke option',`userMenu('${uid}','user')`],
-['⚠️ Report karo',`reportThing('post','${id}','${uid}')`,'#ff3040'],
-['Cancel','closeSheet()']])};
-async function editCaption(id){closeSheet();let d=await db.collection('posts').doc(id).get();
-let t=prompt('Caption badlo',d.data().text||'');if(t===null)return;
-await db.collection('posts').doc(id).update({text:t});alert('Caption badal gaya')}
-async function deletePost(id){closeSheet();if(!confirm('Post hamesha ke liye delete karna hai?'))return;
-await db.collection('posts').doc(id).delete();alert('Post delete ho gaya')}
-function guidelines(){openPage('Community Guidelines',`
-<p style="line-height:1.7;color:#ddd">Novagram par sabka swagat hai, bas ye rule sabke liye hain:</p><br>
-<p style="line-height:1.9">1. Gali, dhamki aur kisi ko pareshan karna mana hai.<br>
-2. Gandi photo/video aur bachcho se judi galat cheez bilkul mana hai, account turant band hoga.<br>
-3. Dusre ki photo/video bina ijazat mat dalo.<br>
-4. Nakli account, dhokha aur spam mana hai.<br>
-5. AI se bani photo par AI likhna lazmi hai.<br>
-6. Galat khabar failana mana hai.<br><br>
-<b>Rule toda to kya hoga?</b><br>
-Pehle warning, fir kuch din post/message band, baar baar kiya to account band. Band hone par appeal karne ka mauka milega.</p>`)}
-async function accountStatus(){let s=await db.collection('reports').where('targetUid','==',me.uid).get();
-openPage('Account Status',`<p style="line-height:1.8">Tumhare khilaf report: <b>${s.size}</b><br>
-Account ki halat: <b style="color:#2ecc71">${s.size<3?'Thik hai ✅':'Jaach chal rahi hai ⚠️'}</b><br><br>
-3 report sahi nikli to warning, 5 par kuch din ki bandi, uske baad account band ho sakta hai.</p>`)}
-async function myList(col,title){let s=await db.collection('users').doc(me.uid).collection(col).get();let h='';
-s.forEach(d=>{h+=`<div class="msgRow"><div style="flex:1"><b>${d.data().name||'user'}</b></div>
-<button class="greyBtn" style="flex:none;padding:8px 14px" onclick="removeFromList('${col}','${d.id}')">Hatao</button></div>`});
-openPage(title,h||'<p class="small">Yaha abhi koi nahi hai.</p>')}
-async function removeFromList(col,id){await db.collection('users').doc(me.uid).collection(col).doc(id).delete();myList(col,col)}
-function privacyPage(){openPage('Privacy',`
-<div class="setRow">🔒 Private account <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.private?'checked':''} onchange="setPrivacy(this.checked)"></div>
-<p class="small" style="padding:0 16px;line-height:1.6">Private karne par sirf tumhare follower tumhari post aur story dekh payenge.</p>
-<div class="setRow" onclick="myList('closeFriends','Close Friends')">🟢 Close Friends</div>
-<div class="setRow" onclick="myList('blocked','Blocked')">🚫 Blocked</div>
-<div class="setRow" onclick="myList('muted','Muted')">🔇 Muted</div>
-<div class="setRow" onclick="myList('restricted','Restricted')">👁️ Restricted</div>`)}
-async function setPrivacy(v){myData.private=v;await db.collection('users').doc(me.uid).update({private:v});
-alert(v?'Account private ho gaya 🔒':'Account public ho gaya 🌍')}
-async function editNote(){let n=prompt('Apna note likho, 24 ghante dikhega',myData.note||'');if(n===null)return;
-myData.note=n;await db.collection('users').doc(me.uid).update({note:n,noteAt:Date.now()});renderMe();alert('Note lag gaya 💭')}
-window.addEventListener('load',function(){setTimeout(function(){
-let st=document.getElementById('page-settings');
-if(st){let d=document.createElement('div');
-d.innerHTML=`<div class="section">Novagram V13</div>
-<div class="setRow" onclick="privacyPage()">🔐 Privacy <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="accountStatus()">✅ Account Status <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="editNote()">💭 Note badlo <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="guidelines()">📜 Community Guidelines <span style="margin-left:auto">›</span></div>`;
-st.appendChild(d)}},1200)});
-</script>
-<!-- V13 PART 1 END -->
-<!-- V13 ENGLISH FIX -->
-<script>
-reportThing=function(type,id,uid){
-let reasons=['Bullying or harassment','Threats','Nudity or sexual activity','Fake account','Scam or fraud','Spam','Posting my photo without permission'];
-openSheet(reasons.map(r=>[r,`sendReport('${type}','${id}','${uid}','${r}')`]).concat([['Cancel','closeSheet()']]))};
-sendReport=async function(type,id,uid,reason){closeSheet();
-await db.collection('reports').add({type:type,targetId:id,targetUid:uid,reason:reason,by:me.uid,byName:myData.username,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-alert('Report submitted. Your name will not be shown to them.')};
-blockUser=async function(uid,name){closeSheet();if(!confirm('Block '+name+'? They will not be able to message, call or see your profile.'))return;
-await db.collection('users').doc(me.uid).collection('blocked').doc(uid).set({name:name,at:Date.now()});alert(name+' blocked 🚫')};
-muteUser=async function(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('muted').doc(uid).set({name:name,at:Date.now()});alert(name+' muted 🔇')};
-restrictUser=async function(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('restricted').doc(uid).set({name:name,at:Date.now()});alert(name+' restricted. Their comments will only be visible to them.')};
-closeFriend=async function(uid,name){closeSheet();
-await db.collection('users').doc(me.uid).collection('closeFriends').doc(uid).set({name:name,at:Date.now()});alert(name+' added to Close Friends 🟢')};
-userMenu=function(uid,name){openSheet([
-['🟢 Add to Close Friends',`closeFriend('${uid}','${name}')`],
-['🔇 Mute',`muteUser('${uid}','${name}')`],
-['👁️ Restrict',`restrictUser('${uid}','${name}')`],
-['🚫 Block',`blockUser('${uid}','${name}')`,'#ff3040'],
-['⚠️ Report',`reportThing('user','${uid}','${uid}')`,'#ff3040'],
-['Cancel','closeSheet()']])};
-postMenu=function(id,uid){
-if(uid===me.uid){openSheet([
-['🗂️ Archive',`closeSheet();db.collection('posts').doc('${id}').update({archived:true})`],
-['✏️ Edit caption',`editCaption('${id}')`],
-['🗑️ Delete post',`deletePost('${id}')`,'#ff3040'],
-['Cancel','closeSheet()']]);return}
-openSheet([
-['🔖 Save',`closeSheet();savePost('${id}')`],
-['👤 Account options',`userMenu('${uid}','user')`],
-['⚠️ Report',`reportThing('post','${id}','${uid}')`,'#ff3040'],
-['Cancel','closeSheet()']])};
-editCaption=async function(id){closeSheet();let d=await db.collection('posts').doc(id).get();
-let t=prompt('Edit caption',d.data().text||'');if(t===null)return;
-await db.collection('posts').doc(id).update({text:t});alert('Caption updated')};
-deletePost=async function(id){closeSheet();if(!confirm('Delete this post permanently?'))return;
-await db.collection('posts').doc(id).delete();alert('Post deleted')};
-guidelines=function(){openPage('Community Guidelines',`
-<p style="line-height:1.9;color:#ddd">Welcome to Novagram. These rules apply to everyone:<br><br>
-1. Bullying, threats and harassment are not allowed.<br>
-2. Nudity and any content involving children in a wrong way is strictly banned. The account will be removed immediately.<br>
-3. Do not post someone else's photo or video without permission.<br>
-4. Fake accounts, scams and spam are not allowed.<br>
-5. AI generated content must be labelled as AI.<br>
-6. Do not spread false information.<br><br>
-<b>What happens if you break the rules?</b><br>
-First a warning, then posting and messaging will be restricted for a few days, and repeated violations will disable the account. You will get a chance to appeal.</p>`)};
-accountStatus=async function(){let s=await db.collection('reports').where('targetUid','==',me.uid).get();
-openPage('Account Status',`<p style="line-height:1.8">Reports against your account: <b>${s.size}</b><br>
-Account status: <b style="color:#2ecc71">${s.size<3?'Good standing ✅':'Under review ⚠️'}</b><br><br>
-3 confirmed reports will give a warning, 5 will restrict your account, and more can disable it.</p>`)};
-privacyPage=function(){openPage('Privacy',`
-<div class="setRow">🔒 Private account <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.private?'checked':''} onchange="setPrivacy(this.checked)"></div>
-<p class="small" style="padding:0 16px;line-height:1.6">When your account is private, only your followers can see your posts and stories.</p>
-<div class="setRow" onclick="myList('closeFriends','Close Friends')">🟢 Close Friends</div>
-<div class="setRow" onclick="myList('blocked','Blocked')">🚫 Blocked</div>
-<div class="setRow" onclick="myList('muted','Muted')">🔇 Muted</div>
-<div class="setRow" onclick="myList('restricted','Restricted')">👁️ Restricted</div>`)};
-setPrivacy=async function(v){myData.private=v;await db.collection('users').doc(me.uid).update({private:v});
-alert(v?'Your account is now private 🔒':'Your account is now public 🌍')};
-editNote=async function(){let n=prompt('Write your note. It will show for 24 hours.',myData.note||'');if(n===null)return;
-myData.note=n;await db.collection('users').doc(me.uid).update({note:n,noteAt:Date.now()});renderMe();alert('Note shared 💭')};
-myList=async function(col,title){let s=await db.collection('users').doc(me.uid).collection(col).get();let h='';
-s.forEach(d=>{h+=`<div class="msgRow"><div style="flex:1"><b>${d.data().name||'user'}</b></div>
-<button class="greyBtn" style="flex:none;padding:8px 14px" onclick="removeFromList('${col}','${d.id}')">Remove</button></div>`});
-openPage(title,h||'<p class="small">No one here yet.</p>')};
-window.addEventListener('load',function(){setTimeout(function(){
-document.querySelectorAll('.setRow').forEach(function(r){
-if(r.innerText.includes('Note badlo'))r.innerHTML='💭 Edit note <span style="margin-left:auto">›</span>';});},1500)});
-</script>
-<!-- V13 ENGLISH FIX END -->
-<!-- NOVAGRAM V13 PART 2 -->
-<script>
-async function contentMenu(id,uid){let d=await db.collection('posts').doc(id).get(),p=d.data()||{};
-let kind=p.type==='reel'?'reel':'post';
-novaSheetBox.innerHTML=`
-<div style="width:44px;height:5px;background:#666;border-radius:9px;margin:6px auto 12px"></div>
-<div style="padding:4px 20px 12px;border-bottom:1px solid #333">
-<b style="font-size:17px">About this ${kind}</b>
-<p class="small" style="margin-top:5px;line-height:1.5">${p.text?p.text.slice(0,90):'No caption'}${p.text&&p.text.length>90?'...':''}</p></div>
-<div class="novaRow" onclick="askNova('${id}')">✨ Ask Nova AI...</div>
-${p.songName?`<div class="novaRow">🎵 ${p.songName}<div class="small">Audio</div></div>`:''}
-<div class="novaRow" onclick="whySeeing('${uid}')">ℹ️ Why you're seeing this</div>
-<div class="novaRow" onclick="setInterest('${id}','${uid}',true)">⭐ Interested</div>
-<div class="novaRow" onclick="setInterest('${id}','${uid}',false)">🚫 Not interested</div>
-${uid===me.uid?`<div class="novaRow" onclick="closeSheet();db.collection('posts').doc('${id}').update({archived:true})">🗂️ Archive</div>
-<div class="novaRow" style="color:#ff3040" onclick="deletePost('${id}')">🗑️ Delete</div>`
-:`<div class="novaRow" style="color:#ff3040" onclick="reportThing('${kind}','${id}','${uid}')">⚠️ Report</div>`}
-<div class="novaRow" onclick="managePrefs()">⚙️ Manage content preferences</div>
-<div class="novaRow" onclick="closeSheet()">Cancel</div>`;
-novaSheet.style.display='flex'}
-postMenu=function(id,uid){contentMenu(id,uid)};
-async function setInterest(id,uid,yes){closeSheet();
-await db.collection('users').doc(me.uid).collection('interests').doc(id).set({uid:uid,interested:yes,at:Date.now()});
-alert(yes?'Got it. You will see more like this ⭐':'Got it. You will see less like this 🚫')}
-function whySeeing(uid){closeSheet();openPage("Why you're seeing this",`
-<p style="line-height:1.8;color:#ddd">You are seeing this because:<br><br>
-• ${uid===me.uid?'You posted it':'You follow this account or interacted with similar content'}<br>
-• It is popular with people who like similar posts<br>
-• It was posted recently<br><br>
-Tap <b>Interested</b> to see more like this, or <b>Not interested</b> to see less.</p>`)}
-async function askNova(id){closeSheet();let d=await db.collection('posts').doc(id).get(),p=d.data()||{};
-let q=prompt('Ask Nova AI about this post');if(!q)return;
-let a=p.text?('This post is about: '+p.text):'This post has no caption, so I can only see the photo or video.';
-if(q.toLowerCase().includes('song')||q.toLowerCase().includes('audio'))
-a=p.songName?('The audio used is '+p.songName+'.'):'No audio was added to this post.';
-if(q.toLowerCase().includes('who'))a='This was posted by @'+cleanName(p.username||p.name||'user')+'.';
-openPage('Nova AI',`<p style="line-height:1.8"><b>You:</b> ${q}<br><br><b>✨ Nova AI:</b> ${a}</p>`)}
-function managePrefs(){closeSheet();let pr=myData.prefs||{};
-openPage('Manage content preferences',`
-<div class="setRow">Sensitive content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.sensitive?'checked':''} onchange="savePref('sensitive',this.checked)"></div>
-<p class="small" style="padding:0 16px">Show more sensitive content in Explore and Reels.</p>
-<div class="setRow">Suggested content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.suggested===false?'':'checked'} onchange="savePref('suggested',this.checked)"></div>
-<p class="small" style="padding:0 16px">Show posts from accounts you do not follow.</p>
-<div class="setRow">Political content <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${pr.political?'checked':''} onchange="savePref('political',this.checked)"></div>
-<p class="small" style="padding:0 16px">Show political content in recommendations.</p>`)}
-async function savePref(k,v){myData.prefs=myData.prefs||{};myData.prefs[k]=v;
-await db.collection('users').doc(me.uid).update({prefs:myData.prefs});alert('Preference saved ✅')}
-/* ONE VIEW */
-let oneViewInput=document.createElement('input');oneViewInput.type='file';oneViewInput.accept='image/*';oneViewInput.className='hide';
-document.body.appendChild(oneViewInput);
-oneViewInput.onchange=async function(){let img=await to64(oneViewInput.files[0]);
-if(img==='BIG')return alert('Photo is too large.');
-if(!img||!chatId)return;
-let mode=confirm('Send as View once?\n\nOK = View once (disappears after opening)\nCancel = Allow replay');
-await db.collection('chats').doc(chatId).collection('messages').add({uid:me.uid,type:'photo',image:img,
-viewOnce:mode,viewedBy:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-notify(chatUid,'sent you a photo 📷');oneViewInput.value=''};
-async function openOneView(mid,img,once,uid){openPage('Photo',`<img src="${img}" style="width:100%;border-radius:14px">
-${once?'<p class="small" style="margin-top:10px">👁️ View once. This photo has now disappeared from the chat.</p>':''}`);
-if(once&&uid!==me.uid)await db.collection('chats').doc(chatId).collection('messages').doc(mid).update({image:'',opened:true})}
-var oldOpenChat=openChat;
-openChat=function(uid,name,photo){chatUid=uid;chatName.innerText=cleanName(name);
-chatPhoto.src=photo||'https://via.placeholder.com/80';
-chatId=[me.uid,uid].sort().join('_');show('chat');
-db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
-s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
-if(m.type==='photo'){h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
-<span class="${mine?'bubbleMe':'bubbleThem'}" style="cursor:pointer" onclick="openOneView('${d.id}','${m.image||''}',${!!m.viewOnce},'${m.uid}')">
-${m.opened&&!mine?'👁️ Opened':(m.viewOnce?'👁️ Photo · View once':'🖼️ Photo')}</span></div>`}
-else h+=`<div style="text-align:${mine?'right':'left'};margin:7px"><span class="${mine?'bubbleMe':'bubbleThem'}">${m.text||''}</span></div>`});
-msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})};
-window.addEventListener('load',function(){setTimeout(function(){
-let bar=document.querySelector('.chatInput');
-if(bar&&!document.getElementById('oneViewBtn')){let b=document.createElement('span');
-b.id='oneViewBtn';b.innerText='👁️';b.style.cssText='font-size:22px;cursor:pointer';
-b.onclick=function(){oneViewInput.click()};bar.appendChild(b)}},1500)});
-</script>
-<!-- V13 PART 2 END -->
-<!-- NOVAGRAM V13 PART 3 -->
-<style>
-#app{max-width:480px;margin:0 auto}
-.nav{max-width:480px;left:50%;transform:translateX(-50%)}
-#novaSheetBox{max-width:480px;margin:0 auto}
-#novaPage>*{max-width:480px;margin-left:auto;margin-right:auto}
-</style>
-<script>
-/* GROUP CHAT */
-let groupId=null;
-async function createGroup(){let name=prompt('Group name');if(!name)return;
-let names=prompt('Type usernames, separated by comma\nExample: rahul, priya, aman');if(!names)return;
-let wanted=names.split(',').map(x=>x.trim().toLowerCase());
-let members=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
-if(!members.length)return alert('No user found with those usernames.');
-let r=await db.collection('groups').add({name:name,members:[me.uid,...members],admin:me.uid,createdAt:Date.now()});
-openGroup(r.id,name);alert('Group created 👥')}
-function openGroup(id,name){groupId=id;chatUid=null;chatId='group_'+id;
-chatName.innerText=name;chatPhoto.src='https://via.placeholder.com/80?text=G';show('chat');
-db.collection('groups').doc(id).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
-s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
-h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
-${mine?'':`<div class="small">${cleanName(m.name||'user')}</div>`}
-<span class="${mine?'bubbleMe':'bubbleThem'}">${m.text||''}</span></div>`});
-msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})}
-async function loadGroups(){let s=await db.collection('groups').where('members','array-contains',me.uid).get();
-let box=document.getElementById('groupList');if(!box)return;let h='';
-s.forEach(d=>{h+=`<div class="msgRow" onclick="openGroup('${d.id}','${d.data().name}')">
-<div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>
-<div><b>${d.data().name}</b><div class="small">${d.data().members.length} members</div></div></div>`});
-box.innerHTML=h}
-/* MESSAGE EDIT / DELETE + PIN */
-async function msgMenu(mid,text){openSheet([
-['✏️ Edit message',`editMsg('${mid}')`],
-['🗑️ Delete message',`deleteMsg('${mid}')`,'#ff3040'],
-['Cancel','closeSheet()']])}
-async function editMsg(mid){closeSheet();let t=prompt('Edit message');if(!t)return;
-await db.collection('chats').doc(chatId).collection('messages').doc(mid).update({text:t,edited:true})}
-async function deleteMsg(mid){closeSheet();if(!confirm('Delete this message for everyone?'))return;
-await db.collection('chats').doc(chatId).collection('messages').doc(mid).delete()}
-function pinChat(){if(!chatUid)return alert('Open a chat first.');
-let pins=JSON.parse(localStorage.getItem('novaPins')||'[]');
-if(pins.includes(chatUid)){pins=pins.filter(x=>x!==chatUid);alert('Chat unpinned 📌')}
-else{pins.unshift(chatUid);alert('Chat pinned 📌')}
-localStorage.setItem('novaPins',JSON.stringify(pins));renderUsers()}
-var oldRenderUsers=renderUsers;
-renderUsers=function(){oldRenderUsers();
-let pins=JSON.parse(localStorage.getItem('novaPins')||'[]');
-let others=allUsers.filter(u=>u.id!==me.uid).sort((a,b)=>(pins.includes(b.id)?1:0)-(pins.includes(a.id)?1:0));
-chatList.innerHTML=others.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
-<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div><b>${pins.includes(u.id)?'📌 ':''}${u.username}</b><div class="small">Tap to message</div></div></div>`).join('')||'<p class="pad small">No messages yet.</p>'};
-var oldOpenChat2=openChat;
-openChat=function(uid,name,photo){groupId=null;chatUid=uid;chatName.innerText=cleanName(name);
-chatPhoto.src=photo||'https://via.placeholder.com/80';
-chatId=[me.uid,uid].sort().join('_');show('chat');
-db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
-s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
-if(m.type==='photo'){h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
-<span class="${mine?'bubbleMe':'bubbleThem'}" style="cursor:pointer" onclick="openOneView('${d.id}','${m.image||''}',${!!m.viewOnce},'${m.uid}')">
-${m.opened&&!mine?'👁️ Opened':(m.viewOnce?'👁️ Photo · View once':'🖼️ Photo')}</span></div>`}
-else h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
-<span class="${mine?'bubbleMe':'bubbleThem'}" ${mine?`onclick="msgMenu('${d.id}')" style="cursor:pointer"`:''}>${m.text||''}${m.edited?' <small>(edited)</small>':''}</span></div>`});
-msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})};
-var oldSendMsg=sendMsg;
-sendMsg=async function(){if(!msgInput.value)return;
-if(groupId){await db.collection('groups').doc(groupId).collection('messages').add({text:msgInput.value,uid:me.uid,name:myData.username,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-msgInput.value='';return}
-await oldSendMsg()};
-/* STORY VIEWERS */
-document.addEventListener('click',async function(e){let el=e.target.closest('.story');if(!el)return;
-let un=el.innerText.trim().split('\n')[0].trim();
-if(!un||un==='Your story'||un==='Map')return;
-let q=await db.collection('posts').where('type','==','story').where('username','==',un).get();
-if(q.empty)return;let doc=q.docs[q.docs.length-1],p=doc.data();
-if(p.uid!==me.uid)await doc.ref.update({viewers:firebase.firestore.FieldValue.arrayUnion(me.uid)});
-openPage(un,`<img src="${p.image||p.photo}" style="width:100%;border-radius:16px">
-<p style="margin-top:12px"><b>${un}</b> ${p.text||''}</p>
-${p.songName?`<p class="small">🎵 ${p.songName}</p>`:''}`)});
-async function storyViewers(){let q=await db.collection('posts').where('type','==','story').where('uid','==',me.uid).get();
-if(q.empty)return openPage('Story viewers','<p class="small">You have not posted a story yet.</p>');
-let h='';q.forEach(d=>{let p=d.data(),v=p.viewers||[];
-h+=`<div class="msgRow"><img class="avatar" src="${p.image||p.photo}">
-<div><b>${v.length} viewers</b><div class="small">${v.length?v.map(id=>{let u=allUsers.find(x=>x.id===id);return u?u.username:'user'}).join(', '):'No one has seen it yet'}</div></div></div>`});
-openPage('Story viewers',h)}
-window.addEventListener('load',function(){setTimeout(function(){
-let mp=document.getElementById('page-messages');
-if(mp&&!document.getElementById('groupBox')){let d=document.createElement('div');d.id='groupBox';
-d.innerHTML=`<div class="msgRow" onclick="createGroup()"><div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>
-<div><b>New group</b><div class="small">Create a group chat</div></div></div><div id="groupList"></div>`;
-mp.appendChild(d);setInterval(loadGroups,4000)}
-let head=document.querySelector('#page-chat .top');
-if(head&&!document.getElementById('pinBtn')){let b=document.createElement('span');
-b.id='pinBtn';b.innerText='📌';b.style.cssText='font-size:20px;cursor:pointer;margin-left:10px';
-b.onclick=pinChat;head.appendChild(b)}
-let st=document.getElementById('page-settings');
-if(st){let d=document.createElement('div');
-d.innerHTML=`<div class="setRow" onclick="storyViewers()">👁️ Story viewers <span style="margin-left:auto">›</span></div>`;
-st.appendChild(d)}},1600)});
-</script>
-<!-- V13 PART 3 END -->
-<!-- NOVAGRAM V13 PART 4 -->
-<script>
-/* MAP + LOCATION */
-function openMap(){openPage('Map',`
-<p style="line-height:1.7;color:#ddd">Share your location so your friends can see you on the map. Only people you follow can see it.</p><br>
-<div class="setRow">📍 Share my location <input type="checkbox" style="margin-left:auto;width:22px;height:22px" ${myData.shareLocation?'checked':''} onchange="toggleLocation(this.checked)"></div>
-<div class="setRow" onclick="setLocationName()">🏙️ My location <span class="small" style="margin-left:auto">${myData.locationName||'Not set'}</span> ›</div>
-<br><b>Friends sharing location</b><div id="mapFriends" style="margin-top:10px"></div>`);
-let h='';allUsers.filter(u=>u.id!==me.uid&&u.shareLocation).forEach(u=>{
-h+=`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div style="flex:1"><b>${u.username}</b><div class="small">📍 ${u.locationName||'Location shared'}</div></div>
-${u.lat?`<button class="blueBtn" onclick="window.open('https://www.google.com/maps?q=${u.lat},${u.lng}')">Open map</button>`:''}</div>`});
-document.getElementById('mapFriends').innerHTML=h||'<p class="small">No friend is sharing location yet.</p>'}
-async function toggleLocation(on){myData.shareLocation=on;
-if(on&&navigator.geolocation){navigator.geolocation.getCurrentPosition(async pos=>{
-myData.lat=pos.coords.latitude;myData.lng=pos.coords.longitude;
-await db.collection('users').doc(me.uid).update({shareLocation:true,lat:myData.lat,lng:myData.lng});
-alert('Location sharing on 📍')},async function(){
-await db.collection('users').doc(me.uid).update({shareLocation:true});
-alert('Location permission not given. Only your city name will show.')})}
-else{await db.collection('users').doc(me.uid).update({shareLocation:false});alert('Location sharing off')}}
-async function setLocationName(){let c=prompt('Your city or area',myData.locationName||'');if(c===null)return;
-myData.locationName=c;await db.collection('users').doc(me.uid).update({locationName:c});openMap()}
-/* MESSAGE REQUESTS */
-var oldSendMsg2=sendMsg;
-sendMsg=async function(){let text=msgInput.value;await oldSendMsg2();
-if(chatId&&chatUid){let following=(myData.following||[]).includes(chatUid);
-await db.collection('chats').doc(chatId).set({participants:[me.uid,chatUid],lastFrom:me.uid,
-lastText:text,request:!following,updatedAt:Date.now()},{merge:true})}};
-async function openRequests(){let h='';
-try{let s=await db.collection('chats').where('participants','array-contains',me.uid).where('request','==',true).get();
-s.forEach(d=>{let c=d.data();if(c.lastFrom===me.uid)return;
-let other=c.participants.find(x=>x!==me.uid),u=allUsers.find(x=>x.id===other)||{username:'user'};
-h+=`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div style="flex:1"><b>${u.username}</b><div class="small">${c.lastText||'Wants to message you'}</div></div>
-<button class="blueBtn" onclick="acceptRequest('${d.id}','${other}','${u.username}','${u.photo||''}')">Accept</button>
-<button class="greyBtn" style="flex:none;padding:8px 12px" onclick="declineRequest('${d.id}')">Delete</button></div>`})}catch(e){}
-openPage('Message requests',h||'<p class="small" style="line-height:1.7">No message requests.<br><br>When someone you do not follow messages you, it will show here first.</p>')}
-async function acceptRequest(id,uid,name,photo){await db.collection('chats').doc(id).update({request:false});
-novaPage.style.display='none';openChat(uid,name,photo)}
-async function declineRequest(id){await db.collection('chats').doc(id).update({request:false,declined:true});openRequests()}
-/* NEW MESSAGE (PENCIL) */
-function newMessage(){openPage('New message',`
-<div class="searchBox" style="margin-bottom:12px">🔍 <input id="nmSearch" placeholder="Search" oninput="filterNewMessage()"></div>
-<div id="nmList"></div>`);filterNewMessage()}
-function filterNewMessage(){let q=(document.getElementById('nmSearch').value||'').toLowerCase();
-document.getElementById('nmList').innerHTML=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q))
-.map(u=>`<div class="msgRow" onclick="novaPage.style.display='none';groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
-<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}"><div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')}
-/* SWITCH ACCOUNT */
-function switchAccount(){let saved=JSON.parse(localStorage.getItem('novaAccounts')||'[]');
-if(myData.username&&!saved.includes(myData.username)){saved.push(myData.username);
-localStorage.setItem('novaAccounts',JSON.stringify(saved))}
-openSheet(saved.map(u=>[ (u===myData.username?'✅ ':'👤 ')+u,
-u===myData.username?'closeSheet()':`switchTo('${u}')`])
-.concat([['➕ Add account','addAccount()'],['Cancel','closeSheet()']]))}
-function switchTo(u){closeSheet();localStorage.setItem('novaSwitchTo',u);
-alert('Logging out. Now log in as @'+u);logout()}
-function addAccount(){closeSheet();alert('Logging out. Log in with your other account, it will be added to this list.');logout()}
-/* SEARCH OR ASK NOVA AI */
-function dmSearch(q){q=q.trim();if(!q){renderUsers();return}
-if(q.endsWith('?')||q.toLowerCase().startsWith('ask ')){
-openPage('Nova AI',`<p style="line-height:1.8"><b>You:</b> ${q}<br><br>
-<b>✨ Nova AI:</b> I can help you find people, posts and reels on Novagram. Try searching a username, or ask me about a post from its ⋮ menu.</p>`);return}
-let found=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q.toLowerCase()));
-chatList.innerHTML=found.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
-<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}"><div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')
-||'<p class="pad small">No account found. Add ? at the end to ask Nova AI.</p>'}
-/* NOTES OF FRIENDS */
-function showNotes(){let box=document.getElementById('notesRow');if(!box)return;
-box.innerHTML=allUsers.filter(u=>u.id!==me.uid&&u.note).map(u=>
-`<div class="story" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
-<div class="noteBubble">${u.note}</div><div class="plainRing"><img src="${u.photo||'https://via.placeholder.com/120'}"></div>${u.username}</div>`).join('')}
-/* WIRE UP OLD BUTTONS */
-window.addEventListener('load',function(){setTimeout(function(){
-document.querySelectorAll('#page-messages .story').forEach(function(el){
-if(el.innerText.includes('Map')){el.style.cursor='pointer';el.onclick=openMap}
-if(el.innerText.includes('Your note')){el.style.cursor='pointer';el.onclick=editNote}});
-document.querySelectorAll('#page-messages span').forEach(function(el){
-if(el.innerText.trim()==='Requests'){el.style.cursor='pointer';el.onclick=openRequests}
-if(el.innerText.trim()==='✎'){el.style.cursor='pointer';el.onclick=newMessage}});
-let dm=document.getElementById('dmUser');
-if(dm){dm.style.cursor='pointer';dm.parentElement.onclick=switchAccount}
-let pu=document.getElementById('profUser');
-if(pu){pu.style.cursor='pointer';pu.parentElement.onclick=switchAccount}
-let boxes=document.querySelectorAll('#page-messages .searchBox');
-if(boxes.length){boxes[0].innerHTML='🔍 <input placeholder="Search or ask Nova AI" oninput="dmSearch(this.value)">'}
-let st=document.querySelector('#page-messages .stories');
-if(st&&!document.getElementById('notesRow')){let d=document.createElement('div');
-d.id='notesRow';d.style.cssText='display:flex;gap:16px';st.appendChild(d);setInterval(showNotes,3000)}
-let sw=localStorage.getItem('novaSwitchTo');
-if(sw){let li=document.getElementById('loginId');if(li)li.value=sw;localStorage.removeItem('novaSwitchTo')}
-},1800)});
-</script>
-<!-- V13 PART 4 END -->
-<!-- NOVAGRAM V13 PART 4.2 ADD ACCOUNT WITHOUT LOGOUT -->
-<div id="novaAuthPage" style="position:fixed;inset:0;background:#1c1e21;z-index:220;display:none;overflow:auto">
-<div style="max-width:430px;margin:auto;padding:18px 22px">
-<span style="font-size:28px;cursor:pointer" onclick="closeAddAccount()">←</span>
-<div id="novaAuthBody"></div>
-</div></div>
-<script>
-let secondaryAuth=null;
-function getSecondaryAuth(){
-if(!secondaryAuth){let app2;
-try{app2=firebase.app('secondary')}catch(e){app2=firebase.initializeApp(firebaseConfig,'secondary')}
-secondaryAuth=app2.auth()}
-return secondaryAuth}
-function closeAddAccount(){document.getElementById('novaAuthPage').style.display='none';switchAccount()}
-function authInput(id,ph,type){return `<input id="${id}" type="${type||'text'}" placeholder="${ph}" style="width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;color:#fff;border-radius:14px;font-size:16px">`}
-function authButton(text,fn){return `<button onclick="${fn}" style="width:100%;padding:15px;margin-top:12px;border-radius:28px;background:#0064e0;color:#fff;font-weight:bold;font-size:16px">${text}</button>`}
-addAccount=function(){closeSheet();
-document.getElementById('novaAuthBody').innerHTML=`
-<div class="logo" style="text-align:center;font-size:64px;margin:34px 0 26px">Novagram</div>
-${authInput('addLoginId','Username, email or mobile number')}
-${authInput('addLoginPass','Password','password')}
-${authButton('Log in','doAddLogin()')}
-<p class="small" style="text-align:center;margin-top:18px">Your current account @${myData.username} will stay logged in.</p>`;
-document.getElementById('novaAuthPage').style.display='block'};
-createNewAccount=function(){closeSheet();
-document.getElementById('novaAuthBody').innerHTML=`
-<h2 style="font-size:24px;margin:22px 0 8px">Create new Novagram</h2>
-<p class="small">Your current account @${myData.username} will stay logged in.</p><br>
-${authInput('addFirst','First name')}
-${authInput('addLast','Last name')}
-${authInput('addContact','Email address','email')}
-${authInput('addUsername','Username')}
+return d.exists?d.data().email:null}
+/* ---- AUTH SCREENS ---- */
+function authShow(view){$('auth').style.display='block';$('app').style.display='none';
+$('bottomNav').style.display='none';let b=$('authBody');
+if(view==='login')b.innerHTML=`
+<div class="logo">Novagram</div>
+<input class="authInput" id="liId" placeholder="Username, email or mobile number">
+<input class="authInput" id="liPass" type="password" placeholder="Password">
+<button class="authBtn" onclick="doLogin()">Log in</button>
+<p class="center small" style="margin-top:20px;cursor:pointer" onclick="authShow('forgot')">Forgot password?</p>
+<button class="authBtn outline" onclick="authShow('choice')">Create new account</button>
+<p class="center" style="margin-top:34px"><b>∞ Nova</b></p>`;
+if(view==='choice')b.innerHTML=`
+<span style="font-size:27px;cursor:pointer" onclick="authShow('login')">←</span>
+<h2 style="font-size:25px;margin:24px 0 10px">Join Novagram</h2>
+<p class="small" style="line-height:1.6">Create an account to share photos, reels and messages with your friends.</p>
+<button class="authBtn" onclick="authShow('create')">Create new account</button>
+<button class="authBtn outline" onclick="authShow('login')">I already have an account</button>`;
+if(view==='create')b.innerHTML=`
+<span style="font-size:27px;cursor:pointer" onclick="authShow('choice')">←</span>
+<h2 style="font-size:25px;margin:24px 0 14px">Create account</h2>
+<input class="authInput" id="crFirst" placeholder="First name">
+<input class="authInput" id="crLast" placeholder="Last name">
+<input class="authInput" id="crEmail" type="email" placeholder="Email address">
+<input class="authInput" id="crUser" placeholder="Username">
 <p class="small">5 to 20 characters. Only letters, numbers, _ and .</p>
-${authInput('addPass','Password','password')}
-${authButton('Create account','doAddCreate()')}`;
-document.getElementById('novaAuthPage').style.display='block'};
-async function doAddLogin(){let id=document.getElementById('addLoginId').value.trim(),
-pw=document.getElementById('addLoginPass').value;
-if(!id||!pw)return alert('Enter username and password');
+<input class="authInput" id="crPass" type="password" placeholder="Password">
+<button class="authBtn" onclick="doCreate()">Create account</button>`;
+if(view==='forgot')b.innerHTML=`
+<span style="font-size:27px;cursor:pointer" onclick="authShow('login')">←</span>
+<h2 style="font-size:25px;margin:24px 0 14px">Forgot password</h2>
+<input class="authInput" id="fpId" placeholder="Username or email">
+<button class="authBtn" onclick="doForgot()">Send reset link</button>`}
+async function doLogin(){let id=$('liId').value,pw=$('liPass').value;
+if(!id||!pw)return toast('Enter username and password');
 try{let em=await resolveLogin(id);
-if(!em)return alert('No account found with this username.');
-let a2=getSecondaryAuth();
-let r=await a2.signInWithEmailAndPassword(em,pw);
+if(!em)return toast('No account found with this username');
+await auth.signInWithEmailAndPassword(em,pw)}
+catch(e){toast('Incorrect password or account not found')}}
+async function doCreate(){let fn=$('crFirst').value.trim(),ln=$('crLast').value.trim(),
+em=$('crEmail').value.trim().toLowerCase(),un=$('crUser').value.trim().toLowerCase(),
+pw=$('crPass').value;
+if(!fn)return toast('Enter your first name');
+if(!em.includes('@'))return toast('Enter a correct email');
+let err=usernameError(un);if(err)return toast(err);
+if(pw.length<6)return toast('Password must be at least 6 characters');
+try{let taken=await db.collection('usernames').doc(un).get();
+if(taken.exists)return toast('This username is already taken');
+let r=await auth.createUserWithEmailAndPassword(em,pw);
+await db.collection('users').doc(r.user.uid).set({name:(fn+' '+ln).trim(),
+firstName:fn,lastName:ln,username:un,bio:'',photo:'',link:'',
+followers:[],following:[],saved:[],closeFriends:[],blocked:[],note:'',
+shareLocation:false,locationName:'',private:false,createdAt:Date.now()});
+await db.collection('usernames').doc(un).set({email:em,uid:r.user.uid})}
+catch(e){toast(e.message)}}
+async function doForgot(){let em=await resolveLogin($('fpId').value);
+if(!em)return toast('No account found');
+try{await auth.sendPasswordResetEmail(em);toast('Reset link sent to your email');authShow('login')}
+catch(e){toast(e.message)}}
+function doLogout(){closeSheet();closeFull();auth.signOut()}
+/* ---- SWITCH ACCOUNT (INSTA STYLE) ---- */
+function savedAccounts(){let list=JSON.parse(localStorage.getItem('novaAccounts')||'[]')
+.map(x=>typeof x==='string'?{username:x,photo:''}:x);
+if(myData.username){let i=list.findIndex(x=>x.username===myData.username);
+if(i>=0)list[i].photo=myData.photo||list[i].photo;
+else list.unshift({username:myData.username,photo:myData.photo||''});
+localStorage.setItem('novaAccounts',JSON.stringify(list))}
+return list}
+function switchAccount(){let list=savedAccounts();
+openSheet(`
+<div style="border:1px solid #3a4a5a;border-radius:18px;margin:0 14px;padding:8px 0">
+${list.map(a=>{let cur=a.username===myData.username;
+let u=allUsers.find(x=>x.username===a.username);
+let ph=a.photo||(u?u.photo:'')||'https://via.placeholder.com/90';
+return `<div class="row" onclick="${cur?'closeSheet()':`switchTo('${a.username}')`}">
+<img class="avatar" style="width:52px;height:52px" src="${ph}">
+<div style="flex:1"><div style="font-size:17px">${a.username}</div>
+${cur?'':'<div class="small"><span style="color:#ff3040">●</span> 1 notification</div>'}</div>
+${cur?'<span style="background:#0095f6;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>':''}
+</div>`}).join('')}
+<div class="row" onclick="addNovagram()">
+<div style="width:52px;height:52px;border-radius:50%;background:#1c2b3a;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none">+</div>
+<div style="font-size:17px">Add Novagram</div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:20px 22px 2px">
+<b style="font-size:20px">∞ Nova</b>
+<span style="font-size:26px;cursor:pointer" onclick="closeSheet();openSettings()">⚙️</span></div>`)}
+function addNovagram(){openSheet(`
+<h2 style="text-align:center;font-size:21px;margin-bottom:20px">Add Novagram</h2>
+<div style="padding:0 18px">
+<button class="authBtn" style="margin-top:0" onclick="addAccountLogin()">Log in</button>
+<button class="authBtn outline" onclick="addAccountCreate()">Create new Novagram</button>
+</div>`)}
+function getSecondaryAuth(){if(!secondaryAuth){let app2;
+try{app2=firebase.app('secondary')}
+catch(e){app2=firebase.initializeApp(firebaseConfig,'secondary')}
+secondaryAuth=app2.auth()}return secondaryAuth}
+function addAccountLogin(){closeSheet();
+openFull('',`<div class="logo" style="text-align:center;font-size:58px;margin:26px 0">Novagram</div>
+<div style="padding:0 22px">
+<input class="authInput" id="addId" placeholder="Username, email or mobile number">
+<input class="authInput" id="addPass" type="password" placeholder="Password">
+<button class="authBtn" onclick="doAddLogin()">Log in</button>
+<p class="center small" style="margin-top:18px">Your current account @${myData.username} will stay logged in.</p></div>`)}
+function addAccountCreate(){closeSheet();
+openFull('Create new Novagram',`<div style="padding:0 22px">
+<p class="small">Your current account @${myData.username} will stay logged in.</p><br>
+<input class="authInput" id="acFirst" placeholder="First name">
+<input class="authInput" id="acLast" placeholder="Last name">
+<input class="authInput" id="acEmail" type="email" placeholder="Email address">
+<input class="authInput" id="acUser" placeholder="Username">
+<p class="small">5 to 20 characters. Only letters, numbers, _ and .</p>
+<input class="authInput" id="acPass" type="password" placeholder="Password">
+<button class="authBtn" onclick="doAddCreate()">Create account</button></div>`)}
+async function doAddLogin(){let id=$('addId').value,pw=$('addPass').value;
+try{let em=await resolveLogin(id);if(!em)return toast('No account found');
+let a2=getSecondaryAuth();let r=await a2.signInWithEmailAndPassword(em,pw);
 let d=await db.collection('users').doc(r.user.uid).get();
-let u=d.exists?safeUser(d.data()):{username:cleanName(em),photo:''};
+let u=d.exists?d.data():{username:cleanName(em),photo:''};
 let list=savedAccounts();
 if(!list.find(x=>x.username===u.username))list.push({username:u.username,photo:u.photo||''});
 localStorage.setItem('novaAccounts',JSON.stringify(list));
-await a2.signOut();
-document.getElementById('novaAuthPage').style.display='none';
-if(confirm('Account @'+u.username+' added ✅\n\nSwitch to it now?\nCancel = stay on @'+myData.username)){
-await auth.signInWithEmailAndPassword(em,pw);alert('Switched to @'+u.username)}
+await a2.signOut();closeFull();
+if(confirm('Account @'+u.username+' added.\n\nSwitch to it now?\nCancel = stay on @'+myData.username))
+await auth.signInWithEmailAndPassword(em,pw);
 else switchAccount()}
-catch(e){alert('Incorrect password or account not found.')}}
-async function doAddCreate(){let fn=document.getElementById('addFirst').value.trim(),
-ln=document.getElementById('addLast').value.trim(),
-em=document.getElementById('addContact').value.trim().toLowerCase(),
-un=document.getElementById('addUsername').value.trim().toLowerCase(),
-pw=document.getElementById('addPass').value;
-if(!fn)return alert('Please enter your first name');
-if(!em.includes('@'))return alert('Please enter a correct email');
-let err=usernameError(un);if(err)return alert(err);
-if(pw.length<6)return alert('Password must be at least 6 characters');
+catch(e){toast('Incorrect password or account not found')}}
+async function doAddCreate(){let fn=$('acFirst').value.trim(),ln=$('acLast').value.trim(),
+em=$('acEmail').value.trim().toLowerCase(),un=$('acUser').value.trim().toLowerCase(),
+pw=$('acPass').value;
+if(!fn)return toast('Enter your first name');
+if(!em.includes('@'))return toast('Enter a correct email');
+let err=usernameError(un);if(err)return toast(err);
+if(pw.length<6)return toast('Password must be at least 6 characters');
 try{let taken=await db.collection('usernames').doc(un).get();
-if(taken.exists)return alert('This username is already taken. Choose another one.');
-let a2=getSecondaryAuth();
-let r=await a2.createUserWithEmailAndPassword(em,pw);
-await db.collection('users').doc(r.user.uid).set({name:(fn+' '+ln).trim(),firstName:fn,lastName:ln,
-username:un,bio:'',photo:'',followers:[],following:[],saved:[]});
-await db.collection('usernames').doc(un).set({email:em,recovery:em,uid:r.user.uid});
+if(taken.exists)return toast('This username is already taken');
+let a2=getSecondaryAuth();let r=await a2.createUserWithEmailAndPassword(em,pw);
+await db.collection('users').doc(r.user.uid).set({name:(fn+' '+ln).trim(),
+firstName:fn,lastName:ln,username:un,bio:'',photo:'',link:'',
+followers:[],following:[],saved:[],closeFriends:[],blocked:[],note:'',
+shareLocation:false,locationName:'',private:false,createdAt:Date.now()});
+await db.collection('usernames').doc(un).set({email:em,uid:r.user.uid});
 await a2.signOut();
 let list=savedAccounts();list.push({username:un,photo:''});
 localStorage.setItem('novaAccounts',JSON.stringify(list));
-document.getElementById('novaAuthPage').style.display='none';
-alert('New account @'+un+' created ✅ You are still logged in as @'+myData.username);
+closeFull();toast('New account @'+un+' created. Still logged in as @'+myData.username);
 switchAccount()}
-catch(e){alert(e.message)}}
+catch(e){toast(e.message)}}
+async function switchTo(username){closeSheet();
+let em=await resolveLogin(username);
+let pw=prompt('Password for @'+username);
+if(!pw)return;
+try{await auth.signInWithEmailAndPassword(em,pw);toast('Switched to @'+username)}
+catch(e){toast('Incorrect password')}}
+/* ---- SESSION ---- */
+auth.onAuthStateChanged(async user=>{
+if(!user){me=null;authShow('login');return}
+me=user;
+let d=await db.collection('users').doc(me.uid).get();
+myData=d.exists?d.data():{username:cleanName(me.email),followers:[],following:[]};
+$('auth').style.display='none';$('app').style.display='block';
+$('bottomNav').style.display='block';
+savedAccounts();
+if(typeof startApp==='function')startApp()});
 </script>
-<!-- V13 PART 4.2 END -->
-<!-- NOVAGRAM V13 PART 4.3 LISTS + TRENDING -->
 <script>
-/* CHAT LISTS */
-async function openChatLists(){let s=await db.collection('users').doc(me.uid).collection('chatLists').get();
-let rows=[['➕ Create new list','createChatList()']];
-s.forEach(d=>{rows.push(['📋 '+d.data().name,`showChatList('${d.id}')`])});
-rows.push(['👥 All chats','closeSheet();renderUsers()']);
-rows.push(['Cancel','closeSheet()']);
-openSheet(rows)}
-async function createChatList(){closeSheet();
-let name=prompt('List name\nExample: Family, Friends, Work');if(!name)return;
-let names=prompt('Type usernames, separated by comma');if(!names)return;
-let wanted=names.split(',').map(x=>x.trim().toLowerCase());
-let members=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
-if(!members.length)return alert('No user found with those usernames.');
-await db.collection('users').doc(me.uid).collection('chatLists').add({name:name,members:members,at:Date.now()});
-alert('List "'+name+'" created 📋')}
-async function showChatList(id){closeSheet();
-let d=await db.collection('users').doc(me.uid).collection('chatLists').doc(id).get();
-let members=d.data().members||[];
-let found=allUsers.filter(u=>members.includes(u.id));
-chatList.innerHTML=`<p class="pad" style="padding-top:10px"><b>📋 ${d.data().name}</b></p>`+
-(found.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
-<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')
-||'<p class="pad small">This list is empty.</p>')}
-/* TRENDING */
-async function openTrending(){openPage('Trending on Novagram','<p class="small">Loading...</p>');
-let s=await db.collection('posts').get();let posts=[];
-s.forEach(d=>{let p=d.data();if(!p.archived&&p.type!=='story')posts.push({id:d.id,...p})});
-posts.sort((a,b)=>((b.likes||[]).length)-((a.likes||[]).length));
-let top=posts.slice(0,12);
-let accounts=[...allUsers].sort((a,b)=>((b.followers||[]).length)-((a.followers||[]).length)).slice(0,5);
-openPage('Trending on Novagram',`
-<b>🔥 Trending posts and reels</b>
-<div class="grid" style="margin:12px 0 22px">
-${top.map(p=>`<div class="cell">${p.type==='reel'?`<video src="${p.image}"></video>`:`<img src="${p.image}">`}
-<span class="views">❤️ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="small">Nothing trending yet.</p>'}
-</div>
-<b>⭐ Trending accounts</b>
-${accounts.map(u=>`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
-<div style="flex:1"><b>${u.username}</b><div class="small">${(u.followers||[]).length} followers</div></div>
-${u.id!==me.uid?`<button class="blueBtn" onclick="followUser('${u.id}')">Follow</button>`:''}</div>`).join('')}`)}
-/* PUT BOTH ICONS ON TOP */
-window.addEventListener('load',function(){setTimeout(function(){
-let top=document.querySelector('#page-messages .top');
-if(top&&!document.getElementById('listIcon')){
-let left=document.createElement('span');left.id='listIcon';
-left.innerText='☰';left.title='Chat lists';
-left.style.cssText='font-size:24px;cursor:pointer';
-left.onclick=openChatLists;
-top.insertBefore(left,top.firstChild);
-let right=document.createElement('span');right.id='trendIcon';
-right.innerText='↗';right.title='Trending';
-right.style.cssText='font-size:26px;cursor:pointer;font-weight:bold;margin-left:auto;margin-right:18px';
-right.onclick=openTrending;
-top.insertBefore(right,top.lastElementChild)}},2200)});
+/* ===== NOVAGRAM V14 PART 3 : HOME, STORY, POST ===== */
+let allPosts=[],allStories=[],feedFilter=null;
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+$('page-'+p).classList.add('active');
+document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===p));
+window.scrollTo(0,0);
+if(p==='messages'&&typeof renderMessages==='function')renderMessages();
+if(p==='profile'&&typeof renderProfile==='function')renderProfile(me.uid);
+if(p==='explore'&&typeof renderExplore==='function')renderExplore();
+if(p==='reels'&&typeof renderReels==='function')renderReels()}
+function userById(id){return allUsers.find(u=>u.id===id)||{username:'user',photo:''}}
+function timeAgo(t){if(!t)return'';let s=(Date.now()-t)/1000;
+if(s<60)return'now';if(s<3600)return Math.floor(s/60)+'m';
+if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d'}
+async function notify(uid,text){if(uid===me.uid)return;
+await db.collection('users').doc(uid).collection('notifications')
+.add({from:me.uid,fromName:myData.username,fromPhoto:myData.photo||'',text:text,at:Date.now(),read:false})}
+function startApp(){
+db.collection('users').onSnapshot(s=>{allUsers=[];
+s.forEach(d=>allUsers.push({id:d.id,...d.data()}));
+let mine=allUsers.find(u=>u.id===me.uid);if(mine)myData=mine;
+$('navPhoto').src=myData.photo||'https://via.placeholder.com/60';
+renderStories();renderFeed();
+if($('page-messages').classList.contains('active')&&typeof renderMessages==='function')renderMessages()});
+db.collection('posts').orderBy('createdAt','desc').onSnapshot(s=>{allPosts=[];allStories=[];
+s.forEach(d=>{let p={id:d.id,...d.data()};
+if(p.type==='story'){if(Date.now()-(p.createdAt||0)<86400000)allStories.push(p)}
+else if(!p.archived)allPosts.push(p)});
+renderStories();renderFeed();
+if(typeof renderExplore==='function')renderExplore();
+if(typeof renderReels==='function')renderReels()});
+if(typeof listenBadges==='function')listenBadges()}
+/* ---- STORIES + NOTE + LIVE ---- */
+function renderStories(){let box=$('homeStories');if(!box)return;
+let liveUsers=allUsers.filter(u=>u.live&&u.id!==me.uid);
+let storyUsers=[...new Set(allStories.map(s=>s.uid))].filter(id=>id!==me.uid);
+let myStory=allStories.some(s=>s.uid===me.uid);
+box.innerHTML=`
+<div class="story" onclick="${myStory?`viewStories('${me.uid}')`:'createStory()'}">
+${myData.note?`<div class="noteBubble" onclick="event.stopPropagation();editNote()">${myData.note}</div>`:''}
+<div class="${myStory?'ring':'plainRing'}"><img src="${myData.photo||'https://via.placeholder.com/120'}"></div>
+${myStory?'':'<span class="plusBadge">+</span>'}Your story</div>
+${liveUsers.map(u=>`<div class="story" onclick="joinLive('${u.id}')">
+<div class="ring"><img src="${u.photo||'https://via.placeholder.com/120'}"></div>
+<span style="background:#ff3040;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:700">LIVE</span><br>${u.username}</div>`).join('')}
+${storyUsers.map(id=>{let u=userById(id);return `
+<div class="story" onclick="viewStories('${id}')">
+${u.note?`<div class="noteBubble">${u.note}</div>`:''}
+<div class="ring"><img src="${u.photo||'https://via.placeholder.com/120'}"></div>${u.username}</div>`}).join('')}`}
+async function editNote(){let n=prompt('Share a thought...',myData.note||'');
+if(n===null)return;myData.note=n.slice(0,60);
+await db.collection('users').doc(me.uid).update({note:myData.note});
+toast(n?'Note shared':'Note removed');renderStories()}
+let storyTimer=null;
+function viewStories(uid){let list=allStories.filter(s=>s.uid===uid);
+if(!list.length)return;let i=0;let u=userById(uid);
+function show(){let s=list[i];if(!s){closeFull();return}
+openFull('',`<div style="position:relative;height:calc(100vh - 70px)">
+<div style="display:flex;gap:5px;padding:12px 14px;position:absolute;top:0;left:0;right:0;z-index:3">
+${list.map((x,j)=>`<div style="flex:1;height:3px;border-radius:2px;background:${j<=i?'#fff':'rgba(255,255,255,.4)'}"></div>`).join('')}</div>
+<div class="row" style="position:absolute;top:22px;left:0;right:0;z-index:3">
+<img class="avatar" style="width:38px;height:38px" src="${u.photo||'https://via.placeholder.com/80'}">
+<b>${u.username}</b><span class="small">${timeAgo(s.createdAt)}</span>
+<span style="margin-left:auto;font-size:26px" onclick="closeFull()">✕</span></div>
+${s.mediaType==='video'?`<video src="${s.image}" autoplay style="width:100%;height:100%;object-fit:cover"></video>`
+:`<img src="${s.image}" style="width:100%;height:100%;object-fit:cover">`}
+${s.text?`<div style="position:absolute;bottom:110px;left:0;right:0;text-align:center;font-size:22px;font-weight:700;text-shadow:0 2px 8px #000">${s.text}</div>`:''}
+<div style="position:absolute;left:0;top:0;bottom:0;width:38%" onclick="storyNav(-1)"></div>
+<div style="position:absolute;right:0;top:0;bottom:0;width:38%" onclick="storyNav(1)"></div>
+${uid!==me.uid?`<div style="position:absolute;bottom:18px;left:14px;right:14px;display:flex;gap:12px;align-items:center;z-index:3">
+<input id="storyReply" placeholder="Reply to ${u.username}..." style="flex:1;padding:14px 18px;border:1.5px solid #888;border-radius:28px;background:rgba(0,0,0,.35)">
+<span style="font-size:29px;cursor:pointer" onclick="likeStory('${s.id}','${uid}')">♡</span>
+<span style="font-size:25px;cursor:pointer" onclick="replyStory('${uid}')">➤</span></div>`
+:`<div style="position:absolute;bottom:20px;left:16px;z-index:3" class="small">👁 ${(s.views||[]).length} views</div>`}
+</div>`);
+if(uid!==me.uid)db.collection('posts').doc(s.id)
+.update({views:firebase.firestore.FieldValue.arrayUnion(me.uid)}).catch(()=>{});
+clearTimeout(storyTimer);storyTimer=setTimeout(()=>{i++;show()},5000)}
+window.storyNav=function(d){i+=d;if(i<0)i=0;show()};show()}
+async function likeStory(id,uid){await db.collection('posts').doc(id)
+.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+notify(uid,'liked your story');toast('❤️')}
+async function replyStory(uid){let t=$('storyReply').value.trim();if(!t)return;
+if(typeof sendDirectMessage==='function')await sendDirectMessage(uid,'Replied to your story: '+t);
+toast('Reply sent');closeFull()}
+/* ---- FEED ---- */
+function renderFeed(){let box=$('feed');if(!box)return;
+let posts=allPosts.filter(p=>!(myData.blocked||[]).includes(p.uid));
+if(feedFilter==='following')posts=posts.filter(p=>(myData.following||[]).includes(p.uid)||p.uid===me.uid);
+box.innerHTML=posts.map(p=>postCard(p)).join('')
+||'<p class="center small" style="padding:50px 30px;line-height:1.7">No posts yet.<br>Follow people or create your first post with ⊞</p>'}
+function postCard(p){let u=userById(p.uid);
+let liked=(p.likes||[]).includes(me.uid);
+let saved=(myData.saved||[]).includes(p.id);
+return `<article class="post">
+<div class="postHead">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}" onclick="openUserProfile('${p.uid}')">
+<div style="flex:1" onclick="openUserProfile('${p.uid}')">
+<b>${u.username}</b>${u.verified?' <span style="color:#0095f6">✔</span>':''}
+${p.location?`<div class="small">${p.location}</div>`:''}</div>
+<span style="font-size:23px;cursor:pointer" onclick="postMenu('${p.id}','${p.uid}')">•••</span></div>
+<div class="postMedia" ondblclick="toggleLike('${p.id}',true)">
+${p.type==='reel'||p.mediaType==='video'
+?`<video src="${p.image}" controls playsinline></video>`
+:`<img src="${p.image}" style="width:100%;height:100%;display:block">`}</div>
+<div class="actions">
+<span style="cursor:pointer;color:${liked?'#ff3040':'#fff'}" onclick="toggleLike('${p.id}')">${liked?'♥':'♡'}</span>
+<span style="cursor:pointer" onclick="openComments('${p.id}')">💬</span>
+<span style="cursor:pointer" onclick="sharePost('${p.id}')">➤</span>
+<span class="right" style="cursor:pointer" onclick="toggleSave('${p.id}')">${saved?'🔖':'🏷️'}</span></div>
+<div class="caption"><b>${(p.likes||[]).length} likes</b></div>
+${p.caption?`<div class="caption"><b>${u.username}</b> ${p.caption}</div>`:''}
+<div class="caption small" style="cursor:pointer" onclick="openComments('${p.id}')">View all comments</div>
+<div class="caption small">${timeAgo(p.createdAt)} ago</div></article>`}
+async function toggleLike(id,onlyLike){let p=allPosts.find(x=>x.id===id);if(!p)return;
+let liked=(p.likes||[]).includes(me.uid);
+if(onlyLike&&liked)return;
+await db.collection('posts').doc(id).update({likes:liked
+?firebase.firestore.FieldValue.arrayRemove(me.uid)
+:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+if(!liked)notify(p.uid,'liked your post')}
+async function toggleSave(id){let saved=(myData.saved||[]).includes(id);
+await db.collection('users').doc(me.uid).update({saved:saved
+?firebase.firestore.FieldValue.arrayRemove(id)
+:firebase.firestore.FieldValue.arrayUnion(id)});
+toast(saved?'Removed from saved':'Saved to collection 🔖')}
+function postMenu(id,uid){if(uid===me.uid)sheetItems([
+['✏️ Edit caption',`editCaption('${id}')`],
+['🗄️ Archive post',`archivePost('${id}')`],
+['🗑️ Delete post',`deletePost('${id}')`],
+['Cancel','closeSheet()']]);
+else sheetItems([
+['🚩 Report',`reportPost('${id}')`],
+['🚫 Block user',`blockUser('${uid}')`],
+['👁️ Hide this post','closeSheet();toast(\'Post hidden\')'],
+['Cancel','closeSheet()']])}
+async function editCaption(id){closeSheet();let p=allPosts.find(x=>x.id===id);
+let c=prompt('Caption',p.caption||'');if(c===null)return;
+await db.collection('posts').doc(id).update({caption:c});toast('Caption updated')}
+async function archivePost(id){closeSheet();
+await db.collection('posts').doc(id).update({archived:true});toast('Post archived')}
+async function deletePost(id){closeSheet();
+if(!confirm('Delete this post?'))return;
+await db.collection('posts').doc(id).delete();toast('Post deleted')}
+async function reportPost(id){closeSheet();
+await db.collection('reports').add({post:id,by:me.uid,at:Date.now()});
+toast('Thanks, we will review this post')}
+async function blockUser(uid){closeSheet();
+await db.collection('users').doc(me.uid).update(
+{blocked:firebase.firestore.FieldValue.arrayUnion(uid)});
+toast('User blocked')}
+/* ---- COMMENTS ---- */
+function openComments(id){let p=allPosts.find(x=>x.id===id);
+openFull('Comments',`<div id="commentList" style="padding-bottom:90px"></div>
+<div style="position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #262626">
+<div style="max-width:470px;margin:auto;display:flex;gap:12px;padding:12px 16px;align-items:center">
+<img class="avatar" style="width:38px;height:38px" src="${myData.photo||'https://via.placeholder.com/80'}">
+<input id="commentInput" placeholder="Add a comment..." style="flex:1;background:none;border:none;font-size:16px">
+<button style="color:#0095f6;font-weight:700" onclick="addComment('${id}','${p?p.uid:''}')">Post</button>
+</div></div>`);
+db.collection('posts').doc(id).collection('comments').orderBy('at')
+.onSnapshot(s=>{let h='';s.forEach(d=>{let c=d.data();let u=userById(c.uid);
+h+=`<div class="row" style="align-items:flex-start;cursor:default">
+<img class="avatar" style="width:38px;height:38px" src="${u.photo||'https://via.placeholder.com/80'}">
+<div style="flex:1"><b>${u.username}</b> ${c.text}
+<div class="small">${timeAgo(c.at)} · Reply</div></div>
+<span style="cursor:pointer" onclick="likeComment('${id}','${d.id}')">♡</span></div>`});
+$('commentList').innerHTML=h||'<p class="center small" style="padding:40px">No comments yet. Start the conversation.</p>'})}
+async function addComment(id,owner){let t=$('commentInput').value.trim();if(!t)return;
+$('commentInput').value='';
+await db.collection('posts').doc(id).collection('comments')
+.add({uid:me.uid,text:t,at:Date.now(),likes:[]});
+notify(owner,'commented: '+t)}
+async function likeComment(postId,commentId){
+await db.collection('posts').doc(postId).collection('comments').doc(commentId)
+.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});toast('❤️')}
+/* ---- SHARE + FOLLOW ---- */
+function sharePost(id){openSheet(`<h3 style="padding:4px 20px 12px">Share</h3>`+
+allUsers.filter(u=>u.id!==me.uid).slice(0,12).map(u=>`
+<div class="row"><img class="avatar" style="width:48px;height:48px" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">${u.name||''}</div></div>
+<button class="blueBtn" onclick="sendPostTo('${id}','${u.id}')">Send</button></div>`).join('')+
+`<div class="sheetItem" onclick="copyPostLink('${id}')">🔗 Copy link</div>`)}
+async function sendPostTo(id,uid){closeSheet();
+if(typeof sendDirectMessage==='function')
+await sendDirectMessage(uid,'Shared a post with you 📸');
+toast('Sent ➤')}
+function copyPostLink(id){closeSheet();
+navigator.clipboard&&navigator.clipboard.writeText(location.href.split('#')[0]+'#post-'+id);
+toast('Link copied 🔗')}
+async function followUser(uid){let following=(myData.following||[]).includes(uid);
+let FV=firebase.firestore.FieldValue;
+await db.collection('users').doc(me.uid).update(
+{following:following?FV.arrayRemove(uid):FV.arrayUnion(uid)});
+await db.collection('users').doc(uid).update(
+{followers:following?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)});
+if(!following)notify(uid,'started following you');
+toast(following?'Unfollowed':'Following ✅')}
 </script>
-<!-- V13 PART 4.3 END -->
-<!-- NOVAGRAM V13 PART 4.4 SELECT CHATS -->
-<div id="selectBar" style="position:fixed;left:0;right:0;bottom:64px;background:#000;z-index:150;display:none;border-top:1px solid #262626">
-<div style="max-width:430px;margin:auto;display:flex;text-align:center">
-<div onclick="selectMore()" style="flex:1;padding:18px;font-weight:600;cursor:pointer">More</div>
-<div id="selectReply" onclick="selectReply()" style="flex:1;padding:18px;font-weight:600;color:#777;cursor:pointer;border-left:1px solid #262626;border-right:1px solid #262626">Reply</div>
-<div id="selectDelete" onclick="selectDelete()" style="flex:1;padding:18px;font-weight:600;color:#777;cursor:pointer">Delete</div>
-</div></div>
-<div id="moreMenu" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:210;display:none;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
-<div style="background:#26292e;border-radius:22px;width:86%;max-width:380px;padding:12px 0">
-<div class="moreItem" onclick="selectAction('general')">Move to General</div>
-<div class="moreItem" onclick="selectAction('unread')">Mark as unread</div>
-<div class="moreItem" onclick="selectAction('read')">Mark as read</div>
-<div class="moreItem" onclick="selectAction('flag')">Flag</div>
-<div class="moreItem" onclick="selectAction('muteMsg')">Mute messages</div>
-<div class="moreItem" onclick="selectAction('muteCall')">Mute calls</div>
-</div></div>
-<style>.moreItem{padding:17px 24px;font-size:17px;cursor:pointer}</style>
 <script>
-let selectMode=false,selectedChats=new Set(),savedTopHTML='';
+/* ===== NOVAGRAM V14 PART 4 : MESSAGES ===== */
+let dmCurrent='primary',selectMode=false,selectedChats=new Set();
+let activeChat=null,activeGroup=null,chatUnsub=null,lastChats={};
 function chatPrefs(){return JSON.parse(localStorage.getItem('novaChatPrefs_'+me.uid)||'{}')}
 function saveChatPrefs(p){localStorage.setItem('novaChatPrefs_'+me.uid,JSON.stringify(p))}
-function rowUid(row){let m=(row.getAttribute('onclick')||'').match(/openChat\('([^']+)'/);return m?m[1]:null}
-openChatLists=function(){selectMode=true;selectedChats.clear();
-let top=document.querySelector('#page-messages .top');
-savedTopHTML=top.innerHTML;
-top.innerHTML=`<span></span><b id="selectedCount" style="font-size:19px">0 selected</b>
-<span onclick="exitSelect()" style="font-size:30px;cursor:pointer">✕</span>`;
-document.getElementById('selectBar').style.display='block';
-decorateChatRows()};
-function decorateChatRows(){let prefs=chatPrefs();
-document.querySelectorAll('#chatList .msgRow').forEach(row=>{
-let uid=rowUid(row);if(!uid)return;
-if(prefs[uid]&&prefs[uid].deleted){row.style.display='none';return}
-if(window.dmCurrent==='general'&&!(prefs[uid]&&prefs[uid].general))row.style.display='none';
-if(window.dmCurrent!=='general'&&prefs[uid]&&prefs[uid].general&&selectMode===false)row.style.display='none';
-if(prefs[uid]&&prefs[uid].unread&&!row.querySelector('.unreadDot')){
-let d=document.createElement('span');d.className='unreadDot';
-d.style.cssText='width:11px;height:11px;border-radius:50%;background:#0095f6;margin-left:auto';
-row.appendChild(d)}
-if(prefs[uid]&&prefs[uid].flag&&!row.querySelector('.flagMark')){
-let f=document.createElement('span');f.className='flagMark';f.innerText='🚩';row.appendChild(f)}
-if(selectMode&&!row.querySelector('.selBox')){
-let box=document.createElement('span');box.className='selBox';box.innerText='☐';
-box.style.cssText='font-size:26px;margin-right:4px';
-row.insertBefore(box,row.firstChild);
-row.onclick=function(e){e.preventDefault();
-if(selectedChats.has(uid)){selectedChats.delete(uid);box.innerText='☐'}
-else{selectedChats.add(uid);box.innerText='☑'}
-updateSelectBar()}}})}
-function updateSelectBar(){let n=selectedChats.size;
-document.getElementById('selectedCount').innerText=n+' selected';
-let del=document.getElementById('selectDelete');
-del.innerText=n?'Delete ('+n+')':'Delete';
-del.style.color=n?'#ff3040':'#777';
-document.getElementById('selectReply').style.color=n===1?'#fff':'#777'}
+function chatIdFor(uid){return [me.uid,uid].sort().join('_')}
+function svgIcon(paths,size){return `<svg width="${size||30}" height="${size||30}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`}
+function renderMessages(){renderDmHead();renderDmStories();renderChatList();renderGroups()}
+function renderDmHead(){if(selectMode)return;
+$('dmHead').innerHTML=`
+<span class="dmLeft" onclick="openSelectMode()">${svgIcon('<circle cx="4" cy="6" r="1.6" fill="#fff"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.6" fill="#fff"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.6" fill="#fff"/><line x1="9" y1="18" x2="21" y2="18"/>',34)}</span>
+<span class="dmCenter" onclick="switchAccount()">${myData.username} <span style="font-size:15px">⌄</span></span>
+<span class="dmRight">
+<span style="cursor:pointer" onclick="openTrending()">${svgIcon('<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>')}</span>
+<span style="cursor:pointer" onclick="newMessage()">${svgIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>')}</span>
+</span>`}
+function renderDmStories(){let box=$('dmStories');if(!box)return;
+box.innerHTML=`
+<div class="story" onclick="editNote()">
+<div class="noteBubble">${myData.note||'Share a thought...'}</div>
+<div class="plainRing"><img src="${myData.photo||'https://via.placeholder.com/120'}"></div>
+Your note
+<div style="font-size:13px;font-weight:600">${myData.shareLocation
+?'<span style="color:#2ecc71">📍 Location on</span>'
+:'<span style="color:#ff3040">✈</span> Location off'}</div></div>
+<div class="story" onclick="openMap()">
+<div class="plainRing" style="background:radial-gradient(circle at 35% 35%,#4a90c2,#123a5c);display:flex;align-items:center;justify-content:center;font-size:50px">🌍</div>
+Map</div>
+${allUsers.filter(u=>u.id!==me.uid&&u.note).map(u=>`
+<div class="story" onclick="openChat('${u.id}')">
+<div class="noteBubble">${u.note}</div>
+<div class="plainRing"><img src="${u.photo||'https://via.placeholder.com/120'}"></div>
+${u.username}</div>`).join('')}`}
+async function renderChatList(){let prefs=chatPrefs();
+let metas={};
+try{let s=await db.collection('chats').where('participants','array-contains',me.uid).get();
+s.forEach(d=>metas[d.id]=d.data())}catch(e){}
+lastChats=metas;
+let users=allUsers.filter(u=>u.id!==me.uid&&!(myData.blocked||[]).includes(u.id));
+if(dmCurrent==='requests'){renderRequests(metas);return}
+users=users.filter(u=>{let p=prefs[u.id]||{};
+if(p.deleted)return false;
+return dmCurrent==='general'?p.general:!p.general});
+users.sort((a,b)=>((metas[chatIdFor(b.id)]||{}).updatedAt||0)-((metas[chatIdFor(a.id)]||{}).updatedAt||0));
+$('chatList').innerHTML=users.map(u=>{let m=metas[chatIdFor(u.id)]||{};
+let p=prefs[u.id]||{};let unread=p.unread||(m.lastFrom&&m.lastFrom!==me.uid&&!m.read);
+return `<div class="row" data-uid="${u.id}" onclick="chatRowTap('${u.id}')">
+${selectMode?`<span style="font-size:27px">${selectedChats.has(u.id)?'☑':'☐'}</span>`:''}
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1;min-width:0"><b>${u.username}</b>${p.flag?' 🚩':''}${p.muteMsg?' 🔕':''}
+<div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+${m.lastText||u.name||'Say hello 👋'}${m.updatedAt?' · '+timeAgo(m.updatedAt):''}</div></div>
+${unread?'<span style="width:11px;height:11px;border-radius:50%;background:#0095f6;flex:none"></span>':''}
+</div>`}).join('')||'<p class="center small" style="padding:36px">No chats here yet.</p>'}
+function chatRowTap(uid){if(selectMode){
+selectedChats.has(uid)?selectedChats.delete(uid):selectedChats.add(uid);
+renderDmHeadSelect();renderChatList();return}
+openChat(uid)}
+function dmTab(tab,el){dmCurrent=tab;
+document.querySelectorAll('#dmChips .chip').forEach(c=>c.classList.remove('on'));
+if(el)el.classList.add('on');renderChatList()}
+function dmFilters(){sheetItems([
+['📌 Pinned chats','closeSheet();dmTab(\'primary\')'],
+['👥 Groups','closeSheet();document.getElementById(\'groupList\').scrollIntoView()'],
+['⚠️ Message requests','closeSheet();dmTab(\'requests\')'],
+['Cancel','closeSheet()']])}
+function dmSearch(q){q=q.trim();if(!q){renderChatList();return}
+if(q.endsWith('?')||q.toLowerCase().startsWith('ask ')){
+openFull('Nova AI',`<div style="padding:20px;line-height:1.8">
+<p><b>You:</b> ${q}</p><br>
+<p><b>✨ Nova AI:</b> I can help you find people, posts and reels on Novagram. Search a username to message them, or open Trending ↗ to see what is popular right now.</p></div>`);return}
+let found=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q.toLowerCase()));
+$('chatList').innerHTML=found.map(u=>`
+<div class="row" onclick="openChat('${u.id}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')
+||'<p class="center small" style="padding:30px">No account found. Add ? at the end to ask Nova AI.</p>'}
+/* ---- SELECT MODE ---- */
+function openSelectMode(){selectMode=true;selectedChats.clear();
+renderDmHeadSelect();renderChatList()}
+function renderDmHeadSelect(){let n=selectedChats.size;
+$('dmHead').innerHTML=`<span></span>
+<span class="dmCenter">${n} selected</span>
+<span class="dmRight"><span style="font-size:30px;cursor:pointer" onclick="exitSelect()">✕</span></span>`;
+let bar=$('selectBar');
+if(!bar){bar=document.createElement('div');bar.id='selectBar';
+bar.style.cssText='position:fixed;left:0;right:0;bottom:62px;background:#000;z-index:90;border-top:1px solid #262626';
+document.body.appendChild(bar)}
+bar.style.display='block';
+bar.innerHTML=`<div style="max-width:470px;margin:auto;display:flex;text-align:center">
+<div onclick="selectMore()" style="flex:1;padding:18px;font-weight:600;cursor:pointer">More</div>
+<div onclick="selectReply()" style="flex:1;padding:18px;font-weight:600;cursor:pointer;color:${n===1?'#fff':'#777'};border-left:1px solid #262626;border-right:1px solid #262626">Reply</div>
+<div onclick="selectDelete()" style="flex:1;padding:18px;font-weight:600;cursor:pointer;color:${n?'#ff3040':'#777'}">Delete${n?' ('+n+')':''}</div></div>`}
 function exitSelect(){selectMode=false;selectedChats.clear();
-document.querySelector('#page-messages .top').innerHTML=savedTopHTML;
-document.getElementById('selectBar').style.display='none';
-document.getElementById('moreMenu').style.display='none';
-renderUsers();setTimeout(decorateChatRows,400)}
+let bar=$('selectBar');if(bar)bar.style.display='none';
+renderDmHead();renderChatList()}
 function selectReply(){if(selectedChats.size!==1)return;
-let uid=[...selectedChats][0],u=allUsers.find(x=>x.id===uid);
-exitSelect();groupId=null;openChat(uid,u.username,u.photo||'')}
+let uid=[...selectedChats][0];exitSelect();openChat(uid)}
 function selectDelete(){if(!selectedChats.size)return;
 if(!confirm('Delete '+selectedChats.size+' chat(s)?'))return;
 let prefs=chatPrefs();
-selectedChats.forEach(uid=>{prefs[uid]={...(prefs[uid]||{}),deleted:true}});
-saveChatPrefs(prefs);exitSelect();alert('Chats deleted 🗑️')}
-function selectMore(){if(!selectedChats.size)return alert('Pehle koi chat select karo');
-document.getElementById('moreMenu').style.display='flex'}
+selectedChats.forEach(uid=>prefs[uid]={...(prefs[uid]||{}),deleted:true});
+saveChatPrefs(prefs);exitSelect();toast('Chats deleted 🗑️')}
+function selectMore(){if(!selectedChats.size)return toast('Pehle koi chat select karo');
+openSheet(`<div style="margin:0 18px;background:#1d1f23;border-radius:20px;padding:8px 0">
+${[['Move to General','general'],['Mark as unread','unread'],['Mark as read','read'],
+['Flag','flag'],['Mute messages','muteMsg'],['Mute calls','muteCall']]
+.map(x=>`<div class="sheetItem" onclick="selectAction('${x[1]}')">${x[0]}</div>`).join('')}
+</div>`)}
 function selectAction(kind){let prefs=chatPrefs();
 selectedChats.forEach(uid=>{prefs[uid]=prefs[uid]||{};
 if(kind==='general')prefs[uid].general=true;
@@ -1258,186 +656,591 @@ if(kind==='read')prefs[uid].unread=false;
 if(kind==='flag')prefs[uid].flag=true;
 if(kind==='muteMsg')prefs[uid].muteMsg=true;
 if(kind==='muteCall')prefs[uid].muteCall=true});
-saveChatPrefs(prefs);
-let msg={general:'Moved to General ✅',unread:'Marked as unread 🔵',read:'Marked as read ✅',
-flag:'Flagged 🚩',muteMsg:'Messages muted 🔕',muteCall:'Calls muted 🔕'}[kind];
-exitSelect();alert(msg)}
-let oldDmTab=dmTab;
-dmTab=function(tab,el){window.dmCurrent=tab;
-if(tab==='general'){document.querySelectorAll('.dmChip').forEach(c=>c.style.background='#262626');
-if(el)el.style.background='#3a3a3a';renderUsers();setTimeout(decorateChatRows,500);return}
-oldDmTab(tab,el);setTimeout(decorateChatRows,500)};
-let oldRenderUsers=renderUsers;
-renderUsers=function(){oldRenderUsers();setTimeout(decorateChatRows,450)};
+saveChatPrefs(prefs);closeSheet();exitSelect();
+toast({general:'Moved to General ✅',unread:'Marked as unread 🔵',read:'Marked as read ✅',
+flag:'Flagged 🚩',muteMsg:'Messages muted 🔕',muteCall:'Calls muted 🔕'}[kind])}
+/* ---- REQUESTS ---- */
+function renderRequests(metas){let rows='';
+Object.keys(metas).forEach(id=>{let c=metas[id];
+if(!c.request||c.lastFrom===me.uid)return;
+let other=c.participants.find(x=>x!==me.uid),u=userById(other);
+rows+=`<div class="row"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">${c.lastText||'Wants to message you'}</div></div>
+<button class="blueBtn" onclick="acceptRequest('${id}','${other}')">Accept</button>
+<button class="greyBtn" onclick="declineRequest('${id}')">Delete</button></div>`});
+$('chatList').innerHTML=rows||'<p class="center small" style="padding:36px;line-height:1.7">No message requests.<br>When someone you do not follow messages you, it shows here.</p>'}
+async function acceptRequest(id,uid){
+await db.collection('chats').doc(id).update({request:false});openChat(uid)}
+async function declineRequest(id){
+await db.collection('chats').doc(id).update({request:false,declined:true});renderChatList()}
+/* ---- NEW MESSAGE + TRENDING + MAP ---- */
+function newMessage(){openFull('New message',`
+<div class="searchBar">🔍<input id="nmSearch" placeholder="Search" oninput="filterNewMessage()"></div>
+<div class="row" onclick="createGroup()"><div style="width:56px;height:56px;border-radius:50%;border:1.5px solid #555;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none">👥</div>
+<div><b>Create group chat</b></div></div>
+<div id="nmList"></div>`);filterNewMessage()}
+function filterNewMessage(){let q=($('nmSearch').value||'').toLowerCase();
+$('nmList').innerHTML=allUsers.filter(u=>u.id!==me.uid&&(u.username+(u.name||'')).toLowerCase().includes(q))
+.map(u=>`<div class="row" onclick="openChat('${u.id}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')}
+function openTrending(){let posts=[...allPosts]
+.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length).slice(0,12);
+let accounts=[...allUsers]
+.sort((a,b)=>(b.followers||[]).length-(a.followers||[]).length).slice(0,5);
+openFull('Trending on Novagram',`<div style="padding:0 16px">
+<b>🔥 Trending posts and reels</b></div>
+<div class="grid" style="margin:12px 0 22px">
+${posts.map(p=>`<div class="cell">${p.type==='reel'||p.mediaType==='video'
+?`<video src="${p.image}"></video>`:`<img src="${p.image}">`}
+<span class="tag">❤️ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="small" style="padding:16px">Nothing trending yet.</p>'}
+</div><div style="padding:0 16px"><b>⭐ Trending accounts</b></div>
+${accounts.map(u=>`<div class="row" onclick="openUserProfile('${u.id}')">
+<img class="avatar" style="width:50px;height:50px" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">${(u.followers||[]).length} followers</div></div>
+${u.id!==me.uid?`<button class="blueBtn" onclick="event.stopPropagation();followUser('${u.id}')">Follow</button>`:''}
+</div>`).join('')}`)}
+function openMap(){openFull('Map',`<div style="padding:0 16px">
+<p class="small" style="line-height:1.7">Share your location so your friends can see you on the map.</p><br>
+<div class="setRow" style="padding-left:0">📍 Share my location
+<span class="switch ${myData.shareLocation?'on':''}" onclick="toggleLocation(this)"></span></div>
+<div class="setRow" style="padding-left:0" onclick="setLocationName()">🏙️ My location
+<span class="small" style="margin-left:auto">${myData.locationName||'Not set'}</span> ›</div>
+<br><b>Friends sharing location</b></div>
+${allUsers.filter(u=>u.id!==me.uid&&u.shareLocation).map(u=>`
+<div class="row"><img class="avatar" style="width:50px;height:50px" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">📍 ${u.locationName||'Location shared'}</div></div>
+${u.lat?`<button class="blueBtn" onclick="window.open('https://www.google.com/maps?q=${u.lat},${u.lng}')">Open map</button>`:''}
+</div>`).join('')||'<p class="small" style="padding:16px">No friend is sharing location yet.</p>'}`)}
+async function toggleLocation(el){let on=!myData.shareLocation;
+myData.shareLocation=on;el.classList.toggle('on',on);
+if(on&&navigator.geolocation)navigator.geolocation.getCurrentPosition(async pos=>{
+await db.collection('users').doc(me.uid).update({shareLocation:true,
+lat:pos.coords.latitude,lng:pos.coords.longitude});toast('Location sharing on 📍');
+renderDmStories()},async()=>{
+await db.collection('users').doc(me.uid).update({shareLocation:true});
+toast('Location permission not given');renderDmStories()});
+else{await db.collection('users').doc(me.uid).update({shareLocation:false});
+toast('Location sharing off');renderDmStories()}}
+async function setLocationName(){let c=prompt('Your city or area',myData.locationName||'');
+if(c===null)return;await db.collection('users').doc(me.uid).update({locationName:c});openMap()}
+/* ---- CHAT SCREEN ---- */
+function openChat(uid){activeChat=uid;activeGroup=null;let u=userById(uid);
+let prefs=chatPrefs();if(prefs[uid]){prefs[uid].unread=false;saveChatPrefs(prefs)}
+db.collection('chats').doc(chatIdFor(uid)).set({read:true},{merge:true}).catch(()=>{});
+openFull('',`<div class="pageHead" style="gap:12px">
+<span style="font-size:27px;cursor:pointer" onclick="closeFull();renderChatList()">←</span>
+<img class="avatar" style="width:42px;height:42px" src="${u.photo||'https://via.placeholder.com/80'}" onclick="openUserProfile('${uid}')">
+<div style="flex:1" onclick="openUserProfile('${uid}')"><b style="font-size:17px">${u.username}</b>
+<div class="small">${u.name||''}</div></div>
+<span style="font-size:24px;cursor:pointer" onclick="startCall('${uid}',false)">📞</span>
+<span style="font-size:26px;cursor:pointer" onclick="startCall('${uid}',true)">🎥</span></div>
+<div id="msgArea" style="padding:14px 16px 96px;display:flex;flex-direction:column;gap:7px"></div>
+<div style="position:fixed;bottom:0;left:0;right:0;background:#000">
+<div style="max-width:470px;margin:auto;display:flex;gap:11px;padding:11px 14px;align-items:center">
+<span style="font-size:27px;cursor:pointer" onclick="chatPhoto()">📷</span>
+<input id="msgInput" placeholder="Message..." style="flex:1;padding:14px 18px;border:1px solid #3a3a3a;border-radius:28px;background:#101214;font-size:16px"
+onkeydown="if(event.key==='Enter')sendChatText()">
+<span id="voiceBtn" style="font-size:25px;cursor:pointer" onclick="toggleVoice()">🎤</span>
+<button style="color:#0095f6;font-weight:700;font-size:16px" onclick="sendChatText()">Send</button>
+</div></div>`);
+listenMessages(db.collection('chats').doc(chatIdFor(uid)).collection('messages'))}
+function listenMessages(ref){if(chatUnsub)chatUnsub();
+chatUnsub=ref.orderBy('at').onSnapshot(s=>{let area=$('msgArea');if(!area)return;
+let h='';s.forEach(d=>{let m=d.data();let mine=m.from===me.uid;
+h+=`<div style="align-self:${mine?'flex-end':'flex-start'};max-width:76%">
+${!mine&&activeGroup?`<div class="small" style="margin-bottom:2px">${userById(m.from).username}</div>`:''}
+<div style="padding:${m.image?'4px':'11px 15px'};border-radius:21px;line-height:1.45;
+background:${mine?'#5b3df5':'#26292e'}">
+${m.image?`<img src="${m.image}" style="max-width:230px;border-radius:17px;display:block">`:''}
+${m.audio?`<audio controls src="${m.audio}" style="max-width:220px"></audio>`:''}
+${m.text||''}</div>
+<div class="small" style="text-align:${mine?'right':'left'};margin-top:2px">${timeAgo(m.at)}</div></div>`});
+area.innerHTML=h||'<p class="center small" style="padding:34px">No messages yet. Say hello 👋</p>';
+window.scrollTo(0,document.body.scrollHeight)})}
+async function sendDirectMessage(uid,text,extra){
+let id=chatIdFor(uid);
+await db.collection('chats').doc(id).collection('messages')
+.add({from:me.uid,text:text||'',at:Date.now(),...(extra||{})});
+await db.collection('chats').doc(id).set({participants:[me.uid,uid],
+lastFrom:me.uid,lastText:text||'Sent an attachment',updatedAt:Date.now(),read:false,
+request:!(myData.following||[]).includes(uid)},{merge:true})}
+async function sendChatText(){let t=$('msgInput').value.trim();if(!t)return;
+$('msgInput').value='';
+if(activeGroup)await sendGroupMessage(t);
+else await sendDirectMessage(activeChat,t)}
+function chatPhoto(){let inp=document.createElement('input');
+inp.type='file';inp.accept='image/*';
+inp.onchange=async()=>{let f=inp.files[0];if(!f)return;toast('Sending photo...');
+let url=await uploadFile(f,'chat');
+if(activeGroup)await sendGroupMessage('',{image:url});
+else await sendDirectMessage(activeChat,'',{image:url})};inp.click()}
+let recorder=null,recChunks=[];
+async function toggleVoice(){let btn=$('voiceBtn');
+if(recorder&&recorder.state==='recording'){recorder.stop();return}
+try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recorder=new MediaRecorder(stream);recChunks=[];
+recorder.ondataavailable=e=>recChunks.push(e.data);
+recorder.onstop=async()=>{btn.innerText='🎤';
+stream.getTracks().forEach(t=>t.stop());
+let blob=new Blob(recChunks,{type:'audio/webm'});
+toast('Sending voice note...');
+let url=await uploadFile(blob,'voice');
+if(activeGroup)await sendGroupMessage('',{audio:url});
+else await sendDirectMessage(activeChat,'',{audio:url})};
+recorder.start();btn.innerText='⏹️';toast('Recording... tap ⏹️ to send')}
+catch(e){toast('Microphone permission not given')}}
+async function uploadFile(file,folder){
+let ref=storage.ref(folder+'/'+me.uid+'_'+Date.now());
+await ref.put(file);return await ref.getDownloadURL()}
+/* ---- GROUPS ---- */
+async function renderGroups(){let box=$('groupList');if(!box)return;
+try{let s=await db.collection('groups').where('members','array-contains',me.uid).get();
+let h='';s.forEach(d=>{let g=d.data();
+h+=`<div class="row" onclick="openGroup('${d.id}')">
+<div style="width:56px;height:56px;border-radius:50%;background:#26292e;display:flex;align-items:center;justify-content:center;font-size:27px;flex:none">👥</div>
+<div style="flex:1"><b>${g.name}</b><div class="small">${g.lastText||g.members.length+' members'}</div></div></div>`});
+box.innerHTML=h?'<div style="padding:14px 16px 2px"><b>Groups</b></div>'+h:''}catch(e){}}
+async function createGroup(){let name=prompt('Group name');if(!name)return;
+let names=prompt('Type usernames, separated by comma');if(!names)return;
+let wanted=names.split(',').map(x=>x.trim().toLowerCase());
+let members=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
+if(!members.length)return toast('No user found with those usernames');
+let r=await db.collection('groups').add({name:name,
+members:[me.uid,...members],admin:me.uid,createdAt:Date.now(),lastText:''});
+toast('Group created 👥');openGroup(r.id)}
+async function openGroup(id){activeGroup=id;activeChat=null;
+let d=await db.collection('groups').doc(id).get();let g=d.data();
+openFull('',`<div class="pageHead" style="gap:12px">
+<span style="font-size:27px;cursor:pointer" onclick="closeFull();renderGroups()">←</span>
+<div style="width:42px;height:42px;border-radius:50%;background:#26292e;display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>
+<div style="flex:1"><b style="font-size:17px">${g.name}</b>
+<div class="small">${g.members.map(m=>userById(m).username).join(', ')}</div></div></div>
+<div id="msgArea" style="padding:14px 16px 96px;display:flex;flex-direction:column;gap:7px"></div>
+<div style="position:fixed;bottom:0;left:0;right:0;background:#000">
+<div style="max-width:470px;margin:auto;display:flex;gap:11px;padding:11px 14px;align-items:center">
+<span style="font-size:27px;cursor:pointer" onclick="chatPhoto()">📷</span>
+<input id="msgInput" placeholder="Message..." style="flex:1;padding:14px 18px;border:1px solid #3a3a3a;border-radius:28px;background:#101214;font-size:16px"
+onkeydown="if(event.key==='Enter')sendChatText()">
+<span id="voiceBtn" style="font-size:25px;cursor:pointer" onclick="toggleVoice()">🎤</span>
+<button style="color:#0095f6;font-weight:700" onclick="sendChatText()">Send</button>
+</div></div>`);
+listenMessages(db.collection('groups').doc(id).collection('messages'))}
+async function sendGroupMessage(text,extra){
+await db.collection('groups').doc(activeGroup).collection('messages')
+.add({from:me.uid,text:text||'',at:Date.now(),...(extra||{})});
+await db.collection('groups').doc(activeGroup)
+.update({lastText:text||'Sent an attachment',updatedAt:Date.now()})}
 </script>
-<!-- V13 PART 4.4 END -->
-<!-- NOVAGRAM V13 PART 4.5 DM INTERFACE -->
-<style>
-#page-messages .top{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;padding:14px 16px 10px}
-.dmIcon{cursor:pointer;display:flex;align-items:center}
-#page-messages .searchBox{height:54px;border-radius:28px;background:#26292e;margin:8px 16px 18px;padding:0 20px;font-size:17px;color:#a8a8a8}
-#page-messages .searchBox input{font-size:17px}
-#page-messages .stories{gap:28px;padding:6px 20px 14px;align-items:flex-end}
-#page-messages .story{width:92px;font-size:15px}
-#page-messages .plainRing{width:88px;height:88px}
-#page-messages .noteBubble{font-size:14px;padding:10px 12px;border-radius:18px;min-width:78px;background:#2b2e33}
-#dmChips{gap:10px!important;padding:10px 16px!important}
-#dmChips .dmChip{border:1px solid #3a3d42!important;background:#101214!important;padding:11px 20px!important;border-radius:24px!important;font-size:15px}
-</style>
 <script>
-function buildDmHeader(){let top=document.querySelector('#page-messages .top');
-if(!top||selectMode)return;
-let name=(myData&&myData.username)||'novagram';
-top.innerHTML=`
-<span class="dmIcon" onclick="openChatLists()">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-<circle cx="4" cy="6" r="1.6" fill="#fff"/><line x1="9" y1="6" x2="21" y2="6"/>
-<circle cx="4" cy="12" r="1.6" fill="#fff"/><line x1="9" y1="12" x2="21" y2="12"/>
-<circle cx="4" cy="18" r="1.6" fill="#fff"/><line x1="9" y1="18" x2="21" y2="18"/></svg></span>
-<b onclick="switchAccount()" style="text-align:center;font-size:21px;cursor:pointer">${name} <span style="font-size:16px">⌄</span></b>
-<span style="display:flex;justify-content:flex-end;gap:22px;align-items:center">
-<span class="dmIcon" onclick="openTrending()">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
-<span class="dmIcon" onclick="newMessage()">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-</span>`}
-function polishDm(){if(selectMode)return;buildDmHeader();
-/* purani Messages / Requests wali line chhupao */
-document.querySelectorAll('#page-messages .pad').forEach(el=>{
-if(el.innerText.trim().startsWith('Messages'))el.style.display='none'});
-/* search bar */
-let box=document.querySelector('#page-messages .searchBox');
-if(box&&!box.querySelector('input')){
-box.innerHTML='🔍 <input placeholder="Search or ask Nova AI" oninput="dmSearch(this.value)">'}
-/* note + map */
-document.querySelectorAll('#page-messages .story').forEach(el=>{
-if(el.innerText.includes('Your note')){
-el.onclick=editNote;
-let loc=el.querySelector('.locLine');
-if(!loc){loc=document.createElement('div');loc.className='locLine';
-loc.style.cssText='font-size:13px;font-weight:600;margin-top:3px';el.appendChild(loc)}
-loc.innerHTML=myData.shareLocation
-?'<span style="color:#2ecc71">📍 Location on</span>'
-:'<span style="color:#ff3040">✈</span> Location off'}
-if(el.innerText.includes('Map')){el.onclick=openMap;
-let ring=el.querySelector('.plainRing');
-if(ring&&!ring.dataset.globe){ring.dataset.globe='1';
-ring.innerHTML='<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3d7ea6,#123a5c);display:flex;align-items:center;justify-content:center;font-size:52px">🌍</div>'}}});
-/* Primary par laal nishan */
-document.querySelectorAll('#dmChips .dmChip').forEach(c=>{
-if(c.innerText.includes('Primary')&&!c.dataset.dot){c.dataset.dot='1';
-c.innerHTML='<span style="color:#ff3040">●</span> Primary'}})}
-window.addEventListener('load',function(){
-setTimeout(function(){polishDm();setInterval(polishDm,2500)},2300)});
+/* ===== NOVAGRAM V14 PART 5 : PROFILE, EXPLORE, REELS, CREATE, LIVE ===== */
+let profileTab='posts',viewingUid=null;
+function openUserProfile(uid){if(uid===me.uid){closeFull();showPage('profile');return}
+viewingUid=uid;profileTab='posts';
+openFull(userById(uid).username,`<div id="otherProfile"></div>`);
+renderProfile(uid,$('otherProfile'))}
+function renderProfile(uid,box){box=box||$('profileBody');if(!box)return;
+let u=uid===me.uid?myData:userById(uid);let mine=uid===me.uid;
+let posts=allPosts.filter(p=>p.uid===uid);
+let shown=profileTab==='reels'?posts.filter(p=>p.type==='reel')
+:profileTab==='saved'?allPosts.filter(p=>(myData.saved||[]).includes(p.id))
+:posts;
+let following=(myData.following||[]).includes(uid);
+box.innerHTML=`
+${mine?`<div class="pageHead" style="justify-content:space-between">
+<b onclick="switchAccount()" style="cursor:pointer">${u.username} <span style="font-size:14px">⌄</span></b>
+<span style="display:flex;gap:24px;font-size:25px">
+<span style="cursor:pointer" onclick="createMenu()">⊞</span>
+<span style="cursor:pointer" onclick="openSettings()">☰</span></span></div>`:''}
+<div style="display:flex;align-items:center;padding:6px 18px">
+<img src="${u.photo||'https://via.placeholder.com/160'}"
+style="width:88px;height:88px;border-radius:50%;background:#262626" ${mine?'onclick="changePhoto()"':''}>
+<div class="stats">
+<div onclick="openPostGrid('${uid}')"><b>${posts.length}</b><span class="small">posts</span></div>
+<div onclick="openPeople('${uid}','followers')" style="cursor:pointer"><b>${(u.followers||[]).length}</b><span class="small">followers</span></div>
+<div onclick="openPeople('${uid}','following')" style="cursor:pointer"><b>${(u.following||[]).length}</b><span class="small">following</span></div>
+</div></div>
+<div style="padding:8px 18px;line-height:1.5">
+<b>${u.name||''}</b>${u.verified?' <span style="color:#0095f6">✔</span>':''}
+${u.bio?`<div>${u.bio}</div>`:''}
+${u.link?`<a href="${u.link}" target="_blank" style="color:#e0f1ff;font-weight:600;text-decoration:none">${u.link.replace('https://','')}</a>`:''}
+</div>
+<div style="display:flex;gap:9px;padding:8px 16px">
+${mine?`<button class="greyBtn" style="flex:1" onclick="editProfile()">Edit profile</button>
+<button class="greyBtn" style="flex:1" onclick="shareProfile()">Share profile</button>`
+:`<button class="${following?'greyBtn':'blueBtn'}" style="flex:1"
+onclick="followUser('${uid}').then(()=>renderProfile('${uid}',$('otherProfile')))">
+${following?'Following':'Follow'}</button>
+<button class="greyBtn" style="flex:1" onclick="openChat('${uid}')">Message</button>`}
+</div>
+<div class="stories" style="padding-top:12px">
+<div class="story" onclick="${mine?'addHighlight()':'toast(\'No highlights yet\')'}">
+<div class="plainRing" style="display:flex;align-items:center;justify-content:center;font-size:34px;background:none;border:1.5px solid #555">+</div>New</div>
+${(u.highlights||[]).map(h=>`<div class="story">
+<div class="plainRing"><img src="${h.image}"></div>${h.title}</div>`).join('')}
+</div>
+<div class="tabs">
+<div class="tab ${profileTab==='posts'?'on':''}" onclick="setProfileTab('${uid}','posts')">▦</div>
+<div class="tab ${profileTab==='reels'?'on':''}" onclick="setProfileTab('${uid}','reels')">🎬</div>
+${mine?`<div class="tab ${profileTab==='saved'?'on':''}" onclick="setProfileTab('${uid}','saved')">🔖</div>`:''}
+</div>
+<div class="grid">
+${shown.map(p=>`<div class="cell" onclick="openSinglePost('${p.id}')">
+${p.type==='reel'||p.mediaType==='video'?`<video src="${p.image}"></video><span class="tag">🎬</span>`
+:`<img src="${p.image}">`}</div>`).join('')
+||'<p class="center small" style="grid-column:1/4;padding:44px">No posts yet.</p>'}
+</div>`}
+function setProfileTab(uid,tab){profileTab=tab;
+renderProfile(uid,uid===me.uid?$('profileBody'):$('otherProfile'))}
+function openPostGrid(uid){toast('Posts neeche dikh rahe hain ▦')}
+function openSinglePost(id){let p=allPosts.find(x=>x.id===id);if(!p)return;
+openFull('Post',postCard(p))}
+function openPeople(uid,kind){let u=uid===me.uid?myData:userById(uid);
+let ids=u[kind]||[];
+openFull(kind==='followers'?'Followers':'Following',
+ids.map(id=>{let x=userById(id);return `
+<div class="row" onclick="openUserProfile('${id}')">
+<img class="avatar" style="width:50px;height:50px" src="${x.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${x.username}</b><div class="small">${x.name||''}</div></div>
+${id!==me.uid?`<button class="${(myData.following||[]).includes(id)?'greyBtn':'blueBtn'}"
+onclick="event.stopPropagation();followUser('${id}')">${(myData.following||[]).includes(id)?'Following':'Follow'}</button>`:''}
+</div>`}).join('')||'<p class="center small" style="padding:40px">Nobody here yet.</p>')}
+async function changePhoto(){let inp=document.createElement('input');
+inp.type='file';inp.accept='image/*';
+inp.onchange=async()=>{toast('Uploading photo...');
+let url=await uploadFile(inp.files[0],'profile');
+await db.collection('users').doc(me.uid).update({photo:url});
+toast('Profile photo updated ✅')};inp.click()}
+function editProfile(){openFull('Edit profile',`<div style="padding:0 20px">
+<div class="center"><img src="${myData.photo||'https://via.placeholder.com/160'}"
+style="width:92px;height:92px;border-radius:50%">
+<div style="color:#0095f6;font-weight:600;margin:10px;cursor:pointer" onclick="changePhoto()">Change profile photo</div></div>
+<label class="small">Name</label><input class="authInput" id="epName" value="${myData.name||''}">
+<label class="small">Username</label><input class="authInput" id="epUser" value="${myData.username||''}">
+<label class="small">Bio</label><textarea class="authInput" id="epBio" rows="3">${myData.bio||''}</textarea>
+<label class="small">Link</label><input class="authInput" id="epLink" value="${myData.link||''}" placeholder="https://">
+<button class="authBtn" onclick="saveProfile()">Save</button></div>`)}
+async function saveProfile(){let un=$('epUser').value.trim().toLowerCase();
+let err=usernameError(un);if(err)return toast(err);
+if(un!==myData.username){let taken=await db.collection('usernames').doc(un).get();
+if(taken.exists)return toast('This username is already taken');
+let old=await db.collection('usernames').doc(myData.username).get();
+await db.collection('usernames').doc(un).set(old.exists?old.data():{uid:me.uid});
+await db.collection('usernames').doc(myData.username).delete()}
+await db.collection('users').doc(me.uid).update({name:$('epName').value.trim(),
+username:un,bio:$('epBio').value.trim(),link:$('epLink').value.trim()});
+toast('Profile saved ✅');closeFull();showPage('profile')}
+function shareProfile(){let link=location.href.split('#')[0]+'#'+myData.username;
+openSheet(`<div class="center" style="padding:8px 20px">
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(link)}"
+style="border-radius:16px;background:#fff;padding:10px">
+<h3 style="margin:14px">@${myData.username}</h3>
+<button class="blueBtn" style="width:100%;padding:14px;border-radius:24px"
+onclick="navigator.clipboard&&navigator.clipboard.writeText('${link}');closeSheet();toast('Profile link copied 🔗')">
+Copy profile link</button></div>`)}
+async function addHighlight(){let title=prompt('Highlight name');if(!title)return;
+let inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+inp.onchange=async()=>{let url=await uploadFile(inp.files[0],'highlight');
+await db.collection('users').doc(me.uid).update({highlights:
+firebase.firestore.FieldValue.arrayUnion({title:title,image:url})});
+toast('Highlight added ✅')};inp.click()}
+/* ---- EXPLORE ---- */
+function renderExplore(){let box=$('exploreGrid');if(!box)return;
+let posts=[...allPosts].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);
+box.innerHTML=posts.map(p=>`<div class="cell" onclick="openSinglePost('${p.id}')">
+${p.type==='reel'||p.mediaType==='video'?`<video src="${p.image}"></video><span class="tag">🎬</span>`
+:`<img src="${p.image}">`}</div>`).join('')}
+function exploreSearchFn(q){q=q.trim().toLowerCase();
+if(!q){$('exploreResults').innerHTML='';$('exploreGrid').style.display='grid';return}
+$('exploreGrid').style.display='none';
+let users=allUsers.filter(u=>(u.username+(u.name||'')).toLowerCase().includes(q));
+let posts=allPosts.filter(p=>(p.caption||'').toLowerCase().includes(q));
+$('exploreResults').innerHTML=
+users.map(u=>`<div class="row" onclick="openUserProfile('${u.id}')">
+<img class="avatar" style="width:50px;height:50px" src="${u.photo||'https://via.placeholder.com/90'}">
+<div><b>${u.username}</b><div class="small">${u.name||''} · ${(u.followers||[]).length} followers</div></div></div>`).join('')
++(posts.length?'<div class="grid">'+posts.map(p=>`<div class="cell" onclick="openSinglePost('${p.id}')"><img src="${p.image}"></div>`).join('')+'</div>':'')
+||'<p class="center small" style="padding:36px">No results found.</p>'}
+/* ---- REELS ---- */
+function renderReels(){let box=$('reelsFeed');if(!box)return;
+let reels=allPosts.filter(p=>p.type==='reel'||p.mediaType==='video');
+box.innerHTML=reels.map(p=>{let u=userById(p.uid);
+let liked=(p.likes||[]).includes(me.uid);return `
+<div class="reelBox">
+<video src="${p.image}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
+<div style="position:absolute;top:16px;left:16px;font-size:21px;font-weight:700">Reels</div>
+<div class="reelInfo"><b onclick="openUserProfile('${p.uid}')">@${u.username}</b>
+${p.uid!==me.uid?` <button class="greyBtn" style="padding:5px 14px;font-size:13px" onclick="followUser('${p.uid}')">Follow</button>`:''}
+<div>${p.caption||''}</div><div class="small" style="color:#ddd">🎵 Original audio</div></div>
+<div class="reelActions">
+<div onclick="toggleLike('${p.id}')" style="color:${liked?'#ff3040':'#fff'};cursor:pointer">${liked?'♥':'♡'}</div>
+<div class="small" style="color:#fff">${(p.likes||[]).length}</div>
+<div onclick="openComments('${p.id}')" style="cursor:pointer">💬</div>
+<div onclick="sharePost('${p.id}')" style="cursor:pointer">➤</div>
+<div onclick="toggleSave('${p.id}')" style="cursor:pointer">🏷️</div>
+</div></div>`}).join('')
+||'<p class="center small" style="padding:60px 30px;line-height:1.7">No reels yet.<br>Create one with ⊞</p>'}
+/* ---- CREATE ---- */
+function createMenu(){sheetItems([
+['📸 Post',"closeSheet();createPost('post')"],
+['🎬 Reel',"closeSheet();createPost('reel')"],
+['⭕ Story','closeSheet();createStory()'],
+['🔴 Go live','closeSheet();startLive()'],
+['📢 Broadcast channel','closeSheet();createChannel()'],
+['Cancel','closeSheet()']])}
+function pickMedia(cb,accept){let inp=document.createElement('input');
+inp.type='file';inp.accept=accept||'image/*,video/*';
+inp.onchange=()=>{if(inp.files[0])cb(inp.files[0])};inp.click()}
+function createPost(type){pickMedia(file=>{
+let url=URL.createObjectURL(file);let isVideo=file.type.startsWith('video');
+openFull(type==='reel'?'New reel':'New post',`
+${isVideo?`<video src="${url}" controls style="width:100%;max-height:52vh;background:#000"></video>`
+:`<img src="${url}" style="width:100%;max-height:52vh;object-fit:cover">`}
+<div style="padding:16px 20px">
+<textarea class="authInput" id="cpCaption" rows="3" placeholder="Write a caption..."></textarea>
+<input class="authInput" id="cpLocation" placeholder="Add location">
+<input class="authInput" id="cpTags" placeholder="Tag people (usernames, comma separated)">
+<button class="authBtn" id="cpBtn" onclick="publishPost('${type}')">Share</button></div>`);
+window._createFile=file},type==='reel'?'video/*':'image/*,video/*')}
+async function publishPost(type){let file=window._createFile;if(!file)return;
+$('cpBtn').innerText='Sharing...';
+let url=await uploadFile(file,type);
+await db.collection('posts').add({uid:me.uid,username:myData.username,
+type:type,image:url,mediaType:file.type.startsWith('video')?'video':'image',
+caption:$('cpCaption').value.trim(),location:$('cpLocation').value.trim(),
+tags:$('cpTags').value.split(',').map(x=>x.trim()).filter(Boolean),
+likes:[],views:[],createdAt:Date.now()});
+closeFull();toast(type==='reel'?'Reel shared 🎬':'Post shared 📸');
+showPage(type==='reel'?'reels':'home')}
+function createStory(){pickMedia(file=>{
+let url=URL.createObjectURL(file);let isVideo=file.type.startsWith('video');
+openFull('Your story',`
+${isVideo?`<video src="${url}" controls style="width:100%;max-height:62vh;background:#000"></video>`
+:`<img src="${url}" style="width:100%;max-height:62vh;object-fit:cover">`}
+<div style="padding:16px 20px">
+<input class="authInput" id="stText" placeholder="Add text to your story">
+<button class="authBtn" onclick="publishStory()">Share to story</button></div>`);
+window._createFile=file})}
+async function publishStory(){let file=window._createFile;if(!file)return;
+toast('Sharing story...');
+let url=await uploadFile(file,'story');
+await db.collection('posts').add({uid:me.uid,username:myData.username,
+type:'story',image:url,mediaType:file.type.startsWith('video')?'video':'image',
+text:$('stText').value.trim(),caption:'',likes:[],views:[],createdAt:Date.now()});
+closeFull();toast('Story shared ⭕');showPage('home')}
+/* ---- LIVE ---- */
+let liveStream=null;
+async function startLive(){try{
+liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+await db.collection('users').doc(me.uid).update({live:true,liveAt:Date.now()});
+openFull('',`<div style="position:relative;height:calc(100vh - 70px)">
+<video id="liveVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+<span style="position:absolute;top:16px;left:16px;background:#ff3040;padding:5px 13px;border-radius:7px;font-weight:700">LIVE</span>
+<div id="liveComments" style="position:absolute;left:16px;bottom:96px;right:90px;line-height:1.7;text-shadow:0 1px 5px #000"></div>
+<button class="authBtn" style="position:absolute;bottom:22px;left:20px;right:20px;width:auto;background:#ff3040"
+onclick="endLive()">End live</button></div>`);
+$('liveVideo').srcObject=liveStream;listenLiveComments(me.uid)}
+catch(e){toast('Camera permission not given')}}
+async function endLive(){if(liveStream)liveStream.getTracks().forEach(t=>t.stop());
+await db.collection('users').doc(me.uid).update({live:false});
+closeFull();toast('Live ended')}
+function joinLive(uid){let u=userById(uid);
+openFull('',`<div style="position:relative;height:calc(100vh - 70px);background:linear-gradient(160deg,#3a1c5c,#000)">
+<div class="center" style="padding-top:110px">
+<img src="${u.photo||'https://via.placeholder.com/160'}" style="width:110px;height:110px;border-radius:50%">
+<h3 style="margin:16px">@${u.username} is live</h3>
+<span style="background:#ff3040;padding:5px 13px;border-radius:7px;font-weight:700">LIVE</span></div>
+<div id="liveComments" style="position:absolute;left:16px;bottom:96px;right:90px;line-height:1.7"></div>
+<div style="position:absolute;bottom:20px;left:16px;right:16px;display:flex;gap:11px">
+<input id="liveInput" placeholder="Comment..." style="flex:1;padding:14px 18px;border:1.5px solid #777;border-radius:28px;background:rgba(0,0,0,.35)">
+<span style="font-size:29px;cursor:pointer" onclick="sendLiveComment('${uid}','❤️')">❤️</span>
+<button style="color:#0095f6;font-weight:700" onclick="sendLiveComment('${uid}')">Send</button>
+</div></div>`);listenLiveComments(uid)}
+function listenLiveComments(uid){
+db.collection('users').doc(uid).collection('liveComments').orderBy('at')
+.limitToLast(8).onSnapshot(s=>{let box=$('liveComments');if(!box)return;
+let h='';s.forEach(d=>{let c=d.data();
+h+=`<div><b>${c.fromName}</b> ${c.text}</div>`});box.innerHTML=h})}
+async function sendLiveComment(uid,text){
+text=text||$('liveInput').value.trim();if(!text)return;
+if($('liveInput'))$('liveInput').value='';
+await db.collection('users').doc(uid).collection('liveComments')
+.add({from:me.uid,fromName:myData.username,text:text,at:Date.now()})}
+/* ---- BROADCAST CHANNEL ---- */
+async function createChannel(){let name=prompt('Channel name');if(!name)return;
+let r=await db.collection('channels').add({name:name,owner:me.uid,
+members:[me.uid],createdAt:Date.now()});
+toast('Broadcast channel created 📢');openChannel(r.id)}
+async function openChannel(id){let d=await db.collection('channels').doc(id).get();
+let c=d.data();let owner=c.owner===me.uid;
+openFull('📢 '+c.name,`<div id="channelMsgs" style="padding:16px 16px 96px;display:flex;flex-direction:column;gap:8px"></div>
+${owner?`<div style="position:fixed;bottom:0;left:0;right:0;background:#000">
+<div style="max-width:470px;margin:auto;display:flex;gap:11px;padding:11px 14px">
+<input id="channelInput" placeholder="Message your channel..." style="flex:1;padding:14px 18px;border:1px solid #3a3a3a;border-radius:28px;background:#101214">
+<button style="color:#0095f6;font-weight:700" onclick="sendChannelMsg('${id}')">Send</button>
+</div></div>`
+:`<div style="padding:0 20px"><button class="blueBtn" style="width:100%;padding:14px;border-radius:24px"
+onclick="joinChannel('${id}')">Join channel</button></div>`}`);
+db.collection('channels').doc(id).collection('messages').orderBy('at')
+.onSnapshot(s=>{let box=$('channelMsgs');if(!box)return;let h='';
+s.forEach(x=>{let m=x.data();
+h+=`<div style="background:#26292e;padding:12px 16px;border-radius:19px;max-width:82%">${m.text}
+<div class="small">${timeAgo(m.at)}</div></div>`});
+box.innerHTML=h||'<p class="center small">No messages yet.</p>'})}
+async function sendChannelMsg(id){let t=$('channelInput').value.trim();if(!t)return;
+$('channelInput').value='';
+await db.collection('channels').doc(id).collection('messages')
+.add({from:me.uid,text:t,at:Date.now()})}
+async function joinChannel(id){
+await db.collection('channels').doc(id).update(
+{members:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+toast('Joined channel 📢')}
 </script>
-<!-- V13 PART 4.5 END -->
-<!-- NOVAGRAM V13 PART 4.6 DM HEADER FIX -->
-<style>
-#page-messages .top{display:block!important;position:relative!important;height:58px!important;padding:0!important}
-.dmLeft{position:absolute;left:16px;top:12px;cursor:pointer}
-.dmCenter{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:21px;font-weight:700;cursor:pointer;white-space:nowrap}
-.dmRight{position:absolute;right:16px;top:12px;display:flex;gap:22px;align-items:center}
-#dmChips{display:flex!important;gap:10px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
-#dmChips .dmChip{border:1px solid #3a3d42;background:#101214;color:#fff;padding:11px 20px;border-radius:24px;font-weight:600;white-space:nowrap}
-</style>
 <script>
-buildDmHeader=function(){let top=document.querySelector('#page-messages .top');
-if(!top||selectMode)return;
-let name=(myData&&myData.username)||'novagram';
-top.innerHTML=`
-<span class="dmLeft" onclick="openChatLists()">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-<circle cx="4" cy="6" r="1.6" fill="#fff"/><line x1="9" y1="6" x2="21" y2="6"/>
-<circle cx="4" cy="12" r="1.6" fill="#fff"/><line x1="9" y1="12" x2="21" y2="12"/>
-<circle cx="4" cy="18" r="1.6" fill="#fff"/><line x1="9" y1="18" x2="21" y2="18"/></svg></span>
-<span class="dmCenter" onclick="switchAccount()">${name} <span style="font-size:15px">⌄</span></span>
-<span class="dmRight">
-<span onclick="openTrending()" style="cursor:pointer">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
-<span onclick="newMessage()" style="cursor:pointer">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-</span>`};
-function fixDmPage(){if(selectMode)return;buildDmHeader();
-/* purani Messages / Requests line gayab */
-document.querySelectorAll('#page-messages *').forEach(el=>{
-if(el.children.length===0&&el.innerText&&el.innerText.trim()==='Messages'){
-let row=el.parentElement;if(row)row.style.display='none'}});
-/* chips wapas lao */
-let mp=document.getElementById('page-messages'),list=document.getElementById('chatList');
-let chips=document.getElementById('dmChips');
-if(!chips){chips=document.createElement('div');chips.id='dmChips';
-chips.innerHTML=`
-<button class="dmChip" onclick="dmFilters()">⚙ Filters ⌄</button>
-<button class="dmChip" onclick="dmTab('primary',this)"><span style="color:#ff3040">●</span> Primary</button>
-<button class="dmChip" onclick="dmTab('requests',this)">Requests</button>
-<button class="dmChip" onclick="dmTab('general',this)">General</button>`}
-if(list&&chips.nextElementSibling!==list)mp.insertBefore(chips,list);
-/* map wala gola */
-document.querySelectorAll('#page-messages .story').forEach(el=>{
-if(el.innerText.includes('Map')){el.onclick=openMap;
-let ring=el.querySelector('.plainRing');
-if(ring){ring.style.cssText='width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a90c2,#123a5c);display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden';
-if(ring.innerText!=='🌍')ring.innerHTML='🌍'}}})}
-window.addEventListener('load',function(){
-setTimeout(function(){fixDmPage();setInterval(fixDmPage,2000)},2400)});
+/* ===== NOVAGRAM V14 PART 6 : SETTINGS, NOTIFICATIONS, CALL ===== */
+function openSettings(){openFull('Settings and activity',`
+<div class="setRow" onclick="switchAccount()">👤 Account centre
+<span class="small" style="margin-left:auto">@${myData.username}</span> ›</div>
+<div class="setRow" onclick="editProfile()">✏️ Edit profile ›</div>
+<div class="setRow">🔒 Private account
+<span class="switch ${myData.private?'on':''}" onclick="togglePrivate(this)"></span></div>
+<div class="setRow" onclick="openCloseFriends()">⭐ Close friends
+<span class="small" style="margin-left:auto">${(myData.closeFriends||[]).length}</span> ›</div>
+<div class="setRow" onclick="openBlocked()">🚫 Blocked
+<span class="small" style="margin-left:auto">${(myData.blocked||[]).length}</span> ›</div>
+<div class="setRow" onclick="openArchived()">🗄️ Archived posts ›</div>
+<div class="setRow" onclick="closeFull();showPage('profile');setProfileTab(me.uid,'saved')">🔖 Saved posts ›</div>
+<div class="setRow" onclick="openMap()">📍 Location sharing
+<span class="small" style="margin-left:auto">${myData.shareLocation?'On':'Off'}</span> ›</div>
+<div class="setRow" onclick="openNotifications()">🔔 Notifications ›</div>
+<div class="setRow" onclick="toast('Novagram V14 · Made with ❤️')">ℹ️ About Novagram ›</div>
+<div class="setRow" style="color:#ff3040" onclick="if(confirm('Log out of @${myData.username}?'))doLogout()">Log out</div>
+<p class="center small" style="margin-top:26px"><b>∞ Nova</b></p>`)}
+async function togglePrivate(el){let on=!myData.private;
+await db.collection('users').doc(me.uid).update({private:on});
+el.classList.toggle('on',on);toast(on?'Account is now private 🔒':'Account is now public')}
+async function openCloseFriends(){
+let names=prompt('Close friends usernames, separated by comma',
+(myData.closeFriends||[]).map(id=>userById(id).username).join(', '));
+if(names===null)return;
+let wanted=names.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+let ids=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
+await db.collection('users').doc(me.uid).update({closeFriends:ids});
+toast('Close friends updated ⭐');openSettings()}
+function openBlocked(){let ids=myData.blocked||[];
+openFull('Blocked accounts',ids.map(id=>{let u=userById(id);return `
+<div class="row"><img class="avatar" style="width:50px;height:50px" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b></div>
+<button class="greyBtn" onclick="unblockUser('${id}')">Unblock</button></div>`}).join('')
+||'<p class="center small" style="padding:40px">No blocked accounts.</p>')}
+async function unblockUser(uid){
+await db.collection('users').doc(me.uid).update(
+{blocked:firebase.firestore.FieldValue.arrayRemove(uid)});
+toast('Unblocked');openBlocked()}
+async function openArchived(){
+let s=await db.collection('posts').where('uid','==',me.uid).where('archived','==',true).get();
+let h='';s.forEach(d=>{let p=d.data();
+h+=`<div class="row"><img class="avatar" style="border-radius:10px" src="${p.image}">
+<div style="flex:1">${p.caption||'Archived post'}</div>
+<button class="blueBtn" onclick="unarchivePost('${d.id}')">Restore</button></div>`});
+openFull('Archived posts',h||'<p class="center small" style="padding:40px">No archived posts.</p>')}
+async function unarchivePost(id){
+await db.collection('posts').doc(id).update({archived:false});
+toast('Post restored ✅');openArchived()}
+/* ---- NOTIFICATIONS + BADGES ---- */
+function openNotifications(){openFull('Notifications','<div id="notifList"></div>');
+db.collection('users').doc(me.uid).collection('notifications')
+.orderBy('at','desc').limit(40).onSnapshot(s=>{let box=$('notifList');if(!box)return;
+let h='';s.forEach(d=>{let n=d.data();
+h+=`<div class="row" onclick="openUserProfile('${n.from}')">
+<img class="avatar" style="width:50px;height:50px" src="${n.fromPhoto||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${n.fromName}</b> ${n.text}
+<div class="small">${timeAgo(n.at)} ago</div></div></div>`;
+if(!n.read)d.ref.update({read:true})});
+box.innerHTML=h||'<p class="center small" style="padding:44px">No notifications yet.</p>'})}
+function listenBadges(){
+db.collection('users').doc(me.uid).collection('notifications')
+.where('read','==',false).onSnapshot(s=>{
+let b=$('notifBadge');b.style.display=s.size?'flex':'none';b.innerText=s.size});
+db.collection('chats').where('participants','array-contains',me.uid)
+.onSnapshot(s=>{let n=0;s.forEach(d=>{let c=d.data();
+if(c.lastFrom&&c.lastFrom!==me.uid&&!c.read)n++});
+let b=$('msgBadge');b.style.display=n?'flex':'none';b.innerText=n});
+db.collection('calls').where('to','==',me.uid).where('status','==','ringing')
+.onSnapshot(s=>{s.forEach(d=>showIncomingCall(d.id,d.data()))})}
+/* ---- CALL (WEBRTC) ---- */
+let pc=null,callStream=null,currentCallId=null;
+const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+function callScreen(uid,video,state){let u=userById(uid);
+openFull('',`<div style="position:relative;height:calc(100vh - 70px);background:linear-gradient(160deg,#1c2b3a,#000)">
+<video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>
+<video id="localVideo" autoplay muted playsinline
+style="position:absolute;top:18px;right:16px;width:104px;height:148px;border-radius:16px;object-fit:cover;background:#222"></video>
+<div class="center" id="callInfo" style="position:absolute;top:90px;left:0;right:0">
+<img src="${u.photo||'https://via.placeholder.com/160'}" style="width:104px;height:104px;border-radius:50%">
+<h3 style="margin:14px">@${u.username}</h3>
+<p class="small" id="callState">${state}</p></div>
+<div style="position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:26px;font-size:27px">
+<span onclick="toggleMute(this)" style="width:60px;height:60px;border-radius:50%;background:#363636;display:flex;align-items:center;justify-content:center;cursor:pointer">🎤</span>
+<span onclick="endCall()" style="width:60px;height:60px;border-radius:50%;background:#ff3040;display:flex;align-items:center;justify-content:center;cursor:pointer">📞</span>
+<span onclick="toggleCamera(this)" style="width:60px;height:60px;border-radius:50%;background:#363636;display:flex;align-items:center;justify-content:center;cursor:pointer">🎥</span>
+</div></div>`)}
+async function setupPeer(callId,video){
+callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video});
+$('localVideo').srcObject=callStream;
+pc=new RTCPeerConnection(rtcConfig);
+callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
+pc.ontrack=e=>{$('remoteVideo').srcObject=e.streams[0];
+let info=$('callInfo');if(info)info.style.display='none'};
+pc.onicecandidate=e=>{if(e.candidate)
+db.collection('calls').doc(callId).collection('candidates')
+.add({from:me.uid,...e.candidate.toJSON()})};
+db.collection('calls').doc(callId).collection('candidates')
+.onSnapshot(s=>s.docChanges().forEach(ch=>{let c=ch.doc.data();
+if(ch.type==='added'&&c.from!==me.uid&&pc)
+pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{})}))}
+async function startCall(uid,video){try{
+callScreen(uid,video,video?'Video calling...':'Calling...');
+let ref=db.collection('calls').doc();currentCallId=ref.id;
+await setupPeer(ref.id,video);
+let offer=await pc.createOffer();await pc.setLocalDescription(offer);
+await ref.set({from:me.uid,fromName:myData.username,to:uid,video:video,
+status:'ringing',offer:{type:offer.type,sdp:offer.sdp},at:Date.now()});
+ref.onSnapshot(async d=>{let c=d.data();if(!c)return;
+if(c.answer&&pc&&!pc.currentRemoteDescription){
+await pc.setRemoteDescription(new RTCSessionDescription(c.answer));
+let st=$('callState');if(st)st.innerText='Connected'}
+if(c.status==='ended'||c.status==='rejected'){toast('Call ended');cleanupCall()}})}
+catch(e){toast('Camera or microphone permission not given');cleanupCall()}}
+let incomingShown={};
+function showIncomingCall(id,c){if(incomingShown[id])return;incomingShown[id]=1;
+sheetItems([
+[`📞 ${c.fromName} is ${c.video?'video ':''}calling...`,''],
+['✅ Accept',`closeSheet();acceptCall('${id}')`],
+['❌ Decline',`closeSheet();declineCall('${id}')`]])}
+async function acceptCall(id){try{
+let d=await db.collection('calls').doc(id).get();let c=d.data();
+currentCallId=id;callScreen(c.from,c.video,'Connecting...');
+await setupPeer(id,c.video);
+await pc.setRemoteDescription(new RTCSessionDescription(c.offer));
+let answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+await db.collection('calls').doc(id).update({status:'connected',
+answer:{type:answer.type,sdp:answer.sdp}});
+db.collection('calls').doc(id).onSnapshot(x=>{let v=x.data();
+if(v&&v.status==='ended'){toast('Call ended');cleanupCall()}})}
+catch(e){toast('Camera or microphone permission not given');cleanupCall()}}
+async function declineCall(id){
+await db.collection('calls').doc(id).update({status:'rejected'})}
+async function endCall(){if(currentCallId)
+await db.collection('calls').doc(currentCallId).update({status:'ended'}).catch(()=>{});
+cleanupCall()}
+function cleanupCall(){if(callStream)callStream.getTracks().forEach(t=>t.stop());
+if(pc)pc.close();pc=null;callStream=null;currentCallId=null;closeFull()}
+function toggleMute(el){if(!callStream)return;
+let t=callStream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;
+el.style.background=t.enabled?'#363636':'#ff3040'}}
+function toggleCamera(el){if(!callStream)return;
+let t=callStream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;
+el.style.background=t.enabled?'#363636':'#ff3040'}}
 </script>
-<!-- V13 PART 4.6 END -->
-<!-- NOVAGRAM V13 PART 4.7 DM HEADER FINAL FIX -->
-<script>
-function dmHeaderEl(){let u=document.getElementById('dmUser');
-if(u)return u.parentElement;
-return document.querySelector('#page-messages .top')}
-buildDmHeader=function(){if(selectMode)return;
-let top=dmHeaderEl();if(!top)return;
-let name=(myData&&myData.username)||'novagram';
-if(top.dataset.built===name)return;top.dataset.built=name;
-top.style.cssText='position:relative;height:58px;display:block;padding:0;margin:0';
-top.innerHTML=`
-<span onclick="openChatLists()" style="position:absolute;left:16px;top:12px;cursor:pointer">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-<circle cx="4" cy="6" r="1.6" fill="#fff"/><line x1="9" y1="6" x2="21" y2="6"/>
-<circle cx="4" cy="12" r="1.6" fill="#fff"/><line x1="9" y1="12" x2="21" y2="12"/>
-<circle cx="4" cy="18" r="1.6" fill="#fff"/><line x1="9" y1="18" x2="21" y2="18"/></svg></span>
-<span onclick="switchAccount()" style="position:absolute;left:50%;top:15px;transform:translateX(-50%);font-size:21px;font-weight:700;cursor:pointer;white-space:nowrap">${name} <span style="font-size:15px">⌄</span></span>
-<span style="position:absolute;right:16px;top:13px;display:flex;gap:22px;align-items:center">
-<span onclick="openTrending()" style="cursor:pointer">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
-<span onclick="newMessage()" style="cursor:pointer">
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></span>`};
-function fixDmFinal(){if(selectMode)return;buildDmHeader();
-/* Messages / Requests wali purani line */
-document.querySelectorAll('#page-messages div').forEach(el=>{
-let t=el.innerText?el.innerText.trim():'';
-if(t==='Messages'||t==='Messages\nRequests'||t==='Messages Requests')
-el.style.display='none'});
-/* Filters wale button */
-let list=document.getElementById('chatList');
-if(list&&!document.getElementById('dmChips')){
-let chips=document.createElement('div');chips.id='dmChips';
-chips.style.cssText='display:flex;gap:10px;padding:12px 16px;overflow-x:auto;scrollbar-width:none';
-let btn=(label,fn)=>`<button onclick="${fn}" style="border:1px solid #3a3d42;background:#101214;color:#fff;padding:11px 20px;border-radius:24px;font-weight:600;white-space:nowrap;font-size:15px">${label}</button>`;
-chips.innerHTML=btn('⚙ Filters ⌄','dmFilters()')
-+btn('<span style="color:#ff3040">●</span> Primary',"dmTab('primary',this)")
-+btn('Requests',"dmTab('requests',this)")
-+btn('General',"dmTab('general',this)");
-list.parentElement.insertBefore(chips,list)}
-/* Map wala gola, tooti photo hata ke */
-document.querySelectorAll('#page-messages .story').forEach(el=>{
-if(el.innerText.includes('Map')){el.onclick=openMap;
-let ring=el.querySelector('.plainRing')||el.querySelector('img');
-if(ring&&ring.tagName==='IMG'){
-let d=document.createElement('div');d.className='plainRing';
-ring.replaceWith(d);ring=d}
-if(ring){ring.style.cssText='width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a90c2,#123a5c);display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden;margin:auto';
-if(ring.innerText!=='🌍')ring.innerHTML='🌍'}}})}
-window.addEventListener('load',function(){
-setTimeout(function(){fixDmFinal();setInterval(fixDmFinal,1500)},2500)});
-</script>
-<!-- V13 PART 4.7 END -->
 </body></html>
