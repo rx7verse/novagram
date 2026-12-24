@@ -1699,7 +1699,6 @@ setInterval(async function(){
   <div class="epBox"><label>Username</label><input id="bannerUsername" placeholder="username"></div>
   <div class="epRow" onclick="removeProfileBanner()"><span style="color:#ff3040">Remove profile</span></div>
 </div>
-Le bhai *Part 2* 🔥 Part 1 ke seedha neeche chipka de:
 <script>
 // V15.3 LOGIC
 let selAvatar = '🧑', selAvatarColor = '#262626';
@@ -1863,5 +1862,48 @@ setTimeout(async function(){
     };
   }catch(e){}
 }, 3000);
+</script>
+<style>
+/* V15.3.4 purani patti band */
+#musicPill { display:none !important; }
+</style>
+<script>
+// V15.3.4 INSTA STYLE MUSIC PILL
+setInterval(async function(){
+  if(document.getElementById('musicPill2')) return;
+  let editBtn = null;
+  document.querySelectorAll('button, div').forEach(function(el){
+    if(el.innerText && el.innerText.trim() === 'Edit profile') editBtn = el;
+  });
+  if(!editBtn) return;
+  const d = await getMyData();
+  if(!d || !d.musicUrl) return;
+  if(document.getElementById('musicPill2')) return;
+
+  const wrap = document.createElement('div');
+  wrap.id = 'musicPill2';
+  wrap.style.cssText = 'display:flex;gap:8px;margin:2px 16px 12px;font-family:sans-serif';
+
+  const pill = document.createElement('div');
+  pill.style.cssText = 'display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid #363636;color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;max-width:75%';
+  pill.innerHTML = '<span id="pillPlay">▷</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (d.musicName || 'Song') + '</b><span style="color:#ccc;white-space:nowrap">' + (d.musicArtist || 'Novagram Beats') + '</span>';
+
+  const add = document.createElement('div');
+  add.innerText = '+ Add';
+  add.style.cssText = 'display:inline-flex;align-items:center;background:transparent;border:1px solid #363636;color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer';
+  add.onclick = function(){ openMusic(); };
+
+  wrap.appendChild(pill);
+  wrap.appendChild(add);
+
+  const row = editBtn.parentElement;
+  row.parentElement.insertBefore(wrap, row);
+
+  const audio = new Audio(d.musicUrl);
+  pill.onclick = function(){
+    if(audio.paused){ audio.play(); document.getElementById('pillPlay').innerText = '❚❚'; }
+    else { audio.pause(); document.getElementById('pillPlay').innerText = '▷'; }
+  };
+}, 1000);
 </script>
 </body></html>
