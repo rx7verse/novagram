@@ -40,9 +40,22 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#262626;vertical-align:middle}
 .blueBtn{background:#0095f6;color:#fff;padding:8px 18px;border-radius:9px;font-weight:bold}
 .greyBtn{background:#262626;color:#fff;padding:9px;border-radius:9px;font-weight:600;flex:1}
-.card{max-width:520px;margin:auto}.auth{max-width:400px;margin:18px auto;padding:24px;text-align:center}
-.auth input{width:100%;padding:13px;margin:7px 0;background:#121212;border:1px solid #363636;color:#fff;border-radius:8px}
-.auth button{width:100%;padding:12px;margin-top:8px;border-radius:9px;background:#0095f6;color:#fff;font-weight:bold}
+.card{max-width:520px;margin:auto}
+.auth{max-width:430px;margin:auto;padding:18px 22px;min-height:100vh;display:flex;flex-direction:column;background:#1c1e21}
+.auth .lang{text-align:center;color:#b0b3b8;font-size:15px;margin-top:26px}
+.auth .bigLogo{text-align:center;font-size:76px;line-height:1.5;padding-bottom:8px;margin:38px 0 34px}
+.auth input{width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;color:#fff;border-radius:14px;font-size:16px}
+.auth input:focus{border-color:#8a8d91}
+.auth .loginBtn{width:100%;padding:14px;margin-top:10px;border-radius:26px;background:#0064e0;color:#fff;font-weight:bold;font-size:16px}
+.auth .loginBtn:disabled{opacity:.45}
+.auth .forgot{text-align:center;margin-top:20px;font-size:15px;cursor:pointer}
+.auth .spacer{flex:1}
+.auth .createBtn{width:100%;padding:13px;border-radius:26px;background:none;border:1px solid #0064e0;color:#2d88ff;font-weight:bold;font-size:15px}
+.auth .fromNova{text-align:center;color:#b0b3b8;margin:16px 0 4px;font-size:14px}
+.auth .fromNova b{color:#e4e6eb;font-size:17px}
+.auth .back{font-size:26px;cursor:pointer}
+.auth h2{font-size:24px;margin:22px 0 8px}
+.choiceBtn{width:100%;padding:16px;margin:7px 0;border-radius:14px;background:#262626;color:#fff;font-size:16px;text-align:left}
 .setRow{display:flex;align-items:center;gap:16px;padding:15px 16px;font-size:16px;cursor:pointer}
 .section{padding:18px 16px 6px;color:#a8a8a8;font-size:14px}
 .msgRow{display:flex;align-items:center;gap:13px;padding:9px 16px;cursor:pointer}
@@ -65,11 +78,38 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 .callBtns button{width:62px;height:62px;border-radius:50%;background:#262626;color:#fff;font-size:26px}
 </style></head><body>
 
-<div id="auth" class="auth"><div class="logo" style="font-size:68px;line-height:1.5;padding-bottom:14px;margin-top:-14px">Novagram</div>
-<input id="name" placeholder="Full Name"><input id="username" placeholder="Username">
-<input id="email" placeholder="Email Address"><input id="pass" type="password" placeholder="Password">
-<button onclick="signup()">Create Account</button><button style="background:#262626" onclick="login()">Log In</button>
-<p class="small" style="margin-top:18px">from<br><b style="color:#fff;font-size:16px">Nova</b></p></div>
+<div id="auth" class="auth">
+<div id="loginView">
+<div class="lang">English (US) ⌄</div>
+<div class="logo bigLogo">Novagram</div>
+<input id="loginId" placeholder="Username, email or mobile number" autocomplete="username">
+<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+<button class="loginBtn" id="loginBtn" onclick="login()">Log in</button>
+<div class="forgot" onclick="forgotPassword()">Forgot password?</div>
+</div>
+
+<div id="choiceView" class="hide">
+<span class="back" onclick="authShow('login')">←</span>
+<h2>Create new account</h2><p class="small">How do you want to sign up?</p><br>
+<button class="choiceBtn" onclick="startSignup('mobile')">📱 &nbsp;Sign up with mobile number</button>
+<button class="choiceBtn" onclick="startSignup('email')">✉️ &nbsp;Sign up with email</button>
+</div>
+
+<div id="signupView" class="hide">
+<span class="back" onclick="authShow('choice')">←</span>
+<h2>What's your name?</h2><p class="small">Enter the name you use in real life.</p><br>
+<input id="firstName" placeholder="First name"><input id="lastName" placeholder="Last name">
+<input id="signupContact" placeholder="Mobile number">
+<input id="signupUsername" placeholder="Username" maxlength="20" oninput="checkUsername()">
+<p class="small" id="usernameHint">5 to 20 characters. Only letters, numbers, _ and .</p>
+<input id="signupPass" type="password" placeholder="Password">
+<button class="loginBtn" onclick="signup()">Create account</button>
+</div>
+
+<div class="spacer"></div>
+<button class="createBtn" id="createBtn" onclick="authShow('choice')">Create new account</button>
+<div class="fromNova">from<br><b>Nova</b></div>
+</div>
 
 <div id="app" class="hide">
 <div id="page-home">
@@ -202,28 +242,4 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 </div>
 
 <div id="callScreen" class="callScreen hide">
-<video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video>
-<div style="position:absolute;top:24px;left:0;right:0;text-shadow:0 1px 6px #000"><h2 id="callTitle">Calling...</h2><p id="callStatus" class="small" style="color:#ddd"></p></div>
-<div class="callBtns"><button onclick="toggleMute()">🎤</button>
-<button style="background:#ff3040" onclick="endCall()">📞</button>
-<button onclick="toggleCam()">🎥</button></div></div>
-
-<audio id="songPlayer" loop></audio>
-<script>
-const firebaseConfig={apiKey:"AIzaSyAr7V075eVQWbSEpPqb6EU0r0h886ISjZ4",authDomain:"novagram-4b844.firebaseapp.com",projectId:"novagram-4b844",storageBucket:"novagram-4b844.firebasestorage.app",messagingSenderId:"841264170403",appId:"1:841264170403:web:1d8de00b04d8f6f932c616"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-let me=null,myData={},allUsers=[],chatId=null,chatUid=null,postType='post';
-let camStream=null,facing='environment',flashOn=false,captured='';
-let pc=null,localStream=null,currentCallId=null,callUnsubs=[];
-const pages=['home','reels','explore','search','messages','chat','profile','settings','create','notifications','saved','archive'];
-function cleanName(v){return (v||'user').toString().split('@')[0]}
-function safeUser(u){let un=cleanName(u.username||u.name||'user').replace(/\s/g,'').toLowerCase();
-return {...u,username:un,name:cleanName(u.name||un)}}
-function show(p){pages.forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));window.scrollTo(0,0);
-if(p!=='create')stopCamera()}
-function setType(t){postType=t;['post','story','reel'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===t))}
-async function signup(){let un=username.value.trim().replace(/\s/g,'').toLowerCase();
-if(!name.value.trim())return alert('Please enter your full name');
-if(!un)return alert('Please choose a username');
-if(un.includes('@'))return alert('Username cannot be an email');
-try{let taken=await db.collection('users').where('username','==',un).get();
+<video i
