@@ -2100,4 +2100,113 @@ document.addEventListener('click', async function(e){
   }
 });
 </script>
+<!-- V16 HIGHLIGHTS -->
+<div id="highlightModal" style="display:none;position:absolute;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="document.getElementById('highlightModal').style.display='none'" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">New highlight</b>
+  </div>
+  <div style="text-align:center;margin:16px 0">
+    <div id="hlPreview" style="width:84px;height:84px;border-radius:50%;border:2px solid #363636;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:42px">⭐</div>
+  </div>
+  <div class="epHead">Cover</div>
+  <div id="hlCovers" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 16px;font-size:34px;text-align:center"></div>
+  <div class="epBox" style="margin-top:18px"><label>Name</label><input id="hlName" placeholder="Highlight name"></div>
+  <div style="padding:20px 16px">
+    <button onclick="saveHighlight()" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-size:16px;font-weight:bold;cursor:pointer">Add highlight</button>
+  </div>
+  <div class="epHead">Your highlights</div>
+  <div id="hlManageList"></div>
+</div>
+<script>
+// V16 HIGHLIGHTS LOGIC
+let selCover = '⭐';
+const coverList = ['⭐','❤️','🔥','✈️','🍔','🎵','⚽','📸','🎂','💼','🏠','😎','🌙','☀️','🎓'];
+
+function buildCovers(){
+  const box = document.getElementById('hlCovers');
+  box.innerHTML = '';
+  coverList.forEach(function(c){
+    const d = document.createElement('div');
+    d.innerText = c;
+    d.style.cssText = 'background:#1c1c1e;border-radius:14px;padding:8px 0;cursor:pointer';
+    d.onclick = function(){
+      selCover = c;
+      document.getElementById('hlPreview').innerText = c;
+    };
+    box.appendChild(d);
+  });
+}
+async function openHighlight(){
+  buildCovers();
+  document.getElementById('hlName').value = '';
+  selCover = '⭐';
+  document.getElementById('hlPreview').innerText = '⭐';
+  await drawManageList();
+  document.getElementById('highlightModal').style.display = 'block';
+}
+async function drawManageList(){
+  const d = await getMyData();
+  const list = document.getElementById('hlManageList');
+  list.innerHTML = '';
+  (d.highlights || []).forEach(function(h, i){
+    const row = document.createElement('div');
+    row.className = 'epRow';
+    row.innerHTML = '<span>' + h.cover + '&nbsp; ' + h.name + '</span><span style="color:#ff3040;cursor:pointer" onclick="deleteHighlight(' + i + ')">Delete</span>';
+    list.appendChild(row);
+  });
+}
+async function saveHighlight(){
+  const name = document.getElementById('hlName').value.trim();
+  if(!name) return;
+  const d = await getMyData();
+  const arr = d.highlights || [];
+  arr.push({name:name, cover:selCover});
+  await saveMyData({highlights:arr});
+  document.getElementById('highlightModal').style.display = 'none';
+  const old = document.getElementById('highlightRow');
+  if(old) old.remove();
+}
+async function deleteHighlight(i){
+  const d = await getMyData();
+  const arr = d.highlights || [];
+  arr.splice(i, 1);
+  await saveMyData({highlights:arr});
+  await drawManageList();
+  const old = document.getElementById('highlightRow');
+  if(old) old.remove();
+}
+
+// Profile par highlights ki line
+setInterval(async function(){
+  if(document.getElementById('highlightRow')) return;
+  let editBtn = null;
+  document.querySelectorAll('button, div').forEach(function(el){
+    if(el.innerText && el.innerText.trim() === 'Edit profile') editBtn = el;
+  });
+  if(!editBtn || !auth.currentUser) return;
+  const d = await getMyData();
+  if(document.getElementById('highlightRow')) return;
+
+  const row = document.createElement('div');
+  row.id = 'highlightRow';
+  row.style.cssText = 'display:flex;gap:18px;padding:6px 16px 14px;overflow-x:auto;font-family:sans-serif;color:#fff';
+
+  const makeCircle = function(inner, label, onclick){
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'text-align:center;cursor:pointer;flex-shrink:0';
+    wrap.innerHTML = '<div style="width:62px;height:62px;border-radius:50%;border:2px solid #363636;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto">' + inner + '</div><div style="font-size:12px;margin-top:5px;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + label + '</div>';
+    wrap.onclick = onclick;
+    return wrap;
+  };
+
+  (d.highlights || []).forEach(function(h){
+    row.appendChild(makeCircle(h.cover, h.name, openHighlight));
+  });
+  row.appendChild(makeCircle('＋', 'New', openHighlight));
+
+  const btnRow = editBtn.parentElement;
+  btnRow.parentElement.insertBefore(row, btnRow.nextSibling);
+}, 1000);
+</script>
 </body></html>
