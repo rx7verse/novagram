@@ -1121,4 +1121,63 @@ switchAccount()}
 catch(e){alert(e.message)}}
 </script>
 <!-- V13 PART 4.2 END -->
+<!-- NOVAGRAM V13 PART 4.3 LISTS + TRENDING -->
+<script>
+/* CHAT LISTS */
+async function openChatLists(){let s=await db.collection('users').doc(me.uid).collection('chatLists').get();
+let rows=[['➕ Create new list','createChatList()']];
+s.forEach(d=>{rows.push(['📋 '+d.data().name,`showChatList('${d.id}')`])});
+rows.push(['👥 All chats','closeSheet();renderUsers()']);
+rows.push(['Cancel','closeSheet()']);
+openSheet(rows)}
+async function createChatList(){closeSheet();
+let name=prompt('List name\nExample: Family, Friends, Work');if(!name)return;
+let names=prompt('Type usernames, separated by comma');if(!names)return;
+let wanted=names.split(',').map(x=>x.trim().toLowerCase());
+let members=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
+if(!members.length)return alert('No user found with those usernames.');
+await db.collection('users').doc(me.uid).collection('chatLists').add({name:name,members:members,at:Date.now()});
+alert('List "'+name+'" created 📋')}
+async function showChatList(id){closeSheet();
+let d=await db.collection('users').doc(me.uid).collection('chatLists').doc(id).get();
+let members=d.data().members||[];
+let found=allUsers.filter(u=>members.includes(u.id));
+chatList.innerHTML=`<p class="pad" style="padding-top:10px"><b>📋 ${d.data().name}</b></p>`+
+(found.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div><b>${u.username}</b><div class="small">${u.name||''}</div></div></div>`).join('')
+||'<p class="pad small">This list is empty.</p>')}
+/* TRENDING */
+async function openTrending(){openPage('Trending on Novagram','<p class="small">Loading...</p>');
+let s=await db.collection('posts').get();let posts=[];
+s.forEach(d=>{let p=d.data();if(!p.archived&&p.type!=='story')posts.push({id:d.id,...p})});
+posts.sort((a,b)=>((b.likes||[]).length)-((a.likes||[]).length));
+let top=posts.slice(0,12);
+let accounts=[...allUsers].sort((a,b)=>((b.followers||[]).length)-((a.followers||[]).length)).slice(0,5);
+openPage('Trending on Novagram',`
+<b>🔥 Trending posts and reels</b>
+<div class="grid" style="margin:12px 0 22px">
+${top.map(p=>`<div class="cell">${p.type==='reel'?`<video src="${p.image}"></video>`:`<img src="${p.image}">`}
+<span class="views">❤️ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="small">Nothing trending yet.</p>'}
+</div>
+<b>⭐ Trending accounts</b>
+${accounts.map(u=>`<div class="msgRow"><img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div style="flex:1"><b>${u.username}</b><div class="small">${(u.followers||[]).length} followers</div></div>
+${u.id!==me.uid?`<button class="blueBtn" onclick="followUser('${u.id}')">Follow</button>`:''}</div>`).join('')}`)}
+/* PUT BOTH ICONS ON TOP */
+window.addEventListener('load',function(){setTimeout(function(){
+let top=document.querySelector('#page-messages .top');
+if(top&&!document.getElementById('listIcon')){
+let left=document.createElement('span');left.id='listIcon';
+left.innerText='☰';left.title='Chat lists';
+left.style.cssText='font-size:24px;cursor:pointer';
+left.onclick=openChatLists;
+top.insertBefore(left,top.firstChild);
+let right=document.createElement('span');right.id='trendIcon';
+right.innerText='↗';right.title='Trending';
+right.style.cssText='font-size:26px;cursor:pointer;font-weight:bold;margin-left:auto;margin-right:18px';
+right.onclick=openTrending;
+top.insertBefore(right,top.lastElementChild)}},2200)});
+</script>
+<!-- V13 PART 4.3 END -->
 </body></html>
