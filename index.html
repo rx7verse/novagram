@@ -1906,4 +1906,15 @@ setInterval(async function(){
   };
 }, 1000);
 </script>
+<script>
+// V15.3.6 CHIPKI PATTI UDAAO
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(el){
+    const pos = getComputedStyle(el).position;
+    if(pos === 'fixed' && el.innerText && el.innerText.includes('🎵')){
+      el.remove();
+    }
+  });
+}, 300);
+</script>
 </body></html>
