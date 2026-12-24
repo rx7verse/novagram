@@ -1512,4 +1512,154 @@ document.addEventListener('click', function(e){
   }
 }, true);
 </script>
+<!-- V15.2 CONTACT / DISPLAY / PERSONAL -->
+<div id="contactModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveContact()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Contact options</b>
+  </div>
+  <div class="epSub">Add contact info so people can reach you from your profile.</div>
+  <div class="epBox"><label>Email</label><input id="ctEmail" type="email" placeholder="you@example.com"></div>
+  <div class="epBox"><label>Phone</label><input id="ctPhone" type="tel" placeholder="+91 "></div>
+  <div class="epBox"><label>WhatsApp</label><input id="ctWhatsapp" type="tel" placeholder="+91 "></div>
+  <div class="epBox"><label>Address</label><input id="ctAddress" placeholder="City, State"></div>
+</div>
+
+<div id="displayModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveDisplay()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Profile display</b>
+  </div>
+  <div class="epRow"><span>Show category</span>
+    <div class="switch" id="dpCategory" onclick="this.classList.toggle('on')"><div></div></div>
+  </div>
+  <div class="epSub">Show your category label on your profile.</div>
+  <div class="epRow"><span>Show contact info</span>
+    <div class="switch" id="dpContact" onclick="this.classList.toggle('on')"><div></div></div>
+  </div>
+  <div class="epSub">Show the Contact button on your profile.</div>
+</div>
+
+<div id="personalModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10001;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="savePersonal()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Personal information</b>
+  </div>
+  <div class="epSub">This won't be part of your public profile.</div>
+  <div class="epBox"><label>Date of birth</label><input id="piDob" type="date" style="color-scheme:dark"></div>
+  <div class="epBox"><label>Email address</label><input id="piEmail" type="email"></div>
+  <div class="epBox"><label>Phone number</label><input id="piPhone" type="tel" placeholder="+91 "></div>
+  <div class="epBox"><label>Gender</label>
+    <select id="piGender">
+      <option value="">Prefer not to say</option>
+      <option>Female</option><option>Male</option><option>Custom</option>
+    </select>
+  </div>
+</div>
+<script>
+// V15.2 LOGIC
+async function getMyData(){
+  const user = auth.currentUser;
+  if(!user) return {};
+  const doc = await db.collection('users').doc(user.uid).get();
+  return doc.exists ? doc.data() : {};
+}
+async function saveMyData(data){
+  const user = auth.currentUser;
+  if(!user) return;
+  await db.collection('users').doc(user.uid).set(data, {merge:true});
+}
+
+async function openContact(){
+  const d = await getMyData();
+  document.getElementById('ctEmail').value = d.contactEmail || '';
+  document.getElementById('ctPhone').value = d.contactPhone || '';
+  document.getElementById('ctWhatsapp').value = d.contactWhatsapp || '';
+  document.getElementById('ctAddress').value = d.contactAddress || '';
+  document.getElementById('contactModal').style.display = 'block';
+}
+async function saveContact(){
+  await saveMyData({
+    contactEmail: document.getElementById('ctEmail').value.trim(),
+    contactPhone: document.getElementById('ctPhone').value.trim(),
+    contactWhatsapp: document.getElementById('ctWhatsapp').value.trim(),
+    contactAddress: document.getElementById('ctAddress').value.trim()
+  });
+  document.getElementById('contactModal').style.display = 'none';
+}
+
+async function openDisplay(){
+  const d = await getMyData();
+  document.getElementById('dpCategory').classList.toggle('on', d.showCategory !== false);
+  document.getElementById('dpContact').classList.toggle('on', d.showContact !== false);
+  document.getElementById('displayModal').style.display = 'block';
+}
+async function saveDisplay(){
+  await saveMyData({
+    showCategory: document.getElementById('dpCategory').classList.contains('on'),
+    showContact: document.getElementById('dpContact').classList.contains('on')
+  });
+  document.getElementById('displayModal').style.display = 'none';
+}
+
+async function openPersonal(){
+  const d = await getMyData();
+  const user = auth.currentUser;
+  document.getElementById('piDob').value = d.dob || '';
+  document.getElementById('piEmail').value = d.personalEmail || (user ? user.email || '' : '');
+  document.getElementById('piPhone').value = d.personalPhone || '';
+  document.getElementById('piGender').value = d.gender || '';
+  document.getElementById('personalModal').style.display = 'block';
+}
+async function savePersonal(){
+  await saveMyData({
+    dob: document.getElementById('piDob').value,
+    personalEmail: document.getElementById('piEmail').value.trim(),
+    personalPhone: document.getElementById('piPhone').value.trim(),
+    gender: document.getElementById('piGender').value
+  });
+  document.getElementById('personalModal').style.display = 'none';
+}
+
+// Edit Profile ke option dabane par screen khulegi
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#editModal2')) return;
+  const text = (e.target.innerText || '').trim();
+  if(text.startsWith('Contact options')) openContact();
+  if(text.startsWith('Profile display')) openDisplay();
+  if(text.startsWith('Personal information settings')) openPersonal();
+});
+
+// Profile par Category aur Contact button
+let profileExtraDone = false;
+setInterval(async function(){
+  if(profileExtraDone || !auth.currentUser) return;
+  const box = document.getElementById('profilePage')
+           || document.getElementById('profile')
+           || document.getElementById('myProfile');
+  if(!box) return;
+  profileExtraDone = true;
+  const d = await getMyData();
+  if(d.category && d.showCategory !== false){
+    const c = document.createElement('div');
+    c.innerText = d.category;
+    c.style.cssText = 'color:#aaa;font-size:13px;margin:2px 16px';
+    box.appendChild(c);
+  }
+  if(d.showContact !== false && (d.contactEmail || d.contactPhone || d.contactWhatsapp)){
+    const btn = document.createElement('button');
+    btn.innerText = 'Contact';
+    btn.style.cssText = 'width:calc(100% - 32px);margin:8px 16px;padding:8px;background:#262626;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer';
+    btn.onclick = function(){
+      let msg = '';
+      if(d.contactEmail) msg += 'Email: ' + d.contactEmail + '\n';
+      if(d.contactPhone) msg += 'Phone: ' + d.contactPhone + '\n';
+      if(d.contactWhatsapp) msg += 'WhatsApp: ' + d.contactWhatsapp + '\n';
+      if(d.contactAddress) msg += 'Address: ' + d.contactAddress;
+      alert(msg);
+    };
+    box.appendChild(btn);
+  }
+}, 1000);
+</script>
 </body></html>
