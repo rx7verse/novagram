@@ -2,10 +2,25 @@
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Novagram</title>
 <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+<script>
+var signupMethod='email';
+function authShow(v){
+document.getElementById('loginView').classList.toggle('hide',v!=='login');
+document.getElementById('choiceView').classList.toggle('hide',v!=='choice');
+document.getElementById('signupView').classList.toggle('hide',v!=='signup');
+document.getElementById('createBtn').classList.toggle('hide',v!=='login');
+window.scrollTo(0,0);}
+function startSignup(m){signupMethod=m;
+var c=document.getElementById('signupContact');
+c.placeholder=m==='mobile'?'Mobile number':'Email address';
+c.type=m==='mobile'?'tel':'email';authShow('signup');}
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
+*{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Arial}body{background:#000;color:#fff;padding-bottom:62px}
 button{cursor:pointer;border:none}input,textarea,select{outline:none}
 .logo{font-family:'Grand Hotel',cursive;font-size:40px;line-height:1.4;padding-bottom:4px}
@@ -84,15 +99,15 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 <div class="logo bigLogo">Novagram</div>
 <input id="loginId" placeholder="Username, email or mobile number" autocomplete="username">
 <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
-<button class="loginBtn" id="loginBtn" onclick="login()">Log in</button>
+<button type="button" class="loginBtn" id="loginBtn" onclick="login()">Log in</button>
 <div class="forgot" onclick="forgotPassword()">Forgot password?</div>
 </div>
 
 <div id="choiceView" class="hide">
 <span class="back" onclick="authShow('login')">←</span>
 <h2>Create new account</h2><p class="small">How do you want to sign up?</p><br>
-<button class="choiceBtn" onclick="startSignup('mobile')">📱 &nbsp;Sign up with mobile number</button>
-<button class="choiceBtn" onclick="startSignup('email')">✉️ &nbsp;Sign up with email</button>
+<button type="button" class="choiceBtn" onclick="startSignup('mobile')">📱 &nbsp;Sign up with mobile number</button>
+<button type="button" class="choiceBtn" onclick="startSignup('email')">✉️ &nbsp;Sign up with email</button>
 </div>
 
 <div id="signupView" class="hide">
@@ -103,11 +118,11 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 <input id="signupUsername" placeholder="Username" maxlength="20" oninput="checkUsername()">
 <p class="small" id="usernameHint">5 to 20 characters. Only letters, numbers, _ and .</p>
 <input id="signupPass" type="password" placeholder="Password">
-<button class="loginBtn" onclick="signup()">Create account</button>
+<button type="button" class="loginBtn" onclick="signup()">Create account</button>
 </div>
 
 <div class="spacer"></div>
-<button class="createBtn" id="createBtn" onclick="authShow('choice')">Create new account</button>
+<button type="button" class="createBtn" id="createBtn" onclick="authShow('choice')">Create new account</button>
 <div class="fromNova">from<br><b>Nova</b></div>
 </div>
 
@@ -227,19 +242,4 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 <input type="file" id="fileInput" accept="image/*,video/*" style="margin:10px;color:#fff"></div>
 <div style="position:relative;z-index:2">
 <div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
-<span style="font-size:28px;cursor:pointer" onclick="fileInput.click()">🖼️</span>
-<button class="shutter" onclick="capturePhoto()"></button>
-<span style="font-size:28px;cursor:pointer" onclick="flipCamera()">🔄</span></div>
-<button class="blueBtn" style="width:100%;margin-top:12px;padding:13px" onclick="createPost()">Share</button>
-<div class="tabs" style="margin-top:12px"><span id="tab-post" class="on" onclick="setType('post')">POST</span>
-<span id="tab-story" onclick="setType('story')">STORY</span><span id="tab-reel" onclick="setType('reel')">REEL</span></div>
-</div></div></div>
-
-<div class="nav">
-<span onclick="show('home')">⌂</span><span onclick="show('reels')">🎬</span>
-<span onclick="show('messages')">✈️</span><span onclick="show('explore')">🔍</span>
-<span onclick="show('profile')"><img id="navPhoto"></span></div>
-</div>
-
-<div id="callScreen" class="callScreen hide">
-<video i
+<span style="font-size:28px;cursor:pointer" onclick="fileInp
