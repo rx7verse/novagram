@@ -1841,9 +1841,27 @@ setInterval(async function(){
   }
 }, 1000);
 </script>
-Ab *Commit changes*, naam:
-Novagram V15.3 Avatar Music Banner
-Fir test kar bhai: Edit profile me avatar wale gole par, Music par, Profile par dabaa ke dekh. Gaana chun ke peeche aa, fir profile par ja ke play dabaa.
-
-Bata kaisa chala, fir *V15.4* me Reorder grid, Facebook Connect aur Verified karte hain.
+<script>
+// V15.3.2 MUSIC BAR FORCE
+setTimeout(async function(){
+  try{
+    const d = await getMyData();
+    if(!d || !d.musicUrl) return;
+    if(document.getElementById('musicBar2')) return;
+    const bar = document.createElement('div');
+    bar.id = 'musicBar2';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;background:#262626;border:2px solid #0095f6;border-radius:14px;padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;z-index:99999;font-family:sans-serif;font-size:16px';
+    bar.innerHTML = '<span id="musicPlay2" style="cursor:pointer;font-size:24px">▶️</span><span>🎵 ' + (d.musicName || 'Song') + '</span><span id="musicClose2" style="margin-left:auto;cursor:pointer;color:#aaa">✕</span>';
+    document.body.appendChild(bar);
+    const audio = new Audio(d.musicUrl);
+    document.getElementById('musicPlay2').onclick = function(){
+      if(audio.paused){ audio.play(); this.innerText = '⏸️'; }
+      else { audio.pause(); this.innerText = '▶️'; }
+    };
+    document.getElementById('musicClose2').onclick = function(){
+      audio.pause(); bar.remove();
+    };
+  }catch(e){}
+}, 3000);
+</script>
 </body></html>
