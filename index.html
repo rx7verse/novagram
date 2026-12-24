@@ -2209,4 +2209,189 @@ setInterval(async function(){
   btnRow.parentElement.insertBefore(row, btnRow.nextSibling);
 }, 1000);
 </script>
+<!-- V17 STORY + HIGHLIGHT -->
+<div id="storyAddModal" style="display:none;position:absolute;inset:0;background:#000;z-index:10002;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="document.getElementById('storyAddModal').style.display='none'" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Add to story</b>
+  </div>
+  <div id="storyPreview" style="margin:10px 16px;height:420px;border-radius:16px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;text-align:center;padding:20px;background-size:cover;background-position:center">Your story</div>
+  <div class="epBox"><label>Write something</label><input id="storyText" placeholder="Type here..." oninput="document.getElementById('storyPreview').innerText=this.value||'Your story'"></div>
+  <div class="epBox"><label>Photo link (optional)</label><input id="storyPhoto" placeholder="https://...jpg"></div>
+  <div style="padding:20px 16px">
+    <button onclick="postStory()" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-size:16px;font-weight:bold;cursor:pointer">Share to story</button>
+  </div>
+</div>
+
+<div id="storyViewer" style="display:none;position:absolute;inset:0;background:#000;z-index:10003;color:#fff;font-family:sans-serif">
+  <div style="height:3px;background:#444;margin:12px 12px 0;border-radius:2px"><div id="storyBar" style="height:100%;width:0;background:#fff;border-radius:2px"></div></div>
+  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px">
+    <b id="storyUser">story</b>
+    <span onclick="closeStory()" style="margin-left:auto;font-size:24px;cursor:pointer">✕</span>
+  </div>
+  <div id="storyContent" style="margin:0 12px;height:68vh;border-radius:16px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;text-align:center;padding:20px;background-size:cover;background-position:center"></div>
+  <div style="display:flex;justify-content:space-around;padding:18px 0;font-size:13px;text-align:center">
+    <div onclick="openHighlightPicker()" style="cursor:pointer"><div style="font-size:24px">◎</div>Highlight</div>
+    <div onclick="likeStory(this)" style="cursor:pointer"><div style="font-size:24px">♡</div>Like</div>
+    <div onclick="deleteStory()" style="cursor:pointer"><div style="font-size:24px">🗑️</div>Delete</div>
+  </div>
+</div>
+
+<div id="hlPickerModal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:10004;color:#fff;font-family:sans-serif">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#262626;border-radius:18px 18px 0 0;padding:20px 16px 34px">
+    <b style="font-size:17px">Add to highlight</b>
+    <div id="hlPickerList" style="display:flex;gap:18px;overflow-x:auto;padding:18px 0"></div>
+    <div style="display:flex;gap:10px">
+      <input id="hlNewName" placeholder="New highlight name" style="flex:1;background:#1c1c1e;border:1px solid #363636;border-radius:10px;color:#fff;padding:11px">
+      <button onclick="addStoryToNewHighlight()" style="background:#0095f6;color:#fff;border:none;border-radius:10px;padding:0 18px;font-weight:bold;cursor:pointer">Add</button>
+    </div>
+    <div onclick="document.getElementById('hlPickerModal').style.display='none'" style="text-align:center;padding:16px 0 0;color:#aaa;cursor:pointer">Cancel</div>
+  </div>
+</div>
+<style>
+/* V17 apna highlight row dikhao, ek hi rahega */
+#highlightRow { display:flex !important; }
+</style>
+<script>
+// V17 STORY + HIGHLIGHT LOGIC
+let storyQueue = [], storyIndex = 0, storyTimer = null, currentStoryItem = null;
+
+function openStoryAdd(){
+  document.getElementById('storyAddModal').style.display = 'block';
+}
+async function postStory(){
+  const text = document.getElementById('storyText').value.trim();
+  const photo = document.getElementById('storyPhoto').value.trim();
+  await saveMyData({story:{text:text, photo:photo, time:Date.now()}});
+  document.getElementById('storyAddModal').style.display = 'none';
+  const b = document.getElementById('storyBtnRow');
+  if(b) b.remove();
+}
+
+async function viewMyStory(){
+  const d = await getMyData();
+  if(!d.story || Date.now() - d.story.time > 24*60*60*1000){
+    openStoryAdd();
+    return;
+  }
+  storyQueue = [d.story];
+  storyIndex = 0;
+  showStory();
+}
+function showStory(){
+  const item = storyQueue[storyIndex];
+  if(!item){ closeStory(); return; }
+  currentStoryItem = item;
+  const box = document.getElementById('storyContent');
+  box.innerText = item.text || '';
+  box.style.backgroundImage = item.photo ? 'url(' + item.photo + ')' : 'linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)';
+  document.getElementById('storyViewer').style.display = 'block';
+  const bar = document.getElementById('storyBar');
+  bar.style.transition = 'none'; bar.style.width = '0';
+  setTimeout(function(){
+    bar.style.transition = 'width 5s linear'; bar.style.width = '100%';
+  }, 50);
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(function(){
+    storyIndex++;
+    if(storyIndex < storyQueue.length) showStory();
+    else closeStory();
+  }, 5000);
+}
+function closeStory(){
+  clearTimeout(storyTimer);
+  document.getElementById('storyViewer').style.display = 'none';
+}
+function likeStory(el){
+  el.firstChild.innerText = '❤️';
+}
+async function deleteStory(){
+  await saveMyData({story:null});
+  closeStory();
+  const b = document.getElementById('storyBtnRow');
+  if(b) b.remove();
+}
+
+async function openHighlightPicker(){
+  clearTimeout(storyTimer);
+  const d = await getMyData();
+  const list = document.getElementById('hlPickerList');
+  list.innerHTML = '';
+  (d.highlights || []).forEach(function(h, i){
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'text-align:center;cursor:pointer;flex-shrink:0';
+    wrap.innerHTML = '<div style="width:58px;height:58px;border-radius:50%;border:2px solid #555;display:flex;align-items:center;justify-content:center;font-size:26px">' + (h.cover || '⭐') + '</div><div style="font-size:12px;margin-top:5px">' + h.name + '</div>';
+    wrap.onclick = function(){ addStoryToHighlight(i); };
+    list.appendChild(wrap);
+  });
+  document.getElementById('hlPickerModal').style.display = 'block';
+}
+async function addStoryToHighlight(i){
+  const d = await getMyData();
+  const arr = d.highlights || [];
+  if(!arr[i].items) arr[i].items = [];
+  arr[i].items.push({text:currentStoryItem.text || '', photo:currentStoryItem.photo || ''});
+  await saveMyData({highlights:arr});
+  document.getElementById('hlPickerModal').style.display = 'none';
+  closeStory();
+}
+async function addStoryToNewHighlight(){
+  const name = document.getElementById('hlNewName').value.trim();
+  if(!name) return;
+  const d = await getMyData();
+  const arr = d.highlights || [];
+  arr.push({name:name, cover:'⭐', items:[{text:currentStoryItem.text || '', photo:currentStoryItem.photo || ''}]});
+  await saveMyData({highlights:arr});
+  document.getElementById('hlPickerModal').style.display = 'none';
+  closeStory();
+  const r = document.getElementById('highlightRow');
+  if(r) r.remove();
+}
+
+// Highlight gole par dabane se uski stories
+document.addEventListener('click', async function(e){
+  const row = e.target.closest('#highlightRow');
+  if(!row) return;
+  const text = (e.target.innerText || '').trim();
+  const d = await getMyData();
+  const h = (d.highlights || []).find(function(x){ return text.includes(x.name); });
+  if(h && h.items && h.items.length){
+    storyQueue = h.items;
+    storyIndex = 0;
+    showStory();
+  }
+});
+
+// Duplicate New hatao, sirf apna wala rakho
+setInterval(function(){
+  document.querySelectorAll('div').forEach(function(el){
+    if(el.children.length === 0 && el.innerText && el.innerText.trim() === 'New'){
+      if(!el.closest('#highlightRow')){
+        let wrap = el.parentElement;
+        if(wrap) wrap.style.display = 'none';
+      }
+    }
+  });
+}, 500);
+
+// Profile par Add story / View story button
+setInterval(async function(){
+  if(document.getElementById('storyBtnRow') || !auth.currentUser) return;
+  let editBtn = null;
+  document.querySelectorAll('button, div').forEach(function(el){
+    if(el.innerText && el.innerText.trim() === 'Edit profile') editBtn = el;
+  });
+  if(!editBtn) return;
+  const d = await getMyData();
+  if(document.getElementById('storyBtnRow')) return;
+  const hasStory = d.story && Date.now() - d.story.time < 24*60*60*1000;
+  const btn = document.createElement('div');
+  btn.id = 'storyBtnRow';
+  btn.innerText = hasStory ? '◎ View your story' : '＋ Add to story';
+  btn.style.cssText = 'display:inline-block;background:#262626;color:#fff;border-radius:20px;padding:7px 16px;margin:0 16px 12px;font-size:13px;font-family:sans-serif;cursor:pointer';
+  btn.onclick = hasStory ? viewMyStory : openStoryAdd;
+  const btnRow = editBtn.parentElement;
+  btnRow.parentElement.insertBefore(btn, btnRow.nextSibling);
+}, 1000);
+</script>v
 </body></html>
