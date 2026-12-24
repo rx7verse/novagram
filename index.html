@@ -1349,4 +1349,167 @@ setInterval(function(){
   box.appendChild(btn);
 }, 1000);
 </script>
+<!-- V15.1 EDIT PROFILE INSTA STYLE -->
+<style>
+.epBox{background:#1c1c1e;border:1px solid #333;border-radius:12px;padding:8px 14px;margin:0 16px 14px}
+.epBox label{color:#aaa;font-size:12px;display:block}
+.epBox input,.epBox textarea,.epBox select{width:100%;background:none;border:none;color:#fff;font-size:16px;outline:none;padding:2px 0}
+.epRow{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#fff;cursor:pointer}
+.epHead{color:#fff;font-weight:bold;font-size:17px;padding:18px 16px 10px}
+.epSub{color:#aaa;font-size:13px;padding:0 16px 8px}
+.switch{width:50px;height:30px;background:#333;border-radius:20px;position:relative;flex-shrink:0}
+.switch.on{background:#0095f6}
+.switch div{width:26px;height:26px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:.2s}
+.switch.on div{left:22px}
+</style>
+
+<div id="editModal2" style="display:none;position:fixed;inset:0;background:#000;z-index:10000;overflow-y:auto;color:#fff;font-family:sans-serif;padding-bottom:40px">
+  <div style="display:flex;align-items:center;gap:18px;padding:16px">
+    <span onclick="saveProfile2()" style="font-size:24px;cursor:pointer">←</span>
+    <b style="font-size:19px">Edit profile</b>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:14px;margin:10px 0 6px">
+    <img id="epPhoto" style="width:78px;height:78px;border-radius:50%;object-fit:cover;background:#333">
+    <div style="width:78px;height:78px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:34px">🧑</div>
+  </div>
+  <div onclick="document.getElementById('epPhotoInput').click()" style="text-align:center;color:#0095f6;font-weight:bold;cursor:pointer;margin-bottom:22px">Edit picture or avatar</div>
+  <input type="file" id="epPhotoInput" accept="image/*" style="display:none" onchange="previewPhoto2(event)">
+
+  <div class="epBox"><label>Name</label><input id="epName"></div>
+  <div class="epBox"><label>Pronouns</label><input id="epPronouns" placeholder="Add pronouns"></div>
+  <div class="epBox"><label>Username</label><input id="epUsername"></div>
+  <div class="epBox"><label>Bio</label><textarea id="epBio" maxlength="150" rows="2"></textarea></div>
+
+  <div class="epHead">Links</div>
+  <div id="epLinks"></div>
+  <div class="epRow" onclick="addLink2()"><span>Add link</span><span>›</span></div>
+
+  <div class="epHead">Banners</div>
+  <div class="epRow"><span>🎵&nbsp; Music</span><span style="color:#aaa">Add ›</span></div>
+  <div class="epRow"><span>👤&nbsp; Profile</span><span style="color:#aaa">Add ›</span></div>
+
+  <div class="epBox" style="margin-top:14px"><label>Gender</label>
+    <select id="epGender">
+      <option value="">Prefer not to say</option>
+      <option>Female</option><option>Male</option><option>Custom</option>
+    </select>
+  </div>
+
+  <div class="epRow"><span>Reorder grid</span><span>›</span></div>
+  <div class="epRow"><span>AI-generated profile</span>
+    <div class="switch" id="epAiSwitch" onclick="this.classList.toggle('on')"><div></div></div>
+  </div>
+
+  <div class="epHead">Profile information</div>
+  <div class="epSub">Edit your category, contact options and profile display. This is part of your public profile.</div>
+  <div class="epRow"><span>ⓕ&nbsp; Facebook</span><span style="color:#aaa">Connect ›</span></div>
+  <div class="epBox"><label>Category</label><input id="epCategory" placeholder="Add category"></div>
+  <div class="epRow"><span>Contact options</span><span>›</span></div>
+  <div class="epRow"><span>Profile display</span><span>›</span></div>
+
+  <div class="epHead">Personal information settings</div>
+  <div class="epSub">Manage your personal information, even if it's used for a business account, pet or something else. This won't be part of your public profile.</div>
+
+  <div onclick="alert('Verified wala hissa V16 me aayega bhai')" style="color:#0095f6;font-weight:bold;padding:16px;cursor:pointer">Show your profile is verified</div>
+</div>
+<script>
+// V15.1 EDIT PROFILE LOGIC
+let epPhotoData = null;
+let epLinksData = [];
+
+function renderLinks2(){
+  const box = document.getElementById('epLinks');
+  box.innerHTML = '';
+  epLinksData.forEach(function(link, i){
+    const div = document.createElement('div');
+    div.className = 'epBox';
+    div.innerHTML = '<label>Link ' + (i+1) + '</label>';
+    const input = document.createElement('input');
+    input.value = link;
+    input.oninput = function(){ epLinksData[i] = input.value; };
+    div.appendChild(input);
+    box.appendChild(div);
+  });
+}
+
+function addLink2(){
+  epLinksData.push('');
+  renderLinks2();
+}
+
+async function openEdit2(){
+  const user = auth.currentUser;
+  if(!user) return;
+  const doc = await db.collection('users').doc(user.uid).get();
+  const d = doc.exists ? doc.data() : {};
+  document.getElementById('epName').value = d.name || '';
+  document.getElementById('epPronouns').value = d.pronouns || '';
+  document.getElementById('epUsername').value = d.username || '';
+  document.getElementById('epBio').value = d.bio || '';
+  document.getElementById('epGender').value = d.gender || '';
+  document.getElementById('epCategory').value = d.category || '';
+  document.getElementById('epPhoto').src = d.photoURL || '';
+  document.getElementById('epAiSwitch').classList.toggle('on', !!d.aiProfile);
+  epLinksData = d.links || (d.website ? [d.website] : []);
+  renderLinks2();
+  epPhotoData = null;
+  document.getElementById('editModal2').style.display = 'block';
+}
+
+function previewPhoto2(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    canvas.width = 300; canvas.height = 300;
+    const ctx = canvas.getContext('2d');
+    const size = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width-size)/2, (img.height-size)/2, size, size, 0, 0, 300, 300);
+    epPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+    document.getElementById('epPhoto').src = epPhotoData;
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+async function saveProfile2(){
+  const user = auth.currentUser;
+  if(!user){ document.getElementById('editModal2').style.display='none'; return; }
+  const username = document.getElementById('epUsername').value.trim().toLowerCase();
+  if(!username){ alert('Username khali nahi ho sakta'); return; }
+  const check = await db.collection('users').where('username','==',username).get();
+  let taken = false;
+  check.forEach(function(doc){ if(doc.id !== user.uid) taken = true; });
+  if(taken){ alert('Ye username kisi aur ka hai bhai'); return; }
+
+  const links = epLinksData.map(function(l){ return l.trim(); }).filter(Boolean);
+  const data = {
+    name: document.getElementById('epName').value.trim(),
+    pronouns: document.getElementById('epPronouns').value.trim(),
+    username: username,
+    bio: document.getElementById('epBio').value.trim(),
+    gender: document.getElementById('epGender').value,
+    category: document.getElementById('epCategory').value.trim(),
+    aiProfile: document.getElementById('epAiSwitch').classList.contains('on'),
+    links: links,
+    website: links[0] || ''
+  };
+  if(epPhotoData) data.photoURL = epPhotoData;
+  await db.collection('users').doc(user.uid).set(data, {merge:true});
+  document.getElementById('editModal2').style.display = 'none';
+  location.reload();
+}
+
+// Purane Edit profile button par ab ye wali screen khulegi
+document.addEventListener('click', function(e){
+  const t = e.target;
+  if(t.closest('#editModal2')) return;
+  if(t.innerText && t.innerText.trim().toLowerCase() === 'edit profile'){
+    e.preventDefault();
+    e.stopPropagation();
+    openEdit2();
+  }
+}, true);
+</script>
 </body></html>
