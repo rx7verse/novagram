@@ -846,4 +846,105 @@ b.id='oneViewBtn';b.innerText='👁️';b.style.cssText='font-size:22px;cursor:p
 b.onclick=function(){oneViewInput.click()};bar.appendChild(b)}},1500)});
 </script>
 <!-- V13 PART 2 END -->
+<!-- NOVAGRAM V13 PART 3 -->
+<style>
+#app{max-width:480px;margin:0 auto}
+.nav{max-width:480px;left:50%;transform:translateX(-50%)}
+#novaSheetBox{max-width:480px;margin:0 auto}
+#novaPage>*{max-width:480px;margin-left:auto;margin-right:auto}
+</style>
+<script>
+/* GROUP CHAT */
+let groupId=null;
+async function createGroup(){let name=prompt('Group name');if(!name)return;
+let names=prompt('Type usernames, separated by comma\nExample: rahul, priya, aman');if(!names)return;
+let wanted=names.split(',').map(x=>x.trim().toLowerCase());
+let members=allUsers.filter(u=>wanted.includes(u.username)).map(u=>u.id);
+if(!members.length)return alert('No user found with those usernames.');
+let r=await db.collection('groups').add({name:name,members:[me.uid,...members],admin:me.uid,createdAt:Date.now()});
+openGroup(r.id,name);alert('Group created 👥')}
+function openGroup(id,name){groupId=id;chatUid=null;chatId='group_'+id;
+chatName.innerText=name;chatPhoto.src='https://via.placeholder.com/80?text=G';show('chat');
+db.collection('groups').doc(id).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
+s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
+h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
+${mine?'':`<div class="small">${cleanName(m.name||'user')}</div>`}
+<span class="${mine?'bubbleMe':'bubbleThem'}">${m.text||''}</span></div>`});
+msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})}
+async function loadGroups(){let s=await db.collection('groups').where('members','array-contains',me.uid).get();
+let box=document.getElementById('groupList');if(!box)return;let h='';
+s.forEach(d=>{h+=`<div class="msgRow" onclick="openGroup('${d.id}','${d.data().name}')">
+<div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>
+<div><b>${d.data().name}</b><div class="small">${d.data().members.length} members</div></div></div>`});
+box.innerHTML=h}
+/* MESSAGE EDIT / DELETE + PIN */
+async function msgMenu(mid,text){openSheet([
+['✏️ Edit message',`editMsg('${mid}')`],
+['🗑️ Delete message',`deleteMsg('${mid}')`,'#ff3040'],
+['Cancel','closeSheet()']])}
+async function editMsg(mid){closeSheet();let t=prompt('Edit message');if(!t)return;
+await db.collection('chats').doc(chatId).collection('messages').doc(mid).update({text:t,edited:true})}
+async function deleteMsg(mid){closeSheet();if(!confirm('Delete this message for everyone?'))return;
+await db.collection('chats').doc(chatId).collection('messages').doc(mid).delete()}
+function pinChat(){if(!chatUid)return alert('Open a chat first.');
+let pins=JSON.parse(localStorage.getItem('novaPins')||'[]');
+if(pins.includes(chatUid)){pins=pins.filter(x=>x!==chatUid);alert('Chat unpinned 📌')}
+else{pins.unshift(chatUid);alert('Chat pinned 📌')}
+localStorage.setItem('novaPins',JSON.stringify(pins));renderUsers()}
+var oldRenderUsers=renderUsers;
+renderUsers=function(){oldRenderUsers();
+let pins=JSON.parse(localStorage.getItem('novaPins')||'[]');
+let others=allUsers.filter(u=>u.id!==me.uid).sort((a,b)=>(pins.includes(b.id)?1:0)-(pins.includes(a.id)?1:0));
+chatList.innerHTML=others.map(u=>`<div class="msgRow" onclick="groupId=null;openChat('${u.id}','${u.username}','${u.photo||''}')">
+<img class="avatar" src="${u.photo||'https://via.placeholder.com/90'}">
+<div><b>${pins.includes(u.id)?'📌 ':''}${u.username}</b><div class="small">Tap to message</div></div></div>`).join('')||'<p class="pad small">No messages yet.</p>'};
+var oldOpenChat2=openChat;
+openChat=function(uid,name,photo){groupId=null;chatUid=uid;chatName.innerText=cleanName(name);
+chatPhoto.src=photo||'https://via.placeholder.com/80';
+chatId=[me.uid,uid].sort().join('_');show('chat');
+db.collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(s=>{let h='';
+s.forEach(d=>{let m=d.data(),mine=m.uid===me.uid;
+if(m.type==='photo'){h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
+<span class="${mine?'bubbleMe':'bubbleThem'}" style="cursor:pointer" onclick="openOneView('${d.id}','${m.image||''}',${!!m.viewOnce},'${m.uid}')">
+${m.opened&&!mine?'👁️ Opened':(m.viewOnce?'👁️ Photo · View once':'🖼️ Photo')}</span></div>`}
+else h+=`<div style="text-align:${mine?'right':'left'};margin:7px">
+<span class="${mine?'bubbleMe':'bubbleThem'}" ${mine?`onclick="msgMenu('${d.id}')" style="cursor:pointer"`:''}>${m.text||''}${m.edited?' <small>(edited)</small>':''}</span></div>`});
+msgs.innerHTML=h;msgs.scrollTop=msgs.scrollHeight})};
+var oldSendMsg=sendMsg;
+sendMsg=async function(){if(!msgInput.value)return;
+if(groupId){await db.collection('groups').doc(groupId).collection('messages').add({text:msgInput.value,uid:me.uid,name:myData.username,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+msgInput.value='';return}
+await oldSendMsg()};
+/* STORY VIEWERS */
+document.addEventListener('click',async function(e){let el=e.target.closest('.story');if(!el)return;
+let un=el.innerText.trim().split('\n')[0].trim();
+if(!un||un==='Your story'||un==='Map')return;
+let q=await db.collection('posts').where('type','==','story').where('username','==',un).get();
+if(q.empty)return;let doc=q.docs[q.docs.length-1],p=doc.data();
+if(p.uid!==me.uid)await doc.ref.update({viewers:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+openPage(un,`<img src="${p.image||p.photo}" style="width:100%;border-radius:16px">
+<p style="margin-top:12px"><b>${un}</b> ${p.text||''}</p>
+${p.songName?`<p class="small">🎵 ${p.songName}</p>`:''}`)});
+async function storyViewers(){let q=await db.collection('posts').where('type','==','story').where('uid','==',me.uid).get();
+if(q.empty)return openPage('Story viewers','<p class="small">You have not posted a story yet.</p>');
+let h='';q.forEach(d=>{let p=d.data(),v=p.viewers||[];
+h+=`<div class="msgRow"><img class="avatar" src="${p.image||p.photo}">
+<div><b>${v.length} viewers</b><div class="small">${v.length?v.map(id=>{let u=allUsers.find(x=>x.id===id);return u?u.username:'user'}).join(', '):'No one has seen it yet'}</div></div></div>`});
+openPage('Story viewers',h)}
+window.addEventListener('load',function(){setTimeout(function(){
+let mp=document.getElementById('page-messages');
+if(mp&&!document.getElementById('groupBox')){let d=document.createElement('div');d.id='groupBox';
+d.innerHTML=`<div class="msgRow" onclick="createGroup()"><div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:22px">👥</div>
+<div><b>New group</b><div class="small">Create a group chat</div></div></div><div id="groupList"></div>`;
+mp.appendChild(d);setInterval(loadGroups,4000)}
+let head=document.querySelector('#page-chat .top');
+if(head&&!document.getElementById('pinBtn')){let b=document.createElement('span');
+b.id='pinBtn';b.innerText='📌';b.style.cssText='font-size:20px;cursor:pointer;margin-left:10px';
+b.onclick=pinChat;head.appendChild(b)}
+let st=document.getElementById('page-settings');
+if(st){let d=document.createElement('div');
+d.innerHTML=`<div class="setRow" onclick="storyViewers()">👁️ Story viewers <span style="margin-left:auto">›</span></div>`;
+st.appendChild(d)}},1600)});
+</script>
+<!-- V13 PART 3 END -->
 </body></html>
