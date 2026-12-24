@@ -1180,4 +1180,95 @@ right.onclick=openTrending;
 top.insertBefore(right,top.lastElementChild)}},2200)});
 </script>
 <!-- V13 PART 4.3 END -->
+<!-- NOVAGRAM V13 PART 4.4 SELECT CHATS -->
+<div id="selectBar" style="position:fixed;left:0;right:0;bottom:64px;background:#000;z-index:150;display:none;border-top:1px solid #262626">
+<div style="max-width:430px;margin:auto;display:flex;text-align:center">
+<div onclick="selectMore()" style="flex:1;padding:18px;font-weight:600;cursor:pointer">More</div>
+<div id="selectReply" onclick="selectReply()" style="flex:1;padding:18px;font-weight:600;color:#777;cursor:pointer;border-left:1px solid #262626;border-right:1px solid #262626">Reply</div>
+<div id="selectDelete" onclick="selectDelete()" style="flex:1;padding:18px;font-weight:600;color:#777;cursor:pointer">Delete</div>
+</div></div>
+<div id="moreMenu" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:210;display:none;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
+<div style="background:#26292e;border-radius:22px;width:86%;max-width:380px;padding:12px 0">
+<div class="moreItem" onclick="selectAction('general')">Move to General</div>
+<div class="moreItem" onclick="selectAction('unread')">Mark as unread</div>
+<div class="moreItem" onclick="selectAction('read')">Mark as read</div>
+<div class="moreItem" onclick="selectAction('flag')">Flag</div>
+<div class="moreItem" onclick="selectAction('muteMsg')">Mute messages</div>
+<div class="moreItem" onclick="selectAction('muteCall')">Mute calls</div>
+</div></div>
+<style>.moreItem{padding:17px 24px;font-size:17px;cursor:pointer}</style>
+<script>
+let selectMode=false,selectedChats=new Set(),savedTopHTML='';
+function chatPrefs(){return JSON.parse(localStorage.getItem('novaChatPrefs_'+me.uid)||'{}')}
+function saveChatPrefs(p){localStorage.setItem('novaChatPrefs_'+me.uid,JSON.stringify(p))}
+function rowUid(row){let m=(row.getAttribute('onclick')||'').match(/openChat\('([^']+)'/);return m?m[1]:null}
+openChatLists=function(){selectMode=true;selectedChats.clear();
+let top=document.querySelector('#page-messages .top');
+savedTopHTML=top.innerHTML;
+top.innerHTML=`<span></span><b id="selectedCount" style="font-size:19px">0 selected</b>
+<span onclick="exitSelect()" style="font-size:30px;cursor:pointer">✕</span>`;
+document.getElementById('selectBar').style.display='block';
+decorateChatRows()};
+function decorateChatRows(){let prefs=chatPrefs();
+document.querySelectorAll('#chatList .msgRow').forEach(row=>{
+let uid=rowUid(row);if(!uid)return;
+if(prefs[uid]&&prefs[uid].deleted){row.style.display='none';return}
+if(window.dmCurrent==='general'&&!(prefs[uid]&&prefs[uid].general))row.style.display='none';
+if(window.dmCurrent!=='general'&&prefs[uid]&&prefs[uid].general&&selectMode===false)row.style.display='none';
+if(prefs[uid]&&prefs[uid].unread&&!row.querySelector('.unreadDot')){
+let d=document.createElement('span');d.className='unreadDot';
+d.style.cssText='width:11px;height:11px;border-radius:50%;background:#0095f6;margin-left:auto';
+row.appendChild(d)}
+if(prefs[uid]&&prefs[uid].flag&&!row.querySelector('.flagMark')){
+let f=document.createElement('span');f.className='flagMark';f.innerText='🚩';row.appendChild(f)}
+if(selectMode&&!row.querySelector('.selBox')){
+let box=document.createElement('span');box.className='selBox';box.innerText='☐';
+box.style.cssText='font-size:26px;margin-right:4px';
+row.insertBefore(box,row.firstChild);
+row.onclick=function(e){e.preventDefault();
+if(selectedChats.has(uid)){selectedChats.delete(uid);box.innerText='☐'}
+else{selectedChats.add(uid);box.innerText='☑'}
+updateSelectBar()}}})}
+function updateSelectBar(){let n=selectedChats.size;
+document.getElementById('selectedCount').innerText=n+' selected';
+let del=document.getElementById('selectDelete');
+del.innerText=n?'Delete ('+n+')':'Delete';
+del.style.color=n?'#ff3040':'#777';
+document.getElementById('selectReply').style.color=n===1?'#fff':'#777'}
+function exitSelect(){selectMode=false;selectedChats.clear();
+document.querySelector('#page-messages .top').innerHTML=savedTopHTML;
+document.getElementById('selectBar').style.display='none';
+document.getElementById('moreMenu').style.display='none';
+renderUsers();setTimeout(decorateChatRows,400)}
+function selectReply(){if(selectedChats.size!==1)return;
+let uid=[...selectedChats][0],u=allUsers.find(x=>x.id===uid);
+exitSelect();groupId=null;openChat(uid,u.username,u.photo||'')}
+function selectDelete(){if(!selectedChats.size)return;
+if(!confirm('Delete '+selectedChats.size+' chat(s)?'))return;
+let prefs=chatPrefs();
+selectedChats.forEach(uid=>{prefs[uid]={...(prefs[uid]||{}),deleted:true}});
+saveChatPrefs(prefs);exitSelect();alert('Chats deleted 🗑️')}
+function selectMore(){if(!selectedChats.size)return alert('Pehle koi chat select karo');
+document.getElementById('moreMenu').style.display='flex'}
+function selectAction(kind){let prefs=chatPrefs();
+selectedChats.forEach(uid=>{prefs[uid]=prefs[uid]||{};
+if(kind==='general')prefs[uid].general=true;
+if(kind==='unread')prefs[uid].unread=true;
+if(kind==='read')prefs[uid].unread=false;
+if(kind==='flag')prefs[uid].flag=true;
+if(kind==='muteMsg')prefs[uid].muteMsg=true;
+if(kind==='muteCall')prefs[uid].muteCall=true});
+saveChatPrefs(prefs);
+let msg={general:'Moved to General ✅',unread:'Marked as unread 🔵',read:'Marked as read ✅',
+flag:'Flagged 🚩',muteMsg:'Messages muted 🔕',muteCall:'Calls muted 🔕'}[kind];
+exitSelect();alert(msg)}
+let oldDmTab=dmTab;
+dmTab=function(tab,el){window.dmCurrent=tab;
+if(tab==='general'){document.querySelectorAll('.dmChip').forEach(c=>c.style.background='#262626');
+if(el)el.style.background='#3a3a3a';renderUsers();setTimeout(decorateChatRows,500);return}
+oldDmTab(tab,el);setTimeout(decorateChatRows,500)};
+let oldRenderUsers=renderUsers;
+renderUsers=function(){oldRenderUsers();setTimeout(decorateChatRows,450)};
+</script>
+<!-- V13 PART 4.4 END -->
 </body></html>
