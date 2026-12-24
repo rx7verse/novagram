@@ -1042,4 +1042,83 @@ if(sw){let li=document.getElementById('loginId');if(li)li.value=sw;localStorage.
 },1800)});
 </script>
 <!-- V13 PART 4 END -->
+<!-- NOVAGRAM V13 PART 4.2 ADD ACCOUNT WITHOUT LOGOUT -->
+<div id="novaAuthPage" style="position:fixed;inset:0;background:#1c1e21;z-index:220;display:none;overflow:auto">
+<div style="max-width:430px;margin:auto;padding:18px 22px">
+<span style="font-size:28px;cursor:pointer" onclick="closeAddAccount()">←</span>
+<div id="novaAuthBody"></div>
+</div></div>
+<script>
+let secondaryAuth=null;
+function getSecondaryAuth(){
+if(!secondaryAuth){let app2;
+try{app2=firebase.app('secondary')}catch(e){app2=firebase.initializeApp(firebaseConfig,'secondary')}
+secondaryAuth=app2.auth()}
+return secondaryAuth}
+function closeAddAccount(){document.getElementById('novaAuthPage').style.display='none';switchAccount()}
+function authInput(id,ph,type){return `<input id="${id}" type="${type||'text'}" placeholder="${ph}" style="width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;color:#fff;border-radius:14px;font-size:16px">`}
+function authButton(text,fn){return `<button onclick="${fn}" style="width:100%;padding:15px;margin-top:12px;border-radius:28px;background:#0064e0;color:#fff;font-weight:bold;font-size:16px">${text}</button>`}
+addAccount=function(){closeSheet();
+document.getElementById('novaAuthBody').innerHTML=`
+<div class="logo" style="text-align:center;font-size:64px;margin:34px 0 26px">Novagram</div>
+${authInput('addLoginId','Username, email or mobile number')}
+${authInput('addLoginPass','Password','password')}
+${authButton('Log in','doAddLogin()')}
+<p class="small" style="text-align:center;margin-top:18px">Your current account @${myData.username} will stay logged in.</p>`;
+document.getElementById('novaAuthPage').style.display='block'};
+createNewAccount=function(){closeSheet();
+document.getElementById('novaAuthBody').innerHTML=`
+<h2 style="font-size:24px;margin:22px 0 8px">Create new Novagram</h2>
+<p class="small">Your current account @${myData.username} will stay logged in.</p><br>
+${authInput('addFirst','First name')}
+${authInput('addLast','Last name')}
+${authInput('addContact','Email address','email')}
+${authInput('addUsername','Username')}
+<p class="small">5 to 20 characters. Only letters, numbers, _ and .</p>
+${authInput('addPass','Password','password')}
+${authButton('Create account','doAddCreate()')}`;
+document.getElementById('novaAuthPage').style.display='block'};
+async function doAddLogin(){let id=document.getElementById('addLoginId').value.trim(),
+pw=document.getElementById('addLoginPass').value;
+if(!id||!pw)return alert('Enter username and password');
+try{let em=await resolveLogin(id);
+if(!em)return alert('No account found with this username.');
+let a2=getSecondaryAuth();
+let r=await a2.signInWithEmailAndPassword(em,pw);
+let d=await db.collection('users').doc(r.user.uid).get();
+let u=d.exists?safeUser(d.data()):{username:cleanName(em),photo:''};
+let list=savedAccounts();
+if(!list.find(x=>x.username===u.username))list.push({username:u.username,photo:u.photo||''});
+localStorage.setItem('novaAccounts',JSON.stringify(list));
+await a2.signOut();
+document.getElementById('novaAuthPage').style.display='none';
+if(confirm('Account @'+u.username+' added ✅\n\nSwitch to it now?\nCancel = stay on @'+myData.username)){
+await auth.signInWithEmailAndPassword(em,pw);alert('Switched to @'+u.username)}
+else switchAccount()}
+catch(e){alert('Incorrect password or account not found.')}}
+async function doAddCreate(){let fn=document.getElementById('addFirst').value.trim(),
+ln=document.getElementById('addLast').value.trim(),
+em=document.getElementById('addContact').value.trim().toLowerCase(),
+un=document.getElementById('addUsername').value.trim().toLowerCase(),
+pw=document.getElementById('addPass').value;
+if(!fn)return alert('Please enter your first name');
+if(!em.includes('@'))return alert('Please enter a correct email');
+let err=usernameError(un);if(err)return alert(err);
+if(pw.length<6)return alert('Password must be at least 6 characters');
+try{let taken=await db.collection('usernames').doc(un).get();
+if(taken.exists)return alert('This username is already taken. Choose another one.');
+let a2=getSecondaryAuth();
+let r=await a2.createUserWithEmailAndPassword(em,pw);
+await db.collection('users').doc(r.user.uid).set({name:(fn+' '+ln).trim(),firstName:fn,lastName:ln,
+username:un,bio:'',photo:'',followers:[],following:[],saved:[]});
+await db.collection('usernames').doc(un).set({email:em,recovery:em,uid:r.user.uid});
+await a2.signOut();
+let list=savedAccounts();list.push({username:un,photo:''});
+localStorage.setItem('novaAccounts',JSON.stringify(list));
+document.getElementById('novaAuthPage').style.display='none';
+alert('New account @'+un+' created ✅ You are still logged in as @'+myData.username);
+switchAccount()}
+catch(e){alert(e.message)}}
+</script>
+<!-- V13 PART 4.2 END -->
 </body></html>
