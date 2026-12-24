@@ -5,15 +5,36 @@
 <script>
 var signupMethod='email';
 function authShow(v){
-document.getElementById('loginView').classList.toggle('hide',v!=='login');
-document.getElementById('choiceView').classList.toggle('hide',v!=='choice');
-document.getElementById('signupView').classList.toggle('hide',v!=='signup');
+['login','choice','signup','forgot','lang'].forEach(function(x){
+document.getElementById(x+'View').classList.toggle('hide',x!==v);});
 document.getElementById('createBtn').classList.toggle('hide',v!=='login');
 window.scrollTo(0,0);}
 function startSignup(m){signupMethod=m;
 var c=document.getElementById('signupContact');
 c.placeholder=m==='mobile'?'Mobile number':'Email address';
-c.type=m==='mobile'?'tel':'email';authShow('signup');}
+c.type=m==='mobile'?'tel':'email';
+document.getElementById('recoveryEmail').classList.toggle('hide',m!=='mobile');
+authShow('signup');}
+var LANGS={
+en:{label:'English (US)',userPh:'Username, email or mobile number',pass:'Password',login:'Log in',forgot:'Forgot password?',create:'Create new account',createTitle:'Create new account',how:'How do you want to sign up?',sm:'Sign up with mobile number',se:'Sign up with email',whats:"What's your name?",nameHint:'Enter the name you use in real life.',first:'First name',last:'Last name',username:'Username',createAcc:'Create account',forgotTitle:'Forgot password?',forgotHint:'Enter your mobile number, username or email and we will send you a link to reset your password.',forgotPh:'Mobile number, username or email',send:'Send reset link',back:'Back to log in',recovery:'Recovery email (for password reset)'},
+hi:{label:'हिन्दी',userPh:'यूज़रनेम, ईमेल या मोबाइल नंबर',pass:'पासवर्ड',login:'लॉग इन करें',forgot:'पासवर्ड भूल गए?',create:'नया अकाउंट बनाएं',createTitle:'नया अकाउंट बनाएं',how:'आप कैसे साइन अप करना चाहते हैं?',sm:'मोबाइल नंबर से साइन अप करें',se:'ईमेल से साइन अप करें',whats:'आपका नाम क्या है?',nameHint:'वही नाम डालें जो आप असल ज़िंदगी में इस्तेमाल करते हैं।',first:'पहला नाम',last:'आखिरी नाम',username:'यूज़रनेम',createAcc:'अकाउंट बनाएं',forgotTitle:'पासवर्ड भूल गए?',forgotHint:'अपना मोबाइल नंबर, यूज़रनेम या ईमेल डालें, हम पासवर्ड रीसेट का लिंक भेजेंगे।',forgotPh:'मोबाइल नंबर, यूज़रनेम या ईमेल',send:'रीसेट लिंक भेजें',back:'लॉग इन पर वापस जाएं',recovery:'रिकवरी ईमेल (पासवर्ड रीसेट के लिए)'},
+ur:{label:'اردو',userPh:'یوزرنیم، ای میل یا موبائل نمبر',pass:'پاس ورڈ',login:'لاگ ان کریں',forgot:'پاس ورڈ بھول گئے؟',create:'نیا اکاؤنٹ بنائیں',createTitle:'نیا اکاؤنٹ بنائیں',how:'آپ کیسے سائن اپ کرنا چاہتے ہیں؟',sm:'موبائل نمبر سے سائن اپ کریں',se:'ای میل سے سائن اپ کریں',whats:'آپ کا نام کیا ہے؟',nameHint:'وہی نام لکھیں جو آپ اصل زندگی میں استعمال کرتے ہیں۔',first:'پہلا نام',last:'آخری نام',username:'یوزرنیم',createAcc:'اکاؤنٹ بنائیں',forgotTitle:'پاس ورڈ بھول گئے؟',forgotHint:'اپنا موبائل نمبر، یوزرنیم یا ای میل لکھیں، ہم پاس ورڈ ری سیٹ لنک بھیجیں گے۔',forgotPh:'موبائل نمبر، یوزرنیم یا ای میل',send:'ری سیٹ لنک بھیجیں',back:'لاگ ان پر واپس جائیں',recovery:'ریکوری ای میل (پاس ورڈ ری سیٹ کے لیے)'},
+bn:{label:'বাংলা',userPh:'ইউজারনেম, ইমেল বা মোবাইল নম্বর',pass:'পাসওয়ার্ড',login:'লগ ইন করুন',forgot:'পাসওয়ার্ড ভুলে গেছেন?',create:'নতুন অ্যাকাউন্ট তৈরি করুন',createTitle:'নতুন অ্যাকাউন্ট তৈরি করুন',how:'আপনি কীভাবে সাইন আপ করতে চান?',sm:'মোবাইল নম্বর দিয়ে সাইন আপ করুন',se:'ইমেল দিয়ে সাইন আপ করুন',whats:'আপনার নাম কী?',nameHint:'বাস্তব জীবনে যে নাম ব্যবহার করেন সেটাই দিন।',first:'প্রথম নাম',last:'শেষ নাম',username:'ইউজারনেম',createAcc:'অ্যাকাউন্ট তৈরি করুন',forgotTitle:'পাসওয়ার্ড ভুলে গেছেন?',forgotHint:'আপনার মোবাইল নম্বর, ইউজারনেম বা ইমেল দিন, আমরা পাসওয়ার্ড রিসেটের লিংক পাঠাব।',forgotPh:'মোবাইল নম্বর, ইউজারনেম বা ইমেল',send:'রিসেট লিংক পাঠান',back:'লগ ইনে ফিরে যান',recovery:'রিকভারি ইমেল (পাসওয়ার্ড রিসেটের জন্য)'},
+ta:{label:'தமிழ்',userPh:'பயனர்பெயர், மின்னஞ்சல் அல்லது மொபைல் எண்',pass:'கடவுச்சொல்',login:'உள்நுழைக',forgot:'கடவுச்சொல் மறந்துவிட்டீர்களா?',create:'புதிய கணக்கை உருவாக்கு',createTitle:'புதிய கணக்கை உருவாக்கு',how:'எப்படி பதிவு செய்ய விரும்புகிறீர்கள்?',sm:'மொபைல் எண்ணுடன் பதிவு செய்க',se:'மின்னஞ்சலுடன் பதிவு செய்க',whats:'உங்கள் பெயர் என்ன?',nameHint:'உண்மையான வாழ்க்கையில் பயன்படுத்தும் பெயரை உள்ளிடவும்.',first:'முதல் பெயர்',last:'கடைசி பெயர்',username:'பயனர்பெயர்',createAcc:'கணக்கை உருவாக்கு',forgotTitle:'கடவுச்சொல் மறந்துவிட்டீர்களா?',forgotHint:'உங்கள் மொபைல் எண், பயனர்பெயர் அல்லது மின்னஞ்சலை உள்ளிடவும், கடவுச்சொல்லை மீட்டமைக்க இணைப்பை அனுப்புவோம்.',forgotPh:'மொபைல் எண், பயனர்பெயர் அல்லது மின்னஞ்சல்',send:'மீட்டமைப்பு இணைப்பை அனுப்பு',back:'உள்நுழைவுக்குத் திரும்பு',recovery:'மீட்பு மின்னஞ்சல் (கடவுச்சொல் மீட்டமைப்புக்கு)'},
+te:{label:'తెలుగు',userPh:'వినియోగదారు పేరు, ఇమెయిల్ లేదా మొబైల్ నంబర్',pass:'పాస్‌వర్డ్',login:'లాగిన్ అవ్వండి',forgot:'పాస్‌వర్డ్ మర్చిపోయారా?',create:'కొత్త ఖాతాను సృష్టించండి',createTitle:'కొత్త ఖాతాను సృష్టించండి',how:'మీరు ఎలా సైన్ అప్ చేయాలనుకుంటున్నారు?',sm:'మొబైల్ నంబర్‌తో సైన్ అప్ చేయండి',se:'ఇమెయిల్‌తో సైన్ అప్ చేయండి',whats:'మీ పేరు ఏమిటి?',nameHint:'నిజ జీవితంలో మీరు ఉపయోగించే పేరును నమోదు చేయండి.',first:'మొదటి పేరు',last:'చివరి పేరు',username:'వినియోగదారు పేరు',createAcc:'ఖాతాను సృష్టించండి',forgotTitle:'పాస్‌వర్డ్ మర్చిపోయారా?',forgotHint:'మీ మొబైల్ నంబర్, వినియోగదారు పేరు లేదా ఇమెయిల్ నమోదు చేయండి, పాస్‌వర్డ్ రీసెట్ లింక్ పంపుతాము.',forgotPh:'మొబైల్ నంబర్, వినియోగదారు పేరు లేదా ఇమెయిల్',send:'రీసెట్ లింక్ పంపండి',back:'లాగిన్‌కు తిరిగి వెళ్ళండి',recovery:'రికవరీ ఇమెయిల్ (పాస్‌వర్డ్ రీసెట్ కోసం)'},
+mr:{label:'मराठी',userPh:'यूझरनेम, ईमेल किंवा मोबाईल नंबर',pass:'पासवर्ड',login:'लॉग इन करा',forgot:'पासवर्ड विसरलात?',create:'नवे खाते तयार करा',createTitle:'नवे खाते तयार करा',how:'तुम्हाला कसे साइन अप करायचे आहे?',sm:'मोबाईल नंबरने साइन अप करा',se:'ईमेलने साइन अप करा',whats:'तुमचे नाव काय आहे?',nameHint:'खऱ्या आयुष्यात वापरता तेच नाव टाका.',first:'पहिले नाव',last:'आडनाव',username:'यूझरनेम',createAcc:'खाते तयार करा',forgotTitle:'पासवर्ड विसरलात?',forgotHint:'तुमचा मोबाईल नंबर, यूझरनेम किंवा ईमेल टाका, आम्ही पासवर्ड रीसेटची लिंक पाठवू.',forgotPh:'मोबाईल नंबर, यूझरनेम किंवा ईमेल',send:'रीसेट लिंक पाठवा',back:'लॉग इनकडे परत जा',recovery:'रिकव्हरी ईमेल (पासवर्ड रीसेटसाठी)'},
+gu:{label:'ગુજરાતી',userPh:'યુઝરનેમ, ઈમેલ અથવા મોબાઈલ નંબર',pass:'પાસવર્ડ',login:'લોગ ઇન કરો',forgot:'પાસવર્ડ ભૂલી ગયા?',create:'નવું એકાઉન્ટ બનાવો',createTitle:'નવું એકાઉન્ટ બનાવો',how:'તમે કેવી રીતે સાઇન અપ કરવા માંગો છો?',sm:'મોબાઈલ નંબરથી સાઇન અપ કરો',se:'ઈમેલથી સાઇન અપ કરો',whats:'તમારું નામ શું છે?',nameHint:'વાસ્તવિક જીવનમાં વાપરો છો તે નામ નાખો.',first:'પહેલું નામ',last:'છેલ્લું નામ',username:'યુઝરનેમ',createAcc:'એકાઉન્ટ બનાવો',forgotTitle:'પાસવર્ડ ભૂલી ગયા?',forgotHint:'તમારો મોબાઈલ નંબર, યુઝરનેમ અથવા ઈમેલ નાખો, અમે પાસવર્ડ રીસેટની લિંક મોકલીશું.',forgotPh:'મોબાઈલ નંબર, યુઝરનેમ અથવા ઈમેલ',send:'રીસેટ લિંક મોકલો',back:'લોગ ઇન પર પાછા જાઓ',recovery:'રિકવરી ઈમેલ (પાસવર્ડ રીસેટ માટે)'},
+pa:{label:'ਪੰਜਾਬੀ',userPh:'ਯੂਜ਼ਰਨੇਮ, ਈਮੇਲ ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ',pass:'ਪਾਸਵਰਡ',login:'ਲੌਗ ਇਨ ਕਰੋ',forgot:'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',create:'ਨਵਾਂ ਅਕਾਊਂਟ ਬਣਾਓ',createTitle:'ਨਵਾਂ ਅਕਾਊਂਟ ਬਣਾਓ',how:'ਤੁਸੀਂ ਕਿਵੇਂ ਸਾਈਨ ਅਪ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?',sm:'ਮੋਬਾਈਲ ਨੰਬਰ ਨਾਲ ਸਾਈਨ ਅਪ ਕਰੋ',se:'ਈਮੇਲ ਨਾਲ ਸਾਈਨ ਅਪ ਕਰੋ',whats:'ਤੁਹਾਡਾ ਨਾਮ ਕੀ ਹੈ?',nameHint:'ਅਸਲ ਜ਼ਿੰਦਗੀ ਵਿੱਚ ਵਰਤਦੇ ਹੋ ਉਹੀ ਨਾਮ ਪਾਓ।',first:'ਪਹਿਲਾ ਨਾਮ',last:'ਆਖਰੀ ਨਾਮ',username:'ਯੂਜ਼ਰਨੇਮ',createAcc:'ਅਕਾਊਂਟ ਬਣਾਓ',forgotTitle:'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',forgotHint:'ਆਪਣਾ ਮੋਬਾਈਲ ਨੰਬਰ, ਯੂਜ਼ਰਨੇਮ ਜਾਂ ਈਮੇਲ ਪਾਓ, ਅਸੀਂ ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਦਾ ਲਿੰਕ ਭੇਜਾਂਗੇ।',forgotPh:'ਮੋਬਾਈਲ ਨੰਬਰ, ਯੂਜ਼ਰਨੇਮ ਜਾਂ ਈਮੇਲ',send:'ਰੀਸੈੱਟ ਲਿੰਕ ਭੇਜੋ',back:'ਲੌਗ ਇਨ ਤੇ ਵਾਪਸ ਜਾਓ',recovery:'ਰਿਕਵਰੀ ਈਮੇਲ (ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਲਈ)'},
+es:{label:'Español',userPh:'Usuario, correo o número de móvil',pass:'Contraseña',login:'Iniciar sesión',forgot:'¿Olvidaste tu contraseña?',create:'Crear cuenta nueva',createTitle:'Crear cuenta nueva',how:'¿Cómo quieres registrarte?',sm:'Registrarse con número de móvil',se:'Registrarse con correo',whats:'¿Cómo te llamas?',nameHint:'Escribe el nombre que usas en la vida real.',first:'Nombre',last:'Apellido',username:'Nombre de usuario',createAcc:'Crear cuenta',forgotTitle:'¿Olvidaste tu contraseña?',forgotHint:'Escribe tu número de móvil, usuario o correo y te enviaremos un enlace para restablecer tu contraseña.',forgotPh:'Número de móvil, usuario o correo',send:'Enviar enlace',back:'Volver a iniciar sesión',recovery:'Correo de recuperación'},
+fr:{label:'Français',userPh:"Nom d'utilisateur, e-mail ou mobile",pass:'Mot de passe',login:'Se connecter',forgot:'Mot de passe oublié ?',create:'Créer un nouveau compte',createTitle:'Créer un nouveau compte',how:"Comment veux-tu t'inscrire ?",sm:"S'inscrire avec un numéro de mobile",se:"S'inscrire avec un e-mail",whats:'Quel est ton nom ?',nameHint:'Entre le nom que tu utilises dans la vraie vie.',first:'Prénom',last:'Nom',username:"Nom d'utilisateur",createAcc:'Créer le compte',forgotTitle:'Mot de passe oublié ?',forgotHint:'Entre ton numéro de mobile, ton nom d’utilisateur ou ton e-mail et nous t’enverrons un lien pour réinitialiser ton mot de passe.',forgotPh:"Numéro de mobile, nom d'utilisateur ou e-mail",send:'Envoyer le lien',back:'Retour à la connexion',recovery:'E-mail de récupération'},
+ar:{label:'العربية',userPh:'اسم المستخدم أو البريد أو رقم الجوال',pass:'كلمة المرور',login:'تسجيل الدخول',forgot:'هل نسيت كلمة المرور؟',create:'إنشاء حساب جديد',createTitle:'إنشاء حساب جديد',how:'كيف تريد التسجيل؟',sm:'التسجيل برقم الجوال',se:'التسجيل بالبريد الإلكتروني',whats:'ما اسمك؟',nameHint:'أدخل الاسم الذي تستخدمه في الحياة الواقعية.',first:'الاسم الأول',last:'اسم العائلة',username:'اسم المستخدم',createAcc:'إنشاء الحساب',forgotTitle:'هل نسيت كلمة المرور؟',forgotHint:'أدخل رقم الجوال أو اسم المستخدم أو البريد وسنرسل لك رابط إعادة تعيين كلمة المرور.',forgotPh:'رقم الجوال أو اسم المستخدم أو البريد',send:'إرسال رابط إعادة التعيين',back:'العودة لتسجيل الدخول',recovery:'بريد الاسترداد'}
+};
+function setLang(code){var t=LANGS[code]||LANGS.en;localStorage.setItem('novaLang',code);
+document.getElementById('langLabel').innerText=t.label+' ⌄';
+document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(t[k])el.innerText=t[k];});
+document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(t[k])el.placeholder=t[k];});
+authShow('login');}
+window.addEventListener('DOMContentLoaded',function(){setLang(localStorage.getItem('novaLang')||'en');});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -57,7 +78,7 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 .greyBtn{background:#262626;color:#fff;padding:9px;border-radius:9px;font-weight:600;flex:1}
 .card{max-width:520px;margin:auto}
 .auth{max-width:430px;margin:auto;padding:18px 22px;min-height:100vh;display:flex;flex-direction:column;background:#1c1e21}
-.auth .lang{text-align:center;color:#b0b3b8;font-size:15px;margin-top:26px}
+.auth .lang{text-align:center;color:#b0b3b8;font-size:15px;margin-top:26px;cursor:pointer}
 .auth .bigLogo{text-align:center;font-size:76px;line-height:1.5;padding-bottom:8px;margin:38px 0 34px}
 .auth input{width:100%;padding:17px 16px;margin:6px 0;background:#1c1e21;border:1px solid #3a3b3c;color:#fff;border-radius:14px;font-size:16px}
 .auth input:focus{border-color:#8a8d91}
@@ -95,151 +116,41 @@ button{cursor:pointer;border:none}input,textarea,select{outline:none}
 
 <div id="auth" class="auth">
 <div id="loginView">
-<div class="lang">English (US) ⌄</div>
+<div class="lang" id="langLabel" onclick="authShow('lang')">English (US) ⌄</div>
 <div class="logo bigLogo">Novagram</div>
-<input id="loginId" placeholder="Username, email or mobile number" autocomplete="username">
-<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
-<button type="button" class="loginBtn" id="loginBtn" onclick="login()">Log in</button>
-<div class="forgot" onclick="forgotPassword()">Forgot password?</div>
+<input id="loginId" data-i18n-ph="userPh" placeholder="Username, email or mobile number" autocomplete="username">
+<input id="loginPass" type="password" data-i18n-ph="pass" placeholder="Password" autocomplete="current-password">
+<button type="button" class="loginBtn" id="loginBtn" data-i18n="login" onclick="login()">Log in</button>
+<div class="forgot" data-i18n="forgot" onclick="authShow('forgot')">Forgot password?</div>
+</div>
+
+<div id="langView" class="hide">
+<span class="back" onclick="authShow('login')">←</span>
+<h2>Select language</h2><br>
+<button type="button" class="choiceBtn" onclick="setLang('en')">English (US)</button>
+<button type="button" class="choiceBtn" onclick="setLang('hi')">हिन्दी</button>
+<button type="button" class="choiceBtn" onclick="setLang('ur')">اردو</button>
+<button type="button" class="choiceBtn" onclick="setLang('bn')">বাংলা</button>
+<button type="button" class="choiceBtn" onclick="setLang('ta')">தமிழ்</button>
+<button type="button" class="choiceBtn" onclick="setLang('te')">తెలుగు</button>
+<button type="button" class="choiceBtn" onclick="setLang('mr')">मराठी</button>
+<button type="button" class="choiceBtn" onclick="setLang('gu')">ગુજરાતી</button>
+<button type="button" class="choiceBtn" onclick="setLang('pa')">ਪੰਜਾਬੀ</button>
+<button type="button" class="choiceBtn" onclick="setLang('es')">Español</button>
+<button type="button" class="choiceBtn" onclick="setLang('fr')">Français</button>
+<button type="button" class="choiceBtn" onclick="setLang('ar')">العربية</button>
+</div>
+
+<div id="forgotView" class="hide">
+<span class="back" onclick="authShow('login')">←</span>
+<h2 data-i18n="forgotTitle">Forgot password?</h2>
+<p class="small" data-i18n="forgotHint">Enter your mobile number, username or email and we will send you a link to reset your password.</p><br>
+<input id="forgotId" data-i18n-ph="forgotPh" placeholder="Mobile number, username or email">
+<button type="button" class="loginBtn" id="forgotBtn" data-i18n="send" onclick="forgotPassword()">Send reset link</button>
+<div class="forgot" data-i18n="back" onclick="authShow('login')">Back to log in</div>
 </div>
 
 <div id="choiceView" class="hide">
 <span class="back" onclick="authShow('login')">←</span>
-<h2>Create new account</h2><p class="small">How do you want to sign up?</p><br>
-<button type="button" class="choiceBtn" onclick="startSignup('mobile')">📱 &nbsp;Sign up with mobile number</button>
-<button type="button" class="choiceBtn" onclick="startSignup('email')">✉️ &nbsp;Sign up with email</button>
-</div>
-
-<div id="signupView" class="hide">
-<span class="back" onclick="authShow('choice')">←</span>
-<h2>What's your name?</h2><p class="small">Enter the name you use in real life.</p><br>
-<input id="firstName" placeholder="First name"><input id="lastName" placeholder="Last name">
-<input id="signupContact" placeholder="Mobile number">
-<input id="signupUsername" placeholder="Username" maxlength="20" oninput="checkUsername()">
-<p class="small" id="usernameHint">5 to 20 characters. Only letters, numbers, _ and .</p>
-<input id="signupPass" type="password" placeholder="Password">
-<button type="button" class="loginBtn" onclick="signup()">Create account</button>
-</div>
-
-<div class="spacer"></div>
-<button type="button" class="createBtn" id="createBtn" onclick="authShow('choice')">Create new account</button>
-<div class="fromNova">from<br><b>Nova</b></div>
-</div>
-
-<div id="app" class="hide">
-<div id="page-home">
-<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><div class="logo">Novagram</div>
-<button class="icon" onclick="show('notifications')">♡<span class="dot" id="notifDot"></span></button></div>
-<div class="stories" id="stories"></div><div id="feed" class="card"></div></div>
-
-<div id="page-notifications" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('home')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Notifications</b></div>
-<div id="notifList"></div></div>
-
-<div id="page-saved" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Saved</b></div>
-<div class="grid" id="savedGrid"></div></div>
-
-<div id="page-archive" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('settings')">←</span><b style="font-size:19px;flex:1;margin-left:14px">Archive</b></div>
-<div class="grid" id="archiveGrid"></div><p class="pad small" style="padding-top:12px">Archived posts are hidden from your profile. Tap a post to bring it back.</p></div>
-
-<div id="page-reels" class="hide"><div class="reelWrap" id="reels"></div></div>
-
-<div id="page-explore" class="hide">
-<div style="display:flex;gap:12px;padding:10px 14px;align-items:center">
-<div class="searchBox" onclick="show('search')">🔍 <span>Search with Nova AI</span></div>
-<span style="font-size:24px;cursor:pointer" onclick="show('saved')">🔖</span></div>
-<div class="grid" id="exploreGrid"></div></div>
-
-<div id="page-search" class="hide">
-<div style="display:flex;gap:12px;padding:10px 14px;align-items:center"><span style="font-size:26px;cursor:pointer" onclick="show('explore')">←</span>
-<div class="searchBox">🔍 <input id="searchInput" placeholder="Search with Nova AI" oninput="searchUsers()"></div></div>
-<div style="display:flex;justify-content:space-between;padding:14px 16px"><b>Recent</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
-<div id="searchResults"></div></div>
-
-<div id="page-messages" class="hide">
-<div class="top"><span></span><b style="font-size:19px"><span id="dmUser">novagram</span> ⌄<span style="color:#ff3040"> ●</span></b><span style="font-size:23px">✎</span></div>
-<div style="padding:6px 14px"><div class="searchBox">🔍 <span>Search or ask Nova AI</span></div></div>
-<div class="stories"><div class="story"><div class="noteBubble">Make this space yours...</div><div class="plainRing"><img id="notePhoto"><span class="plus">+</span></div>Your note<br><span class="small">Location off</span></div>
-<div class="story"><div class="plainRing"><img src="https://images.unsplash.com/photo-1524661136-423995f22d0b?w=200"></div><br>Map</div></div>
-<div style="display:flex;justify-content:space-between;padding:8px 16px"><b>Messages</b><span style="color:#0095f6;font-weight:bold">Requests</span></div>
-<div id="chatList"></div>
-<div style="padding:16px"><b>Accounts to follow</b><br><span class="small">Suggested for you</span></div><div id="suggestList"></div></div>
-
-<div id="page-chat" class="hide">
-<div class="top" style="border-bottom:1px solid #262626"><span style="font-size:26px;cursor:pointer" onclick="show('messages')">←</span>
-<div style="flex:1;margin-left:12px"><img id="chatPhoto" class="avatar" style="width:36px;height:36px"> <b id="chatName"></b> ›</div>
-<span style="font-size:22px"><span style="cursor:pointer" onclick="startCall(false)">📞</span> &nbsp; <span style="cursor:pointer" onclick="startCall(true)">🎥</span></span></div>
-<div id="msgs" style="height:calc(100vh - 190px);overflow:auto;padding:14px"></div>
-<div class="chatInput"><span style="font-size:24px;cursor:pointer" onclick="show('create');startCamera()">📷</span><input id="msgInput" placeholder="Message...">
-<span style="font-size:22px">🎤 🖼️ 😀</span><button class="blueBtn" style="border-radius:50%;padding:8px 11px" onclick="sendMsg()">➤</button></div></div>
-
-<div id="page-profile" class="hide">
-<div class="top"><button class="icon" onclick="show('create');startCamera()">＋</button><b style="font-size:19px"><span id="profUser">username</span> ⌄</b>
-<button class="icon" onclick="show('settings')">☰<span class="dot"></span></button></div>
-<div style="display:flex;align-items:center;gap:26px;padding:8px 18px">
-<div style="text-align:center"><div class="noteBubble" id="noteText">Can't decide...</div><br>
-<img id="profPhoto" onclick="changePhoto()" style="width:86px;height:86px;border-radius:50%;object-fit:cover;background:#262626;cursor:pointer">
-<input type="file" id="photoInput" accept="image/*" class="hide"></div>
-<div style="display:flex;gap:30px;text-align:center;flex:1;justify-content:space-around">
-<div><b id="postCount">0</b><br><span class="small">posts</span></div>
-<div><b id="followerCount">0</b><br><span class="small">followers</span></div>
-<div><b id="followingCount">0</b><br><span class="small">following</span></div></div></div>
-<div style="padding:6px 18px"><b id="profName"></b><p id="profBio" style="font-style:italic;margin:3px 0"></p>
-<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="playMySong()">▷ <span id="mySongName">Nova Music</span></button>
-<button class="greyBtn" style="flex:none;padding:7px 14px;border-radius:18px" onclick="editProfile()">＋ Add</button></div>
-<div style="display:flex;gap:8px;padding:12px 16px"><button class="greyBtn" onclick="editProfile()">Edit profile</button>
-<button class="greyBtn" onclick="shareProfile()">Share profile</button></div>
-<div style="display:flex;justify-content:space-between;padding:4px 16px"><b>Discover people</b><span style="color:#0095f6;font-weight:bold">See all</span></div>
-<div class="discover" id="discover"></div>
-<div style="display:flex;border-top:1px solid #262626"><div style="flex:1;text-align:center;padding:11px;border-bottom:2px solid #fff;font-size:22px">▦</div>
-<div style="flex:1;text-align:center;padding:11px;font-size:22px;opacity:.6;cursor:pointer" onclick="show('saved')">🔖</div></div>
-<div class="grid" id="myGrid"></div></div>
-
-<div id="page-settings" class="hide">
-<div class="top"><span style="font-size:26px;cursor:pointer" onclick="show('profile')">←</span><b style="font-size:19px;flex:1;margin-left:16px">Settings and activity</b></div>
-<div style="padding:8px 14px"><div class="searchBox">🔍 <span>Search</span></div></div>
-<div class="section">Your account</div>
-<div class="setRow">👤 <div><div>Nova Account</div><div class="small">Password, security, personal details</div></div><span style="margin-left:auto">›</span></div>
-<div class="section">How you use Novagram</div>
-<div class="setRow" onclick="show('saved')">🔖 Saved <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('archive')">🗂️ Archive <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('notifications')">🕐 Your activity <span style="margin-left:auto">›</span></div>
-<div class="setRow" onclick="show('notifications')">🔔 Notifications <span style="margin-left:auto">›</span></div>
-<div class="section">Who can see your content</div>
-<div class="setRow">🔒 Profile privacy <span class="small" style="margin-left:auto">Public</span> ›</div>
-<div class="setRow">🟢 Close Friends <span style="margin-left:auto">›</span></div>
-<div class="setRow">🚫 Blocked <span style="margin-left:auto">›</span></div>
-<div class="section">How others can interact with you</div>
-<div class="setRow" onclick="show('messages')">💬 Messages and story replies <span style="margin-left:auto">›</span></div>
-<div class="setRow">💭 Comments <span style="margin-left:auto">›</span></div>
-<div class="setRow">⭐ Favorites <span style="margin-left:auto">›</span></div>
-<div class="setRow">🔇 Muted <span style="margin-left:auto">›</span></div>
-<div class="section">Also from Nova</div>
-<div class="setRow">✨ Novagram Plus <span style="margin-left:auto">›</span></div>
-<div class="setRow">◆ Nova One <span style="margin-left:auto">›</span></div>
-<div class="section">Login</div>
-<div class="setRow" style="color:#0095f6">Add profile</div>
-<div class="setRow" style="color:#ff3040" onclick="logout()">Log out</div></div>
-
-<div id="page-create" class="hide"><div class="camera">
-<video id="camVideo" autoplay playsinline muted></video>
-<div style="display:flex;justify-content:space-between;font-size:26px;position:relative;z-index:2;text-shadow:0 1px 5px #000">
-<span style="cursor:pointer" onclick="stopCamera();show('home')">×</span>
-<span id="flashBtn" style="cursor:pointer" onclick="toggleFlash()">⚡</span><span>⚙️</span></div>
-<div style="position:absolute;left:16px;top:110px;display:flex;flex-direction:column;gap:24px;font-size:22px;z-index:2;text-shadow:0 1px 5px #000">
-<span>Aa</span><span>∞</span><span>▦</span><span>⌄</span></div>
-<div style="text-align:center;position:relative;z-index:2">
-<img id="previewImg" class="hide" style="width:180px;height:180px;object-fit:cover;border-radius:16px;border:2px solid #fff">
-<textarea id="caption" placeholder="Write a caption..." style="width:88%;background:rgba(38,38,38,.92);border:none;color:#fff;border-radius:14px;padding:12px;margin-top:8px"></textarea>
-<select id="songSelect" style="width:88%;background:rgba(38,38,38,.92);color:#fff;border:none;border-radius:12px;padding:11px;margin-top:7px">
-<option value="">🎵 No music</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3|Nova Song 1">🎵 Nova Song 1</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3|Nova Song 2">🎵 Nova Song 2</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3|Nova Song 3">🎵 Nova Song 3</option>
-<option value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3|Nova Song 9">🎵 Nova Song 9</option></select>
-<input type="file" id="fileInput" accept="image/*,video/*" style="margin:10px;color:#fff"></div>
-<div style="position:relative;z-index:2">
-<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
-<span style="font-size:28px;cursor:pointer" onclick="fileInp
+<h2 data-i18n="createTitle">Create new account</h2><p class="small" data-i18n="how">How do you want to sign up?</p><br>
+<button type
