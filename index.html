@@ -2077,4 +2077,27 @@ document.addEventListener('click', function(e){
   if(text.includes('Personal information')) openPersonal();
 });
 </script>
+<script>
+// V15.4.2 PERSONAL INFO SEEDHA KHOLO
+document.addEventListener('click', async function(e){
+  if(!e.target.closest('#editModal2')) return;
+  const text = (e.target.innerText || '').trim();
+  if(text.includes('information')){
+    const m = document.getElementById('personalModal');
+    if(m){
+      m.style.position = 'absolute';
+      m.style.display = 'block';
+      const d = await getMyData();
+      const set = function(id, val){
+        const el = document.getElementById(id);
+        if(el) el.value = val || '';
+      };
+      set('personalEmail', d.email);
+      set('personalPhone', d.phone);
+      set('personalDob', d.dob);
+      set('personalGender', d.gender);
+    }
+  }
+});
+</script>
 </body></html>
