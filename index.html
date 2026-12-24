@@ -2068,4 +2068,13 @@ setInterval(async function(){
   });
 }, 1500);
 </script>
+<script>
+// V15.4.1 FACEBOOK + PERSONAL INFO FIX
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#editModal2')) return;
+  const text = (e.target.innerText || '').trim();
+  if(text.includes('Facebook')) openFacebook();
+  if(text.includes('Personal information')) openPersonal();
+});
+</script>
 </body></html>
