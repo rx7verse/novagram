@@ -2563,4 +2563,21 @@ async function openReels(){
   }catch(e){}
 }
 </script>
+<script>
+// V18.2 REEL VIDEO FIX
+setInterval(function(){
+  document.querySelectorAll('#reelsFeed video').forEach(function(v){
+    if(v.dataset.fixed) return;
+    v.dataset.fixed = '1';
+    v.controls = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.play().catch(function(){});
+    v.onclick = function(){
+      v.muted = false;
+      if(v.paused) v.play();
+    };
+  });
+}, 500);
+</script>
 </body></html>
