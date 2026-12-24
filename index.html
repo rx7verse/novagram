@@ -1917,4 +1917,14 @@ setInterval(function(){
   });
 }, 300);
 </script>
+<script>
+// V15.3.7 SCREENS BACHAO
+setInterval(function(){
+  ['editModal2','avatarModal','musicModal','profileBannerModal',
+   'contactModal','displayModal','personalModal'].forEach(function(id){
+    const m = document.getElementById(id);
+    if(m) m.style.position = 'absolute';
+  });
+}, 100);
+</script>
 </body></html>
