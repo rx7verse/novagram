@@ -3793,4 +3793,121 @@ setInterval(function(){
 setTimeout(loadStories,1500);
 })();
 </script>
+<script>
+// ===== V28 CREATE POST ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='createPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let chosenFilter='none',imgData='';
+
+const filters=[
+  ['Normal','none'],['Clarendon','contrast(1.2) saturate(1.35)'],
+  ['Gingham','sepia(.35) brightness(1.05)'],['Moon','grayscale(1) contrast(1.1)'],
+  ['Lark','brightness(1.12) saturate(.85)'],['Reyes','sepia(.5) brightness(1.1) contrast(.9)'],
+  ['Juno','saturate(1.5) hue-rotate(-8deg)'],['Slumber','saturate(.6) brightness(1.05)'],
+  ['Crema','sepia(.25) contrast(.95) brightness(1.08)'],['Ludwig','contrast(1.1) saturate(.8)']
+];
+
+function openCreate(){
+  page.style.display='block';
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="createBack" style="font-size:24px;cursor:pointer">✕</span>
+  <b style="font-size:18px;margin-left:16px">New post</b>
+  <button id="createNext" style="margin-left:auto;background:none;border:none;color:#0095f6;font-weight:bold;font-size:16px;cursor:pointer">Next</button></div>
+  <div id="createPreview" style="width:100%;aspect-ratio:1;background:#161616;display:flex;align-items:center;justify-content:center;color:#888;cursor:pointer;font-size:17px">
+  📷 Photo chuno bhai</div>
+  <div id="filterRow" style="display:flex;gap:14px;padding:16px;overflow-x:auto"></div>
+  <div id="captionArea" style="display:none;padding:0 16px 40px">
+  <textarea id="postCaption" placeholder="Write a caption..." rows="3" style="width:100%;background:none;border:none;border-bottom:1px solid #262626;outline:none;color:#fff;font-size:16px;font-family:sans-serif;resize:none"></textarea>
+  <input id="postLocation" placeholder="📍 Add location" style="width:100%;background:none;border:none;border-bottom:1px solid #262626;outline:none;color:#fff;font-size:15px;padding:15px 0">
+  <input id="postTags" placeholder="👤 Tag people (username comma laga ke)" style="width:100%;background:none;border:none;border-bottom:1px solid #262626;outline:none;color:#fff;font-size:15px;padding:15px 0">
+  <button id="publishPost" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:bold;font-size:16px;margin-top:22px;cursor:pointer">Share</button></div>
+  <input type="file" id="createFile" accept="image/*" style="display:none">`;
+  document.getElementById('createBack').onclick=function(){page.style.display='none';};
+  const file=document.getElementById('createFile');
+  document.getElementById('createPreview').onclick=function(){file.click();};
+  file.onchange=function(){
+    const f=file.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      canvas.width=800;canvas.height=800;
+      const s=Math.max(800/img.width,800/img.height);
+      canvas.getContext('2d').drawImage(img,(800-img.width*s)/2,(800-img.height*s)/2,img.width*s,img.height*s);
+      imgData=canvas.toDataURL('image/jpeg',0.78);
+      const prev=document.getElementById('createPreview');
+      prev.innerHTML='<img id="previewImg" src="'+imgData+'" style="width:100%;height:100%;object-fit:cover;display:block">';
+      drawFilters();
+    };
+    img.src=URL.createObjectURL(f);
+  };
+  document.getElementById('createNext').onclick=function(){
+    if(!imgData){alert('Pehle photo chuno bhai 📷');return;}
+    document.getElementById('captionArea').style.display='block';
+    document.getElementById('postCaption').focus();
+    page.scrollTop=page.scrollHeight;
+  };
+  document.getElementById('publishPost').onclick=publish;
+}
+function drawFilters(){
+  const row=document.getElementById('filterRow');row.innerHTML='';
+  filters.forEach(function(f){
+    const item=document.createElement('div');
+    item.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    item.innerHTML='<img src="'+imgData+'" style="width:72px;height:72px;object-fit:cover;border-radius:6px;filter:'+f[1]+'">'+
+      '<div style="font-size:12px;color:#ccc;margin-top:5px">'+f[0]+'</div>';
+    item.onclick=function(){
+      chosenFilter=f[1];
+      document.getElementById('previewImg').style.filter=f[1];
+    };
+    row.appendChild(item);
+  });
+}
+async function publish(){
+  const btn=document.getElementById('publishPost');
+  btn.innerText='Sharing...';btn.disabled=true;
+  const img=new Image();
+  img.onload=async function(){
+    const canvas=document.createElement('canvas');
+    canvas.width=800;canvas.height=800;
+    const ctx=canvas.getContext('2d');
+    ctx.filter=chosenFilter;
+    ctx.drawImage(img,0,0,800,800);
+    const me=await getMyData();
+    const caption=document.getElementById('postCaption').value.trim();
+    const location=document.getElementById('postLocation').value.trim();
+    const tags=document.getElementById('postTags').value.trim();
+    await db.collection('posts').add({
+      image:canvas.toDataURL('image/jpeg',0.78),
+      caption:caption,location:location,tags:tags,
+      username:me.username||'user',uid:auth.currentUser.uid,
+      likes:[],time:Date.now()
+    });
+    if(tags&&window.notify){
+      const snap=await db.collection('users').get();
+      snap.forEach(function(d){
+        const u=d.data();
+        if(u.username&&tags.toLowerCase().includes(u.username.toLowerCase()))
+          notify(d.id,'tag','tagged you in a post.');
+      });
+    }
+    page.style.display='none';
+    imgData='';chosenFilter='none';
+    alert('Post ho gayi bhai 🎉 Feed me dekh');
+    location.reload();
+  };
+  img.src=imgData;
+}
+
+// Neeche chautha button dabane se khulega
+document.addEventListener('click',function(e){
+  const bottom=e.clientY>window.innerHeight-90;
+  const fourth=e.clientX>window.innerWidth*0.6&&e.clientX<window.innerWidth*0.8;
+  if(bottom&&fourth&&page.style.display!=='block')openCreate();
+},true);
+})();
+</script>
 </body></html>
