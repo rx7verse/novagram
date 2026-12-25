@@ -4872,4 +4872,83 @@ setInterval(function(){
 window.openChannels=openChannels;
 })();
 </script>
+<script>
+// ===== V37 VERIFIED BADGE ASLI =====
+(function(){
+let verifiedNames={};
+
+async function loadVerified(){
+  if(!auth.currentUser)return;
+  const snap=await db.collection('users').get();
+  verifiedNames={};
+  snap.forEach(function(d){
+    const u=d.data();
+    if(u.verified&&u.username)verifiedNames[u.username.toLowerCase()]=true;
+  });
+}
+// Naam ke bagal me neela tick lagao
+setInterval(function(){
+  document.querySelectorAll('b').forEach(function(el){
+    const name=(el.innerText||'').trim().toLowerCase();
+    if(verifiedNames[name]&&!el.dataset.tick){
+      el.dataset.tick='1';
+      el.innerHTML=el.innerText+
+        ' <span style="color:#0095f6;font-size:.85em">☑️</span>';
+    }
+  });
+},1200);
+setTimeout(loadVerified,2500);
+setInterval(loadVerified,60000);
+
+async function applyVerified(){
+  const me=await getMyData();
+  if(me.verified){alert('Tujhe pehle se verified tick mila hai bhai ☑️');return;}
+  const usersSnap=await db.collection('users').get();
+  let followers=0;
+  usersSnap.forEach(function(d){
+    if(d.id!==auth.currentUser.uid&&(d.data().following||[]).includes(auth.currentUser.uid))
+      followers++;
+  });
+  const postsSnap=await db.collection('posts').get();
+  let posts=0;
+  postsSnap.forEach(function(d){
+    const p=d.data();
+    if(p.uid===auth.currentUser.uid||p.username===me.username)posts++;
+  });
+  const hasPic=!!(me.dp||me.photo||me.photoURL);
+  const hasBio=!!(me.bio&&me.bio.trim());
+  const checks=[
+    ['Profile photo lagi hai',hasPic],
+    ['Bio likha hai',hasBio],
+    ['Kam se kam 3 post hain ('+posts+'/3)',posts>=3],
+    ['Kam se kam 5 followers hain ('+followers+'/5)',followers>=5]
+  ];
+  const passed=checks.every(function(c){return c[1];});
+  const report=checks.map(function(c){
+    return (c[1]?'✅ ':'❌ ')+c[0];
+  }).join('\n');
+  if(!passed){
+    alert('Verified ke liye ye pura kar bhai:\n\n'+report);
+    return;
+  }
+  await db.collection('users').doc(auth.currentUser.uid)
+    .set({verified:true,verifiedAt:Date.now()},{merge:true});
+  await loadVerified();
+  alert('Badhai ho bhai 🎉 Verified tick mil gaya ☑️\n\n'+report);
+}
+
+// Settings me Verified wala button jod do
+setInterval(function(){
+  const settings=document.getElementById('settingsPage');
+  if(settings&&settings.style.display==='block'&&!document.getElementById('verifiedBtn')){
+    const btn=document.createElement('div');
+    btn.id='verifiedBtn';
+    btn.style.cssText='display:flex;align-items:center;gap:16px;padding:16px;cursor:pointer';
+    btn.innerHTML='<span style="font-size:21px;width:26px;text-align:center">☑️</span><span style="flex:1">Get verified</span><span style="color:#888">›</span>';
+    btn.onclick=applyVerified;
+    settings.appendChild(btn);
+  }
+},800);
+})();
+</script>
 </body></html>
