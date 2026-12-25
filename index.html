@@ -4243,4 +4243,106 @@ document.addEventListener('click',function(e){
 window.openUserProfile=openUser;
 })();
 </script>
+<script>
+// ===== V31 POST OPTIONS ASLI =====
+(function(){
+const menu=document.createElement('div');
+menu.id='postMenu';
+menu.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.65);color:#fff;font-family:sans-serif;z-index:100004;display:none;align-items:flex-end';
+document.body.appendChild(menu);
+let myPosts=[];
+
+async function loadMyPosts(){
+  if(!auth.currentUser)return;
+  const me=await getMyData();
+  const snap=await db.collection('posts').get();
+  myPosts=[];
+  snap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(p.uid===auth.currentUser.uid||p.userId===auth.currentUser.uid||p.username===me.username)
+      myPosts.push(p);
+  });
+}
+setTimeout(loadMyPosts,2500);
+setInterval(loadMyPosts,45000);
+
+function openMenu(p){
+  menu.style.display='flex';
+  const items=[
+    ['✏️','Edit caption'],
+    ['📌',p.pinned?'Unpin from profile':'Pin to profile'],
+    ['🕐',p.archived?'Unarchive':'Archive'],
+    ['💬',p.commentsOff?'Turn on commenting':'Turn off commenting'],
+    ['❤️',p.hideLikes?'Unhide like count':'Hide like count'],
+    ['🔗','Copy link'],
+    ['🗑️','Delete']
+  ];
+  menu.innerHTML='<div style="background:#1c1c1c;width:100%;border-radius:18px 18px 0 0;padding:10px 0 26px">'+
+    '<div style="width:42px;height:4px;background:#555;border-radius:2px;margin:6px auto 14px"></div>'+
+    items.map(function(it){
+      return '<div class="menuItem" data-action="'+it[1]+'" style="display:flex;gap:16px;align-items:center;padding:15px 22px;cursor:pointer;'+
+        (it[1]==='Delete'?'color:#fd1d1d':'')+'"><span style="font-size:20px">'+it[0]+'</span>'+it[1]+'</div>';
+    }).join('')+
+    '<div id="menuCancel" style="text-align:center;padding:15px;cursor:pointer;color:#ccc">Cancel</div></div>';
+  menu.onclick=function(e){if(e.target===menu)menu.style.display='none';};
+  document.getElementById('menuCancel').onclick=function(){menu.style.display='none';};
+  menu.querySelectorAll('.menuItem').forEach(function(item){
+    item.onclick=async function(){
+      const action=item.dataset.action;
+      menu.style.display='none';
+      const ref=db.collection('posts').doc(p._id);
+      if(action==='Edit caption'){
+        const caption=prompt('Naya caption likh bhai',p.caption||'');
+        if(caption===null)return;
+        await ref.set({caption:caption},{merge:true});
+        alert('Caption badal gaya bhai ✏️');
+      }
+      else if(action.includes('Pin')||action.includes('Unpin')){
+        await ref.set({pinned:!p.pinned},{merge:true});
+        alert(p.pinned?'Pin hat gaya 📌':'Post pin ho gayi 📌 Profile me sabse upar rahegi');
+      }
+      else if(action==='Archive'||action==='Unarchive'){
+        await ref.set({archived:!p.archived},{merge:true});
+        alert(p.archived?'Post wapas aa gayi 🕐':'Post archive ho gayi 🕐 Sirf tujhe dikhegi');
+      }
+      else if(action.includes('commenting')){
+        await ref.set({commentsOff:!p.commentsOff},{merge:true});
+        alert(p.commentsOff?'Comment chalu ho gaya 💬':'Comment band ho gaya 💬');
+      }
+      else if(action.includes('like count')){
+        await ref.set({hideLikes:!p.hideLikes},{merge:true});
+        alert(p.hideLikes?'Likes dikhne lage ❤️':'Likes chhup gaye ❤️');
+      }
+      else if(action==='Copy link'){
+        const link=location.href.split('#')[0]+'#post-'+p._id;
+        try{await navigator.clipboard.writeText(link);alert('Link copy ho gaya bhai 🔗');}
+        catch(e){prompt('Ye link copy kar bhai',link);}
+      }
+      else if(action==='Delete'){
+        if(!confirm('Pakka delete karna hai bhai? Wapas nahi aayegi'))return;
+        await ref.delete();
+        alert('Post delete ho gayi 🗑️');
+        location.reload();
+      }
+      loadMyPosts();
+    };
+  });
+}
+
+// Apni post ki photo dabaa ke rakho
+let pressTimer=null;
+document.addEventListener('pointerdown',function(e){
+  if(e.target.tagName!=='IMG')return;
+  const src=e.target.src;
+  pressTimer=setTimeout(function(){
+    const post=myPosts.find(function(p){
+      return (p.image||p.img||p.photo||p.url)===src;
+    });
+    if(post)openMenu(post);
+  },600);
+});
+document.addEventListener('pointerup',function(){clearTimeout(pressTimer);});
+document.addEventListener('pointermove',function(){clearTimeout(pressTimer);});
+})();
+</script>
 </body></html>
