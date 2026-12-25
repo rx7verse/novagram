@@ -6613,4 +6613,98 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V55 VANISH MODE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100037;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let partner=null,unsub=null;
+
+async function openVanishList(){
+  page.style.display='block';
+  if(unsub){unsub();unsub=null;}
+  const me=await getMyData();
+  const snap=await db.collection('users').get();
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="vnBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Vanish Mode 👻</b></div>
+  <div style="color:#aaa;padding:0 16px 16px">Kis ke saath gayab wali chat karni hai bhai?</div>
+  <div id="vnList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('vnBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('vnList');
+  snap.forEach(function(d){
+    const u=d.data();
+    if(d.id===auth.currentUser.uid||!u.username)return;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:13px;background:#161616;border-radius:14px;padding:13px;margin-bottom:11px;align-items:center;cursor:pointer';
+    row.innerHTML='<span style="width:44px;height:44px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:20px">👻</span>'+
+      '<b style="flex:1">'+u.username+'</b><span>›</span>';
+    row.onclick=function(){openChat(me,u.username);};
+    box.appendChild(row);
+  });
+}
+function chatId(a,b){return [a,b].sort().join('__');}
+async function openChat(me,name){
+  partner=name;
+  const id=chatId(me.username,name);
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="vnBack2" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">${name} 👻</b></div>
+  <div style="color:#aaa;text-align:center;padding:0 20px 14px;font-size:13px">
+  Ye chat band karte hi saare message gayab ho jayenge bhai</div>
+  <div id="vnMsgs" style="padding:0 16px 110px"></div>
+  <div style="position:fixed;left:0;right:0;bottom:0;background:#000;display:flex;gap:9px;padding:13px 16px">
+  <input id="vnInput" placeholder="Gayab wala message..." style="flex:1;background:#262626;color:#fff;border:none;border-radius:22px;padding:13px 16px;outline:none">
+  <button id="vnSend" style="background:#0095f6;color:#fff;border:none;border-radius:22px;padding:0 20px;font-weight:bold;cursor:pointer">Bhejo</button></div>`;
+  document.getElementById('vnBack2').onclick=async function(){
+    const snap=await db.collection('vanishChats').doc(id)
+      .collection('msgs').get();
+    const batch=db.batch();
+    snap.forEach(function(d){batch.delete(d.ref);});
+    await batch.commit();
+    openVanishList();
+  };
+  document.getElementById('vnSend').onclick=async function(){
+    const input=document.getElementById('vnInput');
+    if(!input.value.trim())return;
+    await db.collection('vanishChats').doc(id).collection('msgs').add({
+      from:me.username,text:input.value.trim(),time:Date.now()
+    });
+    input.value='';
+  };
+  if(unsub)unsub();
+  unsub=db.collection('vanishChats').doc(id).collection('msgs')
+    .orderBy('time').onSnapshot(function(snap){
+      const box=document.getElementById('vnMsgs');
+      if(!box)return;
+      box.innerHTML='';
+      snap.forEach(function(d){
+        const m=d.data();
+        const mine=m.from===me.username;
+        const bubble=document.createElement('div');
+        bubble.style.cssText='max-width:75%;padding:11px 15px;border-radius:20px;margin-bottom:9px;'+
+          (mine?'margin-left:auto;background:#7b2ff7':'background:#262626');
+        bubble.innerText=m.text;
+        box.appendChild(bubble);
+      });
+      window.scrollTo(0,document.body.scrollHeight);
+    });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('vnBtn')){
+    const btn=document.createElement('div');
+    btn.id='vnBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">👻</div>'+
+      '<div style="font-size:12px;margin-top:4px">Vanish</div>';
+    btn.onclick=openVanishList;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
