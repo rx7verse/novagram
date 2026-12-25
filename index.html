@@ -2648,4 +2648,46 @@ document.addEventListener('click', function(e){
   };
 })();
 </script>
+<script>
+// V18.6 BUTTON + VIDEO FIX
+(function(){
+  // Laal button dhundo aur chhupa do
+  let redBtn = null;
+  document.querySelectorAll('div').forEach(function(d){
+    if(d.innerText === '🎬 Reels') redBtn = d;
+  });
+  if(redBtn) redBtn.style.display = 'none';
+
+  // Neeche wale button ke hisaab se dikhao / chhupao
+  document.addEventListener('click', function(e){
+    if(!redBtn) return;
+    if(e.clientY < window.innerHeight - 80) return;
+    const x = e.clientX / window.innerWidth;
+    if(x > 0.55 && x < 0.78) redBtn.style.display = 'block'; // reels wala
+    else redBtn.style.display = 'none'; // home, search, plus, profile
+  }, true);
+
+  // Video kaala na rahe
+  setInterval(function(){
+    document.querySelectorAll('#reelsNew video').forEach(function(v, i){
+      if(v.dataset.fixed) return;
+      v.dataset.fixed = '1';
+      v.poster = 'https://picsum.photos/seed/reel' + i + '/540/960';
+      v.preload = 'auto';
+      v.muted = true;
+      v.removeAttribute('controls');
+      v.onclick = function(){
+        v.muted = false;
+        if(v.paused) v.play(); else v.pause();
+      };
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting) v.play().catch(function(){});
+          else v.pause();
+        });
+      }, {threshold:0.6}).observe(v);
+    });
+  }, 400);
+})();
+</script>
 </body></html>
