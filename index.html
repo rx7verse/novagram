@@ -5197,4 +5197,114 @@ setInterval(function(){
 },700);
 })();
 </script>
+<script>
+// ===== V42 COLLAB POST ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='collabPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100023;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openCollab(){
+  page.style.display='block';
+  const snap=await db.collection('collabs')
+    .where('to','==',auth.currentUser.uid).get();
+  const invites=[];
+  snap.forEach(function(d){
+    const c=d.data();c._id=d.id;
+    if(c.status==='pending')invites.push(c);
+  });
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="collabBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Collab posts</b></div>
+  <div style="padding:6px 16px">
+  <button id="newCollab" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:bold;cursor:pointer">🤝 Nayi collab post banao</button></div>
+  <div style="padding:20px 16px 6px"><b>Tere liye bulawa</b></div>
+  <div id="inviteList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('collabBack').onclick=function(){page.style.display='none';};
+  document.getElementById('newCollab').onclick=createCollab;
+  const box=document.getElementById('inviteList');
+  if(!invites.length)
+    box.innerHTML='<div style="color:#aaa">Abhi koi bulawa nahi hai bhai</div>';
+  invites.forEach(function(c){
+    const card=document.createElement('div');
+    card.style.cssText='background:#161616;border-radius:14px;padding:14px;margin-bottom:14px';
+    card.innerHTML='<img src="'+c.image+'" style="width:100%;border-radius:10px;display:block">'+
+      '<div style="margin-top:11px"><b>@'+c.fromName+'</b> tere sath collab karna chahta hai</div>'+
+      '<div style="color:#ccc;margin-top:4px">'+(c.caption||'')+'</div>'+
+      '<div style="display:flex;gap:9px;margin-top:13px">'+
+      '<button class="accept" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer">Accept</button>'+
+      '<button class="decline" style="flex:1;background:#262626;color:#fff;border:none;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer">Decline</button></div>';
+    card.querySelector('.accept').onclick=async function(){
+      const me=await getMyData();
+      await db.collection('posts').add({
+        image:c.image,caption:c.caption,
+        username:c.fromName,uid:c.from,
+        collabWith:me.username,collabUid:auth.currentUser.uid,
+        likes:[],time:Date.now()
+      });
+      await db.collection('collabs').doc(c._id).set({status:'accepted'},{merge:true});
+      if(window.notify)notify(c.from,'collab','ne teri collab post accept kar li 🤝');
+      alert('Collab post lag gayi bhai 🎉 Dono ki profile par dikhegi');
+      openCollab();
+    };
+    card.querySelector('.decline').onclick=async function(){
+      await db.collection('collabs').doc(c._id).set({status:'declined'},{merge:true});
+      openCollab();
+    };
+    box.appendChild(card);
+  });
+}
+async function createCollab(){
+  const usersSnap=await db.collection('users').get();
+  const users=[];
+  usersSnap.forEach(function(d){
+    if(d.id!==auth.currentUser.uid)users.push({id:d.id,name:d.data().username||'user'});
+  });
+  if(!users.length){alert('Koi dusra user nahi hai bhai');return;}
+  const name=prompt('Kiske sath collab karna hai?\n'+users.map(function(u){return u.name;}).join(', '));
+  if(!name)return;
+  const partner=users.find(function(u){return u.name.toLowerCase()===name.trim().toLowerCase();});
+  if(!partner){alert('Ye user nahi mila bhai');return;}
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';
+  input.onchange=function(){
+    const f=input.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=async function(){
+      const canvas=document.createElement('canvas');
+      canvas.width=800;canvas.height=800;
+      const s=Math.max(800/img.width,800/img.height);
+      canvas.getContext('2d').drawImage(img,(800-img.width*s)/2,(800-img.height*s)/2,img.width*s,img.height*s);
+      const caption=prompt('Caption likh bhai')||'';
+      const me=await getMyData();
+      await db.collection('collabs').add({
+        image:canvas.toDataURL('image/jpeg',0.78),caption:caption,
+        from:auth.currentUser.uid,fromName:me.username||'user',
+        to:partner.id,status:'pending',time:Date.now()
+      });
+      if(window.notify)notify(partner.id,'collab','ne tujhe collab post ke liye bulaya 🤝');
+      alert('Bulawa chala gaya bhai 🤝 Wo accept karega to post lagegi');
+      openCollab();
+    };
+    img.src=URL.createObjectURL(f);
+  };
+  input.click();
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('collabBtn')){
+    const btn=document.createElement('div');
+    btn.id='collabBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🤝</div>'+
+      '<div style="font-size:12px;margin-top:4px">Collab</div>';
+    btn.onclick=openCollab;
+    bar.appendChild(btn);
+  }
+},1000);
+window.openCollab=openCollab;
+})();
+</script>
 </body></html>
