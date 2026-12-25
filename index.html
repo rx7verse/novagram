@@ -4461,4 +4461,110 @@ setInterval(function(){
 window.openLive=openLiveList;
 })();
 </script>
+<script>
+// ===== V33 HASHTAG + RECENT SEARCH ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='hashtagPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100006;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function postImg(p){return p.image||p.img||p.photo||p.url||p.imageUrl||'';}
+
+async function openHashtag(tag){
+  page.style.display='block';
+  page.innerHTML='<div style="padding:20px;color:#aaa">Loading...</div>';
+  const snap=await db.collection('posts').get();
+  const posts=[];
+  snap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(postImg(p)&&(p.caption||'').toLowerCase().includes('#'+tag.toLowerCase()))
+      posts.push(p);
+  });
+  posts.sort(function(a,b){return ((b.likes||[]).length)-((a.likes||[]).length);});
+  const me=await getMyData();
+  const followingTags=me.followingTags||[];
+  const isFollowing=followingTags.includes(tag.toLowerCase());
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="tagBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">#${tag}</b></div>
+  <div style="display:flex;align-items:center;gap:18px;padding:6px 20px">
+  <div style="width:82px;height:82px;border-radius:50%;border:2px solid #333;display:flex;align-items:center;justify-content:center;font-size:36px">#</div>
+  <div><b style="font-size:17px">${posts.length}</b><div style="color:#ccc;font-size:13px">posts</div></div></div>
+  <div style="padding:14px 20px">
+  <button id="followTag" style="width:100%;border:none;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer;${isFollowing?'background:#262626;color:#fff':'background:#0095f6;color:#fff'}">${isFollowing?'Following':'Follow'}</button></div>
+  <div style="padding:8px 16px 4px"><b>Top posts</b></div>
+  <div id="tagGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-bottom:40px"></div>`;
+  document.getElementById('tagBack').onclick=function(){page.style.display='none';};
+  document.getElementById('followTag').onclick=async function(){
+    const fresh=await getMyData();
+    let list=fresh.followingTags||[];
+    if(list.includes(tag.toLowerCase()))
+      list=list.filter(function(t){return t!==tag.toLowerCase();});
+    else list.push(tag.toLowerCase());
+    await db.collection('users').doc(auth.currentUser.uid)
+      .set({followingTags:list},{merge:true});
+    openHashtag(tag);
+  };
+  const grid=document.getElementById('tagGrid');
+  posts.forEach(function(p){
+    const cell=document.createElement('div');
+    cell.style.cssText='position:relative';
+    cell.innerHTML='<img src="'+postImg(p)+'" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222">'+
+      '<span style="position:absolute;bottom:6px;left:8px;font-size:13px;text-shadow:0 1px 4px #000">❤️ '+((p.likes||[]).length)+'</span>';
+    grid.appendChild(cell);
+  });
+  if(!posts.length)
+    grid.innerHTML='<div style="padding:30px;color:#aaa;grid-column:1/4;text-align:center">Is hashtag par abhi koi post nahi hai bhai</div>';
+}
+
+// Caption me #hashtag par dabao
+document.addEventListener('click',function(e){
+  const text=e.target.innerText||'';
+  const match=text.match(/#(\w+)/);
+  if(match&&text.length<300&&page.style.display!=='block')
+    openHashtag(match[1]);
+});
+
+// Recent search yaad rakho
+setInterval(function(){
+  const input=document.getElementById('exploreSearch');
+  if(!input||input.dataset.recentReady)return;
+  input.dataset.recentReady='1';
+  const box=document.createElement('div');
+  box.id='recentSearch';
+  box.style.cssText='padding:4px 16px';
+  input.closest('div').parentNode.after(box);
+  function drawRecent(){
+    const recent=JSON.parse(localStorage.getItem('novaRecent')||'[]');
+    if(!recent.length||input.value){box.innerHTML='';return;}
+    box.innerHTML='<div style="display:flex;padding:8px 0"><b>Recent</b>'+
+      '<span id="clearRecent" style="margin-left:auto;color:#0095f6;cursor:pointer;font-size:14px">Clear all</span></div>'+
+      recent.map(function(r){
+        return '<div class="recentItem" style="display:flex;gap:14px;padding:11px 0;cursor:pointer"><span>🕐</span>'+r+'</div>';
+      }).join('');
+    document.getElementById('clearRecent').onclick=function(){
+      localStorage.removeItem('novaRecent');drawRecent();
+    };
+    box.querySelectorAll('.recentItem').forEach(function(item){
+      item.onclick=function(){
+        input.value=item.innerText.replace('🕐','').trim();
+        input.dispatchEvent(new Event('input'));
+        drawRecent();
+      };
+    });
+  }
+  input.addEventListener('focus',drawRecent);
+  input.addEventListener('change',function(){
+    const q=input.value.trim();if(!q)return;
+    let recent=JSON.parse(localStorage.getItem('novaRecent')||'[]');
+    recent=[q].concat(recent.filter(function(r){return r!==q;})).slice(0,10);
+    localStorage.setItem('novaRecent',JSON.stringify(recent));
+  });
+  input.addEventListener('input',drawRecent);
+},1000);
+window.openHashtag=openHashtag;
+})();
+</script>
 </body></html>
