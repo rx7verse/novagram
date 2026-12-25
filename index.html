@@ -4064,4 +4064,183 @@ document.addEventListener('click',function(e){
 window.openSettings=openSettings;
 })();
 </script>
+<script>
+// ===== V30 DUSRE KI PROFILE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='userProfilePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100003;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let userCache={};
+
+function pic(u){return u.dp||u.photo||u.photoURL||u.profilePic||('https://picsum.photos/seed/'+(u.username||'user')+'/100/100');}
+function postImg(p){return p.image||p.img||p.photo||p.url||p.imageUrl||'';}
+
+async function refreshCache(){
+  if(!auth.currentUser)return;
+  const snap=await db.collection('users').get();
+  userCache={};
+  snap.forEach(function(d){
+    const u=d.data();u._id=d.id;
+    if(u.username)userCache[u.username.toLowerCase()]=u;
+  });
+}
+setTimeout(refreshCache,2000);
+setInterval(refreshCache,60000);
+
+async function openUser(u){
+  if(u._id===auth.currentUser.uid)return;
+  page.style.display='block';
+  page.innerHTML='<div style="padding:20px;color:#aaa">Loading...</div>';
+  const me=await getMyData();
+  const following=me.following||[];
+  const isFollowing=following.includes(u._id);
+  const usersSnap=await db.collection('users').get();
+  let followers=0;const followerList=[],followingList=[];
+  usersSnap.forEach(function(d){
+    const data=d.data();data._id=d.id;
+    if((data.following||[]).includes(u._id)){followers++;followerList.push(data);}
+    if((u.following||[]).includes(d.id))followingList.push(data);
+  });
+  const postsSnap=await db.collection('posts').get();
+  const posts=[];
+  postsSnap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(postImg(p)&&(p.uid===u._id||p.userId===u._id||p.username===u.username))posts.push(p);
+  });
+  posts.sort(function(a,b){return (b.time||0)-(a.time||0);});
+  const locked=u.isPrivate&&!isFollowing;
+
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="upBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">${u.username||'user'}</b>
+  <span id="upMore" style="margin-left:auto;font-size:21px;cursor:pointer">⋯</span></div>
+  <div style="display:flex;align-items:center;padding:6px 20px">
+  <img src="${pic(u)}" style="width:82px;height:82px;border-radius:50%;object-fit:cover;background:#333">
+  <div style="flex:1;display:flex;text-align:center">
+  <div style="flex:1"><b style="font-size:17px">${posts.length}</b><div style="color:#ccc;font-size:13px">posts</div></div>
+  <div id="upFollowers" style="flex:1;cursor:pointer"><b style="font-size:17px">${followers}</b><div style="color:#ccc;font-size:13px">followers</div></div>
+  <div id="upFollowing" style="flex:1;cursor:pointer"><b style="font-size:17px">${(u.following||[]).length}</b><div style="color:#ccc;font-size:13px">following</div></div>
+  </div></div>
+  <div style="padding:10px 20px 4px"><b>${u.name||u.username||''}</b>
+  <div style="margin-top:3px;white-space:pre-line">${u.bio||''}</div></div>
+  <div style="display:flex;gap:8px;padding:12px 20px">
+  <button id="upFollow" style="flex:1;border:none;border-radius:9px;padding:10px;font-weight:bold;cursor:pointer;${isFollowing?'background:#262626;color:#fff':'background:#0095f6;color:#fff'}">${isFollowing?'Following':(u.isPrivate?'Request':'Follow')}</button>
+  <button id="upMessage" style="flex:1;background:#262626;color:#fff;border:none;border-radius:9px;padding:10px;font-weight:bold;cursor:pointer">Message</button></div>
+  ${locked
+    ? '<div style="text-align:center;padding:50px 30px"><div style="font-size:44px">🔒</div><b style="display:block;margin-top:14px">This account is private</b><div style="color:#aaa;margin-top:6px">Follow karke photos aur videos dekho bhai</div></div>'
+    : '<div id="upGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-bottom:40px"></div>'}`;
+
+  document.getElementById('upBack').onclick=function(){page.style.display='none';};
+  if(!locked){
+    const grid=document.getElementById('upGrid');
+    posts.forEach(function(p){
+      const img=document.createElement('img');
+      img.src=postImg(p);
+      img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222';
+      grid.appendChild(img);
+    });
+    if(!posts.length)
+      grid.innerHTML='<div style="padding:30px;color:#aaa;grid-column:1/4;text-align:center">Abhi koi post nahi hai 📷</div>';
+  }
+  document.getElementById('upFollow').onclick=async function(){
+    const fresh=await getMyData();
+    let list=fresh.following||[];
+    if(list.includes(u._id)){
+      if(!confirm('Unfollow karna hai bhai?'))return;
+      list=list.filter(function(id){return id!==u._id;});
+    }else{
+      list.push(u._id);
+      if(window.notify)notify(u._id,'follow','started following you.');
+    }
+    await db.collection('users').doc(auth.currentUser.uid)
+      .set({following:list},{merge:true});
+    openUser(u);
+  };
+  document.getElementById('upMessage').onclick=function(){openMiniChat(u);};
+  document.getElementById('upFollowers').onclick=function(){showList('Followers',followerList);};
+  document.getElementById('upFollowing').onclick=function(){showList('Following',followingList);};
+  document.getElementById('upMore').onclick=async function(){
+    const choice=prompt('1 = Block\n2 = Report\nNumber likh bhai');
+    if(choice==='1'){
+      const fresh=await getMyData();
+      const blocked=(fresh.blocked||[]).concat(u._id);
+      await db.collection('users').doc(auth.currentUser.uid)
+        .set({blocked:blocked},{merge:true});
+      alert('Block ho gaya bhai 🚫');
+      page.style.display='none';
+    }else if(choice==='2'){
+      await db.collection('reports').add({
+        reported:u._id,by:auth.currentUser.uid,time:Date.now()
+      });
+      alert('Report bhej di bhai, dhanyavaad 🙏');
+    }
+  };
+}
+function showList(title,list){
+  const old=page.innerHTML;
+  page.innerHTML='<div style="display:flex;align-items:center;padding:16px">'+
+    '<span id="listBack" style="font-size:24px;cursor:pointer">←</span>'+
+    '<b style="font-size:19px;margin-left:16px">'+title+'</b></div><div id="listBox"></div>';
+  document.getElementById('listBack').onclick=function(){page.innerHTML=old;};
+  const box=document.getElementById('listBox');
+  if(!list.length)box.innerHTML='<div style="padding:16px;color:#aaa">Abhi koi nahi hai bhai</div>';
+  list.forEach(function(u){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:13px;padding:10px 16px;cursor:pointer';
+    row.innerHTML='<img src="'+pic(u)+'" style="width:46px;height:46px;border-radius:50%;object-fit:cover"><b>'+(u.username||'user')+'</b>';
+    row.onclick=function(){openUser(u);};
+    box.appendChild(row);
+  });
+}
+function openMiniChat(u){
+  const chatId=[auth.currentUser.uid,u._id].sort().join('_');
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #1c1c1c">
+  <span id="mcBack" style="font-size:24px;cursor:pointer">←</span>
+  <img src="${pic(u)}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;margin-left:14px">
+  <b style="margin-left:10px">${u.username||'user'}</b></div>
+  <div id="mcBox" style="position:absolute;top:66px;bottom:76px;left:0;right:0;overflow-y:auto;padding:16px"></div>
+  <div style="position:absolute;bottom:0;left:0;right:0;padding:12px">
+  <div style="display:flex;gap:9px;align-items:center;border:1px solid #333;border-radius:26px;padding:5px 6px 5px 16px">
+  <input id="mcInput" placeholder="Message..." style="flex:1;background:none;border:none;outline:none;color:#fff;font-size:15px">
+  <button id="mcSend" style="background:#0095f6;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-weight:bold;cursor:pointer">Send</button>
+  </div></div>`;
+  document.getElementById('mcBack').onclick=function(){openUser(u);};
+  const ref=db.collection('chats').doc(chatId).collection('messages');
+  ref.onSnapshot(function(snap){
+    const box=document.getElementById('mcBox');if(!box)return;
+    const msgs=[];snap.forEach(function(d){msgs.push(d.data());});
+    msgs.sort(function(a,b){return a.time-b.time;});
+    box.innerHTML='';
+    msgs.forEach(function(m){
+      const mine=m.from===auth.currentUser.uid;
+      const b=document.createElement('div');
+      b.style.cssText='max-width:70%;padding:9px 14px;border-radius:20px;margin:2px 0;clear:both;'+
+        (mine?'background:linear-gradient(45deg,#833ab4,#fd1d1d);float:right':'background:#262626;float:left');
+      b.innerText=m.text||(m.photo?'📷 Photo':m.audio?'🎤 Voice':'');
+      box.appendChild(b);
+    });
+    box.scrollTop=box.scrollHeight;
+  });
+  async function send(){
+    const input=document.getElementById('mcInput');
+    const text=input.value.trim();if(!text)return;
+    input.value='';
+    await ref.add({text:text,from:auth.currentUser.uid,time:Date.now()});
+  }
+  document.getElementById('mcSend').onclick=send;
+  document.getElementById('mcInput').onkeydown=function(e){if(e.key==='Enter')send();};
+}
+
+// Kisi ke naam par dabao to profile khulegi
+document.addEventListener('click',function(e){
+  const text=(e.target.innerText||'').trim().toLowerCase();
+  if(text&&userCache[text]&&page.style.display!=='block')
+    openUser(userCache[text]);
+});
+window.openUserProfile=openUser;
+})();
+</script>
 </body></html>
