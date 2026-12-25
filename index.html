@@ -4567,4 +4567,87 @@ setInterval(function(){
 window.openHashtag=openHashtag;
 })();
 </script>
+<script>
+// ===== V34 ARCHIVE PAGE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='archivePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100007;display:none;overflow-y:auto';
+document.body.appendChild(page);
+function postImg(p){return p.image||p.img||p.photo||p.url||p.imageUrl||'';}
+
+async function openArchive(){
+  page.style.display='block';
+  page.innerHTML='<div style="padding:20px;color:#aaa">Loading...</div>';
+  const me=await getMyData();
+  const snap=await db.collection('posts').get();
+  const archived=[],stories=[];
+  snap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(p.archived&&postImg(p)&&
+      (p.uid===auth.currentUser.uid||p.userId===auth.currentUser.uid||p.username===me.username))
+      archived.push(p);
+  });
+  const storySnap=await db.collection('stories').get();
+  storySnap.forEach(function(d){
+    const s=d.data();s._id=d.id;
+    if(s.uid===auth.currentUser.uid)stories.push(s);
+  });
+  stories.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="archBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Archive</b></div>
+  <div style="display:flex;border-bottom:1px solid #1c1c1c">
+  <div id="archTabPosts" style="flex:1;text-align:center;padding:13px;font-weight:bold;cursor:pointer">Posts archive</div>
+  <div id="archTabStories" style="flex:1;text-align:center;padding:13px;cursor:pointer;opacity:.5">Stories archive</div></div>
+  <div id="archGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-bottom:40px"></div>`;
+  document.getElementById('archBack').onclick=function(){page.style.display='none';};
+  function draw(list,isStory){
+    const grid=document.getElementById('archGrid');grid.innerHTML='';
+    list.forEach(function(p){
+      const cell=document.createElement('div');
+      cell.style.cssText='position:relative;cursor:pointer';
+      cell.innerHTML='<img src="'+(isStory?p.image:postImg(p))+'" style="width:100%;aspect-ratio:'+(isStory?'9/16':'1')+';object-fit:cover;display:block;background:#222">'+
+        (isStory?'<span style="position:absolute;bottom:6px;left:8px;font-size:12px;text-shadow:0 1px 4px #000">👁 '+((p.views||[]).length)+'</span>':'');
+      cell.onclick=async function(){
+        if(isStory){alert('Is story ko '+((p.views||[]).length)+' logo ne dekha bhai 👁');return;}
+        const choice=prompt('1 = Wapas profile par lao\n2 = Delete karo\nNumber likh bhai');
+        if(choice==='1'){
+          await db.collection('posts').doc(p._id).set({archived:false},{merge:true});
+          alert('Post wapas aa gayi bhai 🎉');openArchive();
+        }else if(choice==='2'){
+          if(!confirm('Pakka delete karna hai?'))return;
+          await db.collection('posts').doc(p._id).delete();
+          openArchive();
+        }
+      };
+      grid.appendChild(cell);
+    });
+    if(!list.length)
+      grid.innerHTML='<div style="padding:34px;color:#aaa;grid-column:1/4;text-align:center">'+
+        (isStory?'Abhi koi purani story nahi hai':'Koi archived post nahi hai bhai')+'</div>';
+  }
+  draw(archived,false);
+  document.getElementById('archTabPosts').onclick=function(){
+    this.style.opacity='1';document.getElementById('archTabStories').style.opacity='.5';
+    draw(archived,false);
+  };
+  document.getElementById('archTabStories').onclick=function(){
+    this.style.opacity='1';document.getElementById('archTabPosts').style.opacity='.5';
+    draw(stories,true);
+  };
+}
+// Settings me Archive dabao to ye khulega
+document.addEventListener('click',function(e){
+  const settings=document.getElementById('settingsPage');
+  if(settings&&settings.style.display==='block'&&
+     (e.target.innerText||'').includes('Archive')){
+    e.stopPropagation();e.preventDefault();
+    openArchive();
+  }
+},true);
+window.openArchive=openArchive;
+})();
+</script>
 </body></html>
