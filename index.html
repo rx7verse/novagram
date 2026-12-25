@@ -4650,4 +4650,94 @@ document.addEventListener('click',function(e){
 window.openArchive=openArchive;
 })();
 </script>
+<script>
+// ===== V35 ACCOUNT BADALNA ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='accountsPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100008;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function savedAccounts(){
+  return JSON.parse(localStorage.getItem('novaAccounts')||'[]');
+}
+function remember(email,username){
+  let list=savedAccounts().filter(function(a){return a.email!==email;});
+  list.push({email:email,username:username});
+  localStorage.setItem('novaAccounts',JSON.stringify(list));
+}
+setTimeout(async function(){
+  if(auth.currentUser&&auth.currentUser.email){
+    const me=await getMyData();
+    remember(auth.currentUser.email,me.username||auth.currentUser.email);
+  }
+},3000);
+
+async function openAccounts(){
+  page.style.display='block';
+  const me=await getMyData();
+  const currentEmail=auth.currentUser.email;
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="accBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Switch account</b></div>
+  <div id="accList"></div>
+  <div id="addAccount" style="display:flex;align-items:center;gap:16px;padding:18px 16px;cursor:pointer;color:#0095f6">
+  <span style="font-size:24px">＋</span><b>Add account</b></div>`;
+  document.getElementById('accBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('accList');
+  savedAccounts().forEach(function(acc){
+    const isCurrent=acc.email===currentEmail;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer';
+    row.innerHTML='<img src="https://picsum.photos/seed/'+acc.username+'/100/100" style="width:52px;height:52px;border-radius:50%;object-fit:cover">'+
+      '<div style="flex:1"><b>'+acc.username+'</b><div style="color:#aaa;font-size:13px">'+acc.email+'</div></div>'+
+      (isCurrent?'<span style="color:#0095f6;font-size:21px">✓</span>':'');
+    row.onclick=async function(){
+      if(isCurrent)return;
+      const password=prompt(acc.username+' ka password likh bhai');
+      if(!password)return;
+      try{
+        await auth.signOut();
+        await auth.signInWithEmailAndPassword(acc.email,password);
+        alert('Account badal gaya bhai 🔄 '+acc.username);
+        location.reload();
+      }catch(e){alert('Password galat hai bhai, phir try kar');}
+    };
+    box.appendChild(row);
+  });
+  document.getElementById('addAccount').onclick=async function(){
+    const email=prompt('Dusre account ka email likh bhai');
+    if(!email)return;
+    const password=prompt('Uska password likh bhai');
+    if(!password)return;
+    try{
+      await auth.signOut();
+      await auth.signInWithEmailAndPassword(email.trim(),password);
+      const fresh=await getMyData();
+      remember(email.trim(),fresh.username||email.trim());
+      alert('Account jud gaya bhai 🎉');
+      location.reload();
+    }catch(e){
+      alert('Login nahi hua bhai, email password check kar');
+      location.reload();
+    }
+  };
+}
+
+// Settings me ye wala button jod do
+setInterval(function(){
+  const settings=document.getElementById('settingsPage');
+  if(settings&&settings.style.display==='block'&&!document.getElementById('switchAccBtn')){
+    const btn=document.createElement('div');
+    btn.id='switchAccBtn';
+    btn.style.cssText='display:flex;align-items:center;gap:16px;padding:16px;cursor:pointer';
+    btn.innerHTML='<span style="font-size:21px;width:26px;text-align:center">🔄</span><span style="flex:1">Switch account</span><span style="color:#888">›</span>';
+    btn.onclick=openAccounts;
+    settings.appendChild(btn);
+  }
+},800);
+window.openAccounts=openAccounts;
+})();
+</script>
 </body></html>
