@@ -5089,4 +5089,112 @@ setInterval(function(){
 window.openPolls=openPolls;
 })();
 </script>
+<script>
+// ===== V40 HAR JAGAH VIDEO ASLI =====
+(function(){
+// Badi file Storage me bhejne wala kaam, sab jagah chalega
+window.uploadMedia=function(file,folder){
+  return new Promise(function(resolve,reject){
+    if(typeof firebase==='undefined'||!firebase.storage){
+      alert('Storage chalu nahi hai bhai. Firebase > Storage > Get started dabao');
+      reject(new Error('no storage'));return;
+    }
+    const path=folder+'/'+auth.currentUser.uid+'_'+Date.now()+'_'+file.name;
+    const ref=firebase.storage().ref(path);
+    const task=ref.put(file);
+    const bar=document.createElement('div');
+    bar.style.cssText='position:fixed;top:70px;left:16px;right:16px;background:#262626;color:#fff;font-family:sans-serif;border-radius:12px;padding:14px;z-index:100021';
+    bar.innerHTML='<b>Upload ho raha hai...</b><div style="background:#444;border-radius:6px;height:8px;margin-top:10px"><div class="upFill" style="background:#0095f6;height:8px;border-radius:6px;width:0%"></div></div><div class="upPct" style="margin-top:7px;font-size:13px">0%</div>';
+    document.body.appendChild(bar);
+    task.on('state_changed',
+      function(snap){
+        const pct=Math.round(snap.bytesTransferred/snap.totalBytes*100);
+        bar.querySelector('.upFill').style.width=pct+'%';
+        bar.querySelector('.upPct').innerText=pct+'% · '+
+          (snap.bytesTransferred/1048576).toFixed(1)+' MB / '+
+          (snap.totalBytes/1048576).toFixed(1)+' MB';
+      },
+      function(err){bar.remove();alert('Upload atka bhai: '+err.message);reject(err);},
+      async function(){
+        const url=await ref.getDownloadURL();
+        bar.remove();resolve(url);
+      });
+  });
+};
+function pickVideo(callback){
+  const input=document.createElement('input');
+  input.type='file';input.accept='video/*';
+  input.onchange=function(){
+    const f=input.files[0];if(!f)return;
+    if(f.size>50*1048576){alert('50 MB se badi hai bhai');return;}
+    callback(f);
+  };
+  input.click();
+}
+// Story me video wala button
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('storyVideoBtn')){
+    const btn=document.createElement('div');
+    btn.id='storyVideoBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🎥</div>'+
+      '<div style="font-size:12px;margin-top:4px">Video story</div>';
+    btn.onclick=function(){
+      pickVideo(async function(file){
+        const url=await uploadMedia(file,'stories');
+        const me=await getMyData();
+        await db.collection('stories').add({
+          image:url,isVideo:true,uid:auth.currentUser.uid,
+          username:me.username||'user',time:Date.now(),views:[]
+        });
+        alert('Video story lag gayi bhai 🎥');
+        location.reload();
+      });
+    };
+    bar.appendChild(btn);
+  }
+  // DM chat me video wala button
+  const chat=document.getElementById('chat4');
+  const photoBtn=document.getElementById('chat4photo');
+  if(chat&&chat.style.display==='block'&&photoBtn&&!document.getElementById('chatVideoBtn')){
+    const btn=document.createElement('span');
+    btn.id='chatVideoBtn';
+    btn.innerText='🎥';
+    btn.style.cssText='font-size:21px;cursor:pointer';
+    btn.onclick=function(){
+      pickVideo(async function(file){
+        const url=await uploadMedia(file,'dm');
+        const name=document.getElementById('chat4name').innerText;
+        const snap=await db.collection('users').get();
+        let otherId=null;
+        snap.forEach(function(d){
+          if((d.data().username||'')===name)otherId=d.id;
+        });
+        if(!otherId){alert('Banda nahi mila bhai');return;}
+        const chatId=[auth.currentUser.uid,otherId].sort().join('_');
+        await db.collection('chats').doc(chatId).collection('messages').add({
+          text:'🎥 Video: '+url,video:url,
+          from:auth.currentUser.uid,time:Date.now()
+        });
+        alert('Video chala gaya bhai 🎥');
+      });
+    };
+    photoBtn.after(btn);
+  }
+},900);
+// Story dekhte time video chalao
+setInterval(function(){
+  document.querySelectorAll('#storyViewer img').forEach(function(img){
+    if(img.src.includes('/stories%2F')||img.src.includes('.mp4')){
+      const video=document.createElement('video');
+      video.src=img.src;
+      video.autoplay=true;video.playsInline=true;video.controls=true;
+      video.style.cssText=img.style.cssText;
+      img.replaceWith(video);
+    }
+  });
+},700);
+})();
+</script>
 </body></html>
