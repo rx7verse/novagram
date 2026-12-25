@@ -6258,4 +6258,101 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V52 POST CONTROL ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100034;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openControls(){
+  page.style.display='block';
+  const snap=await db.collection('posts')
+    .where('uid','==',auth.currentUser.uid).get();
+  const posts=[];
+  snap.forEach(function(d){const p=d.data();p._id=d.id;posts.push(p);});
+  posts.sort(function(a,b){
+    return (a.gridOrder||0)-(b.gridOrder||0)||b.time-a.time;
+  });
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="ctlBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Meri Post ke Control 📌</b></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:0 3px 18px" id="ctlGrid"></div>
+  <div id="ctlList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('ctlBack').onclick=function(){page.style.display='none';};
+  const grid=document.getElementById('ctlGrid');
+  posts.filter(function(p){return !p.archived;}).forEach(function(p){
+    const cell=document.createElement('div');
+    cell.style.cssText='position:relative';
+    cell.innerHTML='<img src="'+p.image+'" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">'+
+      (p.pinned?'<span style="position:absolute;top:6px;right:6px">📌</span>':'');
+    grid.appendChild(cell);
+  });
+  const box=document.getElementById('ctlList');
+  if(!posts.length)
+    box.innerHTML='<div style="color:#aaa">Teri koi post nahi hai bhai</div>';
+  posts.forEach(function(p,i){
+    const card=document.createElement('div');
+    card.style.cssText='background:#161616;border-radius:14px;padding:11px;margin-bottom:12px;'+(p.archived?'opacity:.55':'');
+    card.innerHTML='<div style="display:flex;gap:13px;align-items:center">'+
+      '<img src="'+p.image+'" style="width:54px;height:54px;border-radius:9px;object-fit:cover">'+
+      '<div style="flex:1"><div>'+(p.caption||'Bina caption')+'</div>'+
+      '<div style="color:#aaa;font-size:13px;margin-top:3px">'+
+      (p.pinned?'📌 Pin hai ':'')+(p.archived?'🗄️ Archive me hai ':'')+
+      (p.hideLikes?'🙈 Like chhupe hain':'❤️ '+((p.likes||[]).length)+' like')+
+      '</div></div></div>';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:7px;margin-top:11px;flex-wrap:wrap';
+    function btn(label,fn){
+      const b=document.createElement('button');
+      b.innerText=label;
+      b.style.cssText='background:#262626;color:#fff;border:none;border-radius:8px;padding:8px 11px;font-size:13px;font-weight:bold;cursor:pointer';
+      b.onclick=fn;row.appendChild(b);
+    }
+    btn(p.pinned?'📌 Pin hatao':'📌 Pin karo',async function(){
+      await db.collection('posts').doc(p._id).update({pinned:!p.pinned});
+      openControls();
+    });
+    btn(p.archived?'↩️ Wapas lao':'🗄️ Archive',async function(){
+      await db.collection('posts').doc(p._id).update({archived:!p.archived});
+      alert(p.archived?'Post wapas aa gayi bhai':'Post chhup gayi bhai, delete nahi hui');
+      openControls();
+    });
+    btn(p.hideLikes?'👀 Like dikhao':'🙈 Like chhupao',async function(){
+      await db.collection('posts').doc(p._id).update({hideLikes:!p.hideLikes});
+      openControls();
+    });
+    btn('⬆️ Upar',async function(){
+      if(i===0)return;
+      const other=posts[i-1];
+      await db.collection('posts').doc(p._id).update({gridOrder:i-1});
+      await db.collection('posts').doc(other._id).update({gridOrder:i});
+      openControls();
+    });
+    btn('⬇️ Neeche',async function(){
+      if(i===posts.length-1)return;
+      const other=posts[i+1];
+      await db.collection('posts').doc(p._id).update({gridOrder:i+1});
+      await db.collection('posts').doc(other._id).update({gridOrder:i});
+      openControls();
+    });
+    card.appendChild(row);
+    box.appendChild(card);
+  });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('ctlBtn')){
+    const btn=document.createElement('div');
+    btn.id='ctlBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">📌</div>'+
+      '<div style="font-size:12px;margin-top:4px">Control</div>';
+    btn.onclick=openControls;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
