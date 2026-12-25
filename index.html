@@ -2610,4 +2610,42 @@ document.addEventListener('click', function(e){
   }
 }, true);
 </script>
+<script>
+// V18.5 REELS NAYA WALA
+(function(){
+  const btn = document.createElement('div');
+  btn.innerText = '🎬 Reels';
+  btn.style.cssText = 'position:fixed;right:14px;bottom:92px;z-index:999999;background:#fd1d1d;color:#fff;padding:10px 16px;border-radius:24px;font-family:sans-serif;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)';
+  document.body.appendChild(btn);
+
+  btn.onclick = function(){
+    let page = document.getElementById('reelsNew');
+    if(page){ page.style.display = 'block'; return; }
+    page = document.createElement('div');
+    page.id = 'reelsNew';
+    page.style.cssText = 'position:fixed;inset:0;background:#000;z-index:999998;color:#fff;font-family:sans-serif;overflow-y:auto;scroll-snap-type:y mandatory';
+    const videos = [
+      ['Welcome to Novagram Reels 🔥','https://www.w3schools.com/html/mov_bbb.mp4'],
+      ['Swipe up for next reel ⬆️','https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'],
+      ['Your reels will appear here 🎬','https://www.w3schools.com/howto/rain.mp4']
+    ];
+    page.innerHTML = '<div style="position:fixed;top:0;left:0;right:0;padding:16px;display:flex;z-index:2"><b style="font-size:21px">Reels</b><span id="reelsClose" style="margin-left:auto;font-size:24px;cursor:pointer">✕</span></div>';
+    videos.forEach(function(v){
+      const item = document.createElement('div');
+      item.style.cssText = 'height:100dvh;scroll-snap-align:start;position:relative';
+      item.innerHTML = '<video src="' + v[1] + '" controls loop muted playsinline style="width:100%;height:100%;object-fit:cover"></video>' +
+        '<div style="position:absolute;left:14px;bottom:44px"><b>@novagram</b><div style="margin-top:6px">' + v[0] + '</div><div style="margin-top:6px;font-size:13px">🎵 Original audio</div></div>' +
+        '<div style="position:absolute;right:12px;bottom:120px;text-align:center"><div style="font-size:30px;cursor:pointer" onclick="this.innerText=this.innerText==\'❤️\'?\'♡\':\'❤️\'">♡</div><div style="font-size:28px;margin-top:18px">💬</div><div style="font-size:26px;margin-top:18px">➤</div></div>';
+      page.appendChild(item);
+    });
+    document.body.appendChild(page);
+    document.getElementById('reelsClose').onclick = function(){
+      page.querySelectorAll('video').forEach(function(x){ x.pause(); });
+      page.style.display = 'none';
+    };
+    const first = page.querySelector('video');
+    if(first) first.play().catch(function(){});
+  };
+})();
+</script>
 </body></html>
