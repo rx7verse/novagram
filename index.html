@@ -3512,4 +3512,139 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+// ===== V26 REELS ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='reelsPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none;overflow-y:auto;scroll-snap-type:y mandatory';
+document.body.appendChild(page);
+let observer=null;
+
+async function openReels(){
+  page.style.display='block';
+  page.innerHTML='<div style="padding:20px;color:#aaa">Loading...</div>';
+  const snap=await db.collection('reels').get();
+  const reels=[];
+  snap.forEach(function(d){const r=d.data();r._id=d.id;reels.push(r);});
+  reels.sort(function(a,b){return (b.time||0)-(a.time||0);});
+  page.innerHTML=`
+  <div style="position:fixed;top:0;left:0;right:0;display:flex;align-items:center;padding:16px;z-index:5;text-shadow:0 1px 5px #000">
+  <span id="reelsBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:20px;margin-left:16px">Reels</b>
+  <button id="addReel" style="margin-left:auto;background:#0095f6;color:#fff;border:none;border-radius:18px;padding:8px 16px;font-weight:bold;cursor:pointer">＋ Reel</button></div>
+  <input type="file" id="reelFile" accept="video/*" style="display:none">`;
+  document.getElementById('reelsBack').onclick=closeReels;
+  const file=document.getElementById('reelFile');
+  document.getElementById('addReel').onclick=function(){
+    if(confirm('Gallery se video dalna hai? Cancel dabayega to link dal sakta hai'))file.click();
+    else{
+      const url=prompt('Video ka link chipka bhai (.mp4 wala)');
+      if(url)saveReel(url.trim());
+    }
+  };
+  file.onchange=function(){
+    const f=file.files[0];if(!f)return;
+    if(f.size>900000){alert('Video bahut badi hai bhai, chhoti wali daal ya link daal');return;}
+    const reader=new FileReader();
+    reader.onload=function(){saveReel(reader.result);};
+    reader.readAsDataURL(f);
+  };
+  if(!reels.length){
+    page.innerHTML+='<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#aaa">Abhi koi reel nahi hai, pehli tu daal bhai 🎬</div>';
+    return;
+  }
+  reels.forEach(function(r){page.appendChild(reelCard(r));});
+  if(observer)observer.disconnect();
+  observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      const v=en.target.querySelector('video');
+      if(!v)return;
+      if(en.isIntersecting)v.play().catch(function(){});
+      else v.pause();
+    });
+  },{threshold:0.65});
+  page.querySelectorAll('.reelCard').forEach(function(c){observer.observe(c);});
+}
+async function saveReel(src){
+  const me=await getMyData();
+  const caption=prompt('Caption likh bhai')||'';
+  await db.collection('reels').add({
+    video:src,caption:caption,username:me.username||'user',
+    uid:auth.currentUser.uid,likes:[],time:Date.now()
+  });
+  openReels();
+}
+function closeReels(){
+  page.querySelectorAll('video').forEach(function(v){v.pause();});
+  page.style.display='none';
+}
+function reelCard(r){
+  let likes=r.likes||[];
+  const card=document.createElement('div');
+  card.className='reelCard';
+  card.style.cssText='height:100%;scroll-snap-align:start;position:relative;background:#111';
+  card.innerHTML=`
+  <video src="${r.video}" loop playsinline style="width:100%;height:100%;object-fit:cover"></video>
+  <div style="position:absolute;left:14px;bottom:26px;right:84px;text-shadow:0 1px 5px #000">
+  <div style="display:flex;align-items:center;gap:10px">
+  <img src="https://picsum.photos/seed/${r.username}/100/100" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+  <b>${r.username||'user'}</b></div>
+  <div style="margin-top:10px">${r.caption||''}</div>
+  <div style="margin-top:8px;font-size:13px">🎵 Original audio</div></div>
+  <div style="position:absolute;right:12px;bottom:26px;text-align:center;text-shadow:0 1px 5px #000">
+  <div class="rLike" style="font-size:30px;cursor:pointer">${likes.includes(auth.currentUser.uid)?'❤️':'🤍'}</div>
+  <div class="rLikeCount" style="font-size:13px;margin-bottom:18px">${likes.length}</div>
+  <div class="rComment" style="font-size:28px;cursor:pointer">💬</div>
+  <div style="font-size:13px;margin-bottom:18px">Comment</div>
+  <div class="rShare" style="font-size:26px;cursor:pointer">➤</div>
+  <div style="font-size:13px;margin-bottom:18px">Share</div>
+  <div class="rMute" style="font-size:24px;cursor:pointer">🔊</div></div>`;
+  const video=card.querySelector('video');
+  video.onclick=function(){video.paused?video.play():video.pause();};
+  video.ondblclick=function(){
+    if(!likes.includes(auth.currentUser.uid))card.querySelector('.rLike').click();
+  };
+  card.querySelector('.rLike').onclick=async function(){
+    const fresh=await db.collection('reels').doc(r._id).get();
+    likes=(fresh.data()||{}).likes||[];
+    if(likes.includes(auth.currentUser.uid)){
+      likes=likes.filter(function(id){return id!==auth.currentUser.uid;});
+    }else{
+      likes.push(auth.currentUser.uid);
+      if(window.notify)notify(r.uid,'like','liked your reel.');
+    }
+    await db.collection('reels').doc(r._id).set({likes:likes},{merge:true});
+    this.innerText=likes.includes(auth.currentUser.uid)?'❤️':'🤍';
+    card.querySelector('.rLikeCount').innerText=likes.length;
+  };
+  card.querySelector('.rComment').onclick=async function(){
+    const text=prompt('Comment likh bhai');
+    if(!text)return;
+    const me=await getMyData();
+    await db.collection('reels').doc(r._id).collection('comments').add({
+      text:text,username:me.username||'user',time:Date.now()
+    });
+    if(window.notify)notify(r.uid,'comment','commented on your reel: '+text);
+    alert('Comment ho gaya bhai 💬');
+  };
+  card.querySelector('.rShare').onclick=function(){
+    if(navigator.share)navigator.share({title:'Novagram Reel',text:r.caption||'',url:location.href});
+    else prompt('Ye link bhej de bhai',location.href);
+  };
+  card.querySelector('.rMute').onclick=function(){
+    video.muted=!video.muted;
+    this.innerText=video.muted?'🔇':'🔊';
+  };
+  return card;
+}
+
+// Neeche beech wala button dabane se khulega
+document.addEventListener('click',function(e){
+  const bottom=e.clientY>window.innerHeight-90;
+  const middle=e.clientX>window.innerWidth*0.4&&e.clientX<window.innerWidth*0.6;
+  if(bottom&&middle&&page.style.display!=='block')openReels();
+},true);
+})();
+</script>
 </body></html>
