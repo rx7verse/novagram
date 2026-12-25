@@ -3372,4 +3372,144 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+// ===== V25 PROFILE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='profilePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let myPosts=[],savedPosts=[],tab='posts';
+
+function pic(u){return u.dp||u.photo||u.photoURL||u.profilePic||('https://picsum.photos/seed/'+(u.username||'me')+'/100/100');}
+function postImg(p){return p.image||p.img||p.photo||p.url||p.imageUrl||'';}
+
+async function openProfile(){
+  page.style.display='block';
+  page.innerHTML='<div style="padding:20px;color:#aaa">Loading...</div>';
+  const me=await getMyData();
+  const usersSnap=await db.collection('users').get();
+  let followers=0;
+  usersSnap.forEach(function(d){
+    if(d.id!==auth.currentUser.uid&&(d.data().following||[]).includes(auth.currentUser.uid))followers++;
+  });
+  const postsSnap=await db.collection('posts').get();
+  myPosts=[];savedPosts=[];
+  postsSnap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(!postImg(p))return;
+    if(p.uid===auth.currentUser.uid||p.userId===auth.currentUser.uid||p.username===me.username)myPosts.push(p);
+    if((me.saved||[]).includes(d.id))savedPosts.push(p);
+  });
+  myPosts.sort(function(a,b){return (b.time||0)-(a.time||0);});
+
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="profBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">${me.username||'user'}</b>
+  <span style="margin-left:auto;font-size:21px">☰</span></div>
+  <div style="display:flex;align-items:center;padding:6px 20px">
+  <img id="profPic" src="${pic(me)}" style="width:82px;height:82px;border-radius:50%;object-fit:cover;background:#333;cursor:pointer">
+  <div style="flex:1;display:flex;text-align:center">
+  <div style="flex:1"><b style="font-size:17px">${myPosts.length}</b><div style="color:#ccc;font-size:13px">posts</div></div>
+  <div style="flex:1"><b style="font-size:17px">${followers}</b><div style="color:#ccc;font-size:13px">followers</div></div>
+  <div style="flex:1"><b style="font-size:17px">${(me.following||[]).length}</b><div style="color:#ccc;font-size:13px">following</div></div>
+  </div></div>
+  <div style="padding:10px 20px 4px"><b>${me.name||me.username||''}</b>
+  <div style="margin-top:3px;white-space:pre-line">${me.bio||''}</div></div>
+  <div style="display:flex;gap:8px;padding:12px 20px">
+  <button id="editProfile" style="flex:1;background:#262626;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:bold;cursor:pointer">Edit profile</button>
+  <button id="shareProfile" style="flex:1;background:#262626;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:bold;cursor:pointer">Share profile</button></div>
+  <div id="highlights" style="display:flex;gap:18px;padding:10px 20px;overflow-x:auto"></div>
+  <div style="display:flex;border-top:1px solid #1c1c1c;margin-top:8px">
+  <div id="tabPosts" style="flex:1;text-align:center;padding:13px;font-size:21px;cursor:pointer">▦</div>
+  <div id="tabSaved" style="flex:1;text-align:center;padding:13px;font-size:20px;cursor:pointer;opacity:.45">🔖</div></div>
+  <div id="profGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-bottom:40px"></div>
+  <input type="file" id="profFile" accept="image/*" style="display:none">`;
+
+  document.getElementById('profBack').onclick=function(){page.style.display='none';};
+  drawGrid();drawHighlights(me);
+
+  document.getElementById('tabPosts').onclick=function(){
+    tab='posts';this.style.opacity='1';
+    document.getElementById('tabSaved').style.opacity='.45';drawGrid();
+  };
+  document.getElementById('tabSaved').onclick=function(){
+    tab='saved';this.style.opacity='1';
+    document.getElementById('tabPosts').style.opacity='.45';drawGrid();
+  };
+  document.getElementById('editProfile').onclick=async function(){
+    const name=prompt('Naam likh bhai',me.name||'');
+    if(name===null)return;
+    const bio=prompt('Bio likh bhai',me.bio||'');
+    if(bio===null)return;
+    await db.collection('users').doc(auth.currentUser.uid)
+      .set({name:name,bio:bio},{merge:true});
+    openProfile();
+  };
+  document.getElementById('shareProfile').onclick=function(){
+    const link=location.href.split('#')[0]+'#'+(me.username||'');
+    if(navigator.share)navigator.share({title:me.username,text:'Novagram par mujhe follow kar bhai',url:link});
+    else{prompt('Ye link bhej de bhai',link);}
+  };
+  const file=document.getElementById('profFile');
+  document.getElementById('profPic').onclick=function(){file.click();};
+  file.onchange=function(){
+    const f=file.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=async function(){
+      const canvas=document.createElement('canvas');
+      canvas.width=300;canvas.height=300;
+      const s=Math.max(300/img.width,300/img.height);
+      canvas.getContext('2d').drawImage(img,(300-img.width*s)/2,(300-img.height*s)/2,img.width*s,img.height*s);
+      await db.collection('users').doc(auth.currentUser.uid)
+        .set({dp:canvas.toDataURL('image/jpeg',0.75)},{merge:true});
+      openProfile();
+    };
+    img.src=URL.createObjectURL(f);
+  };
+}
+function drawGrid(){
+  const grid=document.getElementById('profGrid');grid.innerHTML='';
+  const list=tab==='posts'?myPosts:savedPosts;
+  list.forEach(function(p){
+    const cell=document.createElement('img');
+    cell.src=postImg(p);
+    cell.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222;cursor:pointer';
+    grid.appendChild(cell);
+  });
+  if(!list.length)
+    grid.innerHTML='<div style="padding:30px 16px;color:#aaa;grid-column:1/4;text-align:center">'+
+      (tab==='posts'?'Abhi koi post nahi hai bhai 📷':'Koi saved post nahi hai 🔖')+'</div>';
+}
+function drawHighlights(me){
+  const box=document.getElementById('highlights');box.innerHTML='';
+  const add=document.createElement('div');
+  add.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+  add.innerHTML='<div style="width:62px;height:62px;border-radius:50%;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:26px">＋</div><div style="font-size:12px;margin-top:5px">New</div>';
+  add.onclick=async function(){
+    const name=prompt('Highlight ka naam?');
+    if(!name)return;
+    const list=me.highlights||[];list.push(name);
+    await db.collection('users').doc(auth.currentUser.uid)
+      .set({highlights:list},{merge:true});
+    openProfile();
+  };
+  box.appendChild(add);
+  (me.highlights||[]).forEach(function(h){
+    const d=document.createElement('div');
+    d.style.cssText='text-align:center;flex-shrink:0';
+    d.innerHTML='<img src="https://picsum.photos/seed/'+h+'/100/100" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #333"><div style="font-size:12px;margin-top:5px">'+h+'</div>';
+    box.appendChild(d);
+  });
+}
+
+// Neeche sabse right wala button dabane se khulega
+document.addEventListener('click',function(e){
+  const bottom=e.clientY>window.innerHeight-90;
+  const last=e.clientX>window.innerWidth*0.8;
+  if(bottom&&last&&page.style.display!=='block')openProfile();
+},true);
+})();
+</script>
 </body></html>
