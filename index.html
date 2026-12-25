@@ -4740,4 +4740,136 @@ setInterval(function(){
 window.openAccounts=openAccounts;
 })();
 </script>
+<script>
+// ===== V36 BROADCAST CHANNEL ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='channelPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100009;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let unsub=null;
+
+async function openChannels(){
+  page.style.display='block';
+  const snap=await db.collection('channels').get();
+  const channels=[];
+  snap.forEach(function(d){const c=d.data();c._id=d.id;channels.push(c);});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="chBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Broadcast channels</b>
+  <button id="createChannel" style="margin-left:auto;background:#0095f6;color:#fff;border:none;border-radius:16px;padding:8px 15px;font-weight:bold;cursor:pointer">＋ Create</button></div>
+  <div id="chList"></div>`;
+  document.getElementById('chBack').onclick=function(){page.style.display='none';};
+  document.getElementById('createChannel').onclick=async function(){
+    const name=prompt('Channel ka naam likh bhai');
+    if(!name)return;
+    const desc=prompt('Channel ke baare me likh bhai')||'';
+    const me=await getMyData();
+    const ref=await db.collection('channels').add({
+      name:name,desc:desc,owner:auth.currentUser.uid,
+      ownerName:me.username||'user',
+      members:[auth.currentUser.uid],time:Date.now()
+    });
+    const doc=await ref.get();
+    const c=doc.data();c._id=ref.id;
+    openChannel(c);
+  };
+  const box=document.getElementById('chList');
+  if(!channels.length)
+    box.innerHTML='<div style="padding:16px;color:#aaa">Abhi koi channel nahi hai, pehla tu bana bhai 📣</div>';
+  channels.forEach(function(c){
+    const joined=(c.members||[]).includes(auth.currentUser.uid);
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer';
+    row.innerHTML='<div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(45deg,#833ab4,#fd1d1d);display:flex;align-items:center;justify-content:center;font-size:24px">📣</div>'+
+      '<div style="flex:1"><b>'+c.name+'</b><div style="color:#aaa;font-size:13px">'+
+      (c.members||[]).length+' members · by '+c.ownerName+'</div></div>'+
+      (joined?'<span style="color:#0095f6;font-size:13px;font-weight:bold">Joined</span>':'');
+    row.onclick=function(){openChannel(c);};
+    box.appendChild(row);
+  });
+}
+function openChannel(c){
+  const isOwner=c.owner===auth.currentUser.uid;
+  const joined=(c.members||[]).includes(auth.currentUser.uid);
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #1c1c1c">
+  <span id="chRoomBack" style="font-size:24px;cursor:pointer">←</span>
+  <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(45deg,#833ab4,#fd1d1d);display:flex;align-items:center;justify-content:center">📣</div>
+  <div><b>${c.name}</b><div style="color:#aaa;font-size:12px">${(c.members||[]).length} members</div></div></div>
+  <div id="chMsgs" style="position:absolute;top:70px;bottom:${isOwner||!joined?'86px':'20px'};left:0;right:0;overflow-y:auto;padding:16px"></div>
+  ${isOwner
+    ? '<div style="position:absolute;bottom:0;left:0;right:0;padding:12px"><div style="display:flex;gap:9px;align-items:center;border:1px solid #333;border-radius:26px;padding:5px 6px 5px 16px"><input id="chInput" placeholder="Message..." style="flex:1;background:none;border:none;outline:none;color:#fff;font-size:15px"><button id="chSend" style="background:#0095f6;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-weight:bold;cursor:pointer">Send</button></div></div>'
+    : (!joined
+      ? '<div style="position:absolute;bottom:0;left:0;right:0;padding:16px"><button id="joinChannel" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:bold;cursor:pointer">Join channel</button></div>'
+      : '')}`;
+  document.getElementById('chRoomBack').onclick=function(){
+    if(unsub)unsub();openChannels();
+  };
+  const ref=db.collection('channels').doc(c._id).collection('messages');
+  if(unsub)unsub();
+  unsub=ref.onSnapshot(function(snap){
+    const box=document.getElementById('chMsgs');if(!box)return;
+    const msgs=[];snap.forEach(function(d){const m=d.data();m._id=d.id;msgs.push(m);});
+    msgs.sort(function(a,b){return a.time-b.time;});
+    box.innerHTML='<div style="text-align:center;color:#aaa;padding:10px 20px 24px">'+(c.desc||'')+'</div>';
+    msgs.forEach(function(m){
+      const bubble=document.createElement('div');
+      bubble.style.cssText='background:#262626;border-radius:18px;padding:11px 15px;margin:6px 0;max-width:82%';
+      bubble.innerHTML='<span></span><div style="margin-top:7px;font-size:14px">'+
+        '<span class="chReact" style="cursor:pointer">❤️ '+((m.hearts||[]).length)+'</span>'+
+        '<span style="color:#888;font-size:12px;margin-left:12px">'+
+        new Date(m.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'</span></div>';
+      bubble.querySelector('span').innerText=m.text;
+      bubble.querySelector('.chReact').onclick=async function(){
+        let hearts=m.hearts||[];
+        if(hearts.includes(auth.currentUser.uid))
+          hearts=hearts.filter(function(id){return id!==auth.currentUser.uid;});
+        else hearts.push(auth.currentUser.uid);
+        await ref.doc(m._id).set({hearts:hearts},{merge:true});
+      };
+      box.appendChild(bubble);
+    });
+    box.scrollTop=box.scrollHeight;
+  });
+  if(isOwner){
+    async function send(){
+      const input=document.getElementById('chInput');
+      const text=input.value.trim();if(!text)return;
+      input.value='';
+      await ref.add({text:text,hearts:[],time:Date.now()});
+      (c.members||[]).forEach(function(uid){
+        if(window.notify)notify(uid,'channel',c.name+' me naya message aaya 📣');
+      });
+    }
+    document.getElementById('chSend').onclick=send;
+    document.getElementById('chInput').onkeydown=function(e){if(e.key==='Enter')send();};
+  }
+  if(!joined&&!isOwner){
+    document.getElementById('joinChannel').onclick=async function(){
+      const members=(c.members||[]).concat(auth.currentUser.uid);
+      await db.collection('channels').doc(c._id).set({members:members},{merge:true});
+      c.members=members;
+      openChannel(c);
+    };
+  }
+}
+// DM wale page me Channels button jod do
+setInterval(function(){
+  const dm=document.getElementById('dm4');
+  if(dm&&dm.style.display==='block'&&!document.getElementById('channelBtn')){
+    const btn=document.createElement('button');
+    btn.id='channelBtn';
+    btn.innerText='📣 Channels';
+    btn.style.cssText='position:fixed;bottom:22px;right:16px;background:#262626;color:#fff;border:none;border-radius:20px;padding:11px 18px;font-weight:bold;cursor:pointer;z-index:100010';
+    btn.onclick=openChannels;
+    document.body.appendChild(btn);
+  }
+  const btn=document.getElementById('channelBtn');
+  if(btn)btn.style.display=(dm&&dm.style.display==='block')?'block':'none';
+},800);
+window.openChannels=openChannels;
+})();
+</script>
 </body></html>
