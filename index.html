@@ -2813,4 +2813,281 @@ document.addEventListener('click', function(e){
   if(uparRight && bandHai) openDM();
 }, true);
 </script>
+<script>
+// ===== V22 DM FULL ASLI =====
+(function(){
+const st=document.createElement('style');
+st.innerHTML=`
+#dm4,#chat4,#call4{position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none}
+#chat4{z-index:99999}#call4{z-index:100000}
+.row4{display:flex;align-items:center;gap:14px;padding:10px 16px;cursor:pointer}
+.bub4{max-width:70%;padding:9px 14px;border-radius:20px;margin:2px 0;clear:both;word-wrap:break-word;position:relative}
+.mine4{background:linear-gradient(45deg,#833ab4,#fd1d1d);float:right}
+.theirs4{background:#262626;float:left}
+.noteBubble{background:#262626;border-radius:14px;padding:5px 9px;font-size:11px;max-width:76px;margin:0 auto 4px;word-wrap:break-word}`;
+document.head.appendChild(st);
+
+const dm=document.createElement('div');dm.id='dm4';
+dm.innerHTML=`
+<div style="display:flex;align-items:center;padding:16px">
+<span id="dm4back" style="font-size:24px;cursor:pointer">←</span>
+<b id="dm4me" style="font-size:20px;margin-left:16px">Messages</b>
+<button id="dm4group" style="margin-left:auto;background:#262626;color:#fff;border:none;border-radius:16px;padding:8px 14px;cursor:pointer">＋ Group</button></div>
+<div style="margin:0 16px;background:#262626;border-radius:10px;padding:9px 14px;display:flex;gap:8px">🔍
+<input id="dm4search" placeholder="Search" style="background:none;border:none;outline:none;color:#fff;flex:1;font-size:15px"></div>
+<div id="dm4notes" style="display:flex;gap:16px;padding:16px 16px 6px;overflow-x:auto;align-items:flex-end"></div>
+<div style="padding:14px 16px 4px"><b>Messages</b></div>
+<div id="dm4list"></div>`;
+document.body.appendChild(dm);
+
+const chat=document.createElement('div');chat.id='chat4';
+chat.innerHTML=`
+<div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #1c1c1c">
+<span id="chat4back" style="font-size:24px;cursor:pointer">←</span>
+<img id="chat4pic" style="width:38px;height:38px;border-radius:50%;object-fit:cover;margin-left:14px;background:#333">
+<div style="margin-left:10px"><b id="chat4name"></b><div id="chat4status" style="color:#aaa;font-size:12px"></div></div>
+<span id="chat4vanish" style="margin-left:auto;font-size:19px;cursor:pointer;opacity:.4">👻</span>
+<span id="chat4call" style="margin-left:20px;font-size:20px;cursor:pointer">📞</span>
+<span id="chat4video" style="margin-left:20px;font-size:21px;cursor:pointer">🎥</span></div>
+<div id="chat4box" style="position:absolute;top:64px;bottom:118px;left:0;right:0;overflow-y:auto;padding:16px"></div>
+<div id="reply4" style="display:none;position:absolute;bottom:76px;left:12px;right:12px;background:#1c1c1c;border-radius:12px;padding:9px 14px;color:#ccc;font-size:13px"></div>
+<div style="position:absolute;bottom:0;left:0;right:0;padding:10px 12px">
+<div style="display:flex;gap:6px;font-size:21px;padding:0 4px 8px">
+<span class="emo4">❤️</span><span class="emo4">😂</span><span class="emo4">😮</span><span class="emo4">😢</span><span class="emo4">🔥</span><span class="emo4">👍</span></div>
+<div style="display:flex;gap:9px;align-items:center;border:1px solid #333;border-radius:26px;padding:5px 6px 5px 16px">
+<input id="chat4input" placeholder="Message..." style="flex:1;background:none;border:none;outline:none;color:#fff;font-size:15px">
+<span id="chat4photo" style="font-size:21px;cursor:pointer">🖼️</span>
+<span id="chat4mic" style="font-size:21px;cursor:pointer">🎤</span>
+<button id="chat4send" style="background:#0095f6;color:#fff;border:none;border-radius:20px;padding:9px 16px;font-weight:bold;cursor:pointer">Send</button>
+</div></div>
+<input type="file" id="chat4file" accept="image/*" style="display:none">`;
+document.body.appendChild(chat);
+
+const call=document.createElement('div');call.id='call4';
+call.innerHTML=`<div style="display:flex;padding:14px 16px;align-items:center"><b id="call4title">Call</b>
+<button id="call4end" style="margin-left:auto;background:#fd1d1d;color:#fff;border:none;border-radius:20px;padding:9px 18px;font-weight:bold;cursor:pointer">End</button></div>
+<iframe id="call4frame" allow="camera;microphone;autoplay;fullscreen" style="width:100%;height:calc(100% - 62px);border:none"></iframe>`;
+document.body.appendChild(call);
+
+let users=[],meData={},curId=null,curName='',curUser=null,unsub=null,unsubMeta=null,reply='',vanish=false,seenAt=0;
+function pic(u){return u.dp||u.photo||u.photoURL||u.profilePic||('https://picsum.photos/seed/'+u._name+'/100/100');}
+function msgsRef(){return db.collection('chats').doc(curId).collection('messages');}
+function activeText(u){
+  if(!u.lastActive) return 'Active recently';
+  const diff=Date.now()-u.lastActive;
+  if(diff<120000) return 'Active now';
+  if(diff<3600000) return 'Active '+Math.floor(diff/60000)+'m ago';
+  if(diff<86400000) return 'Active '+Math.floor(diff/3600000)+'h ago';
+  return 'Active '+Math.floor(diff/86400000)+'d ago';
+}
+function isActive(u){return u.lastActive && Date.now()-u.lastActive<120000;}
+
+// Asli presence: har 30 second me batao main online hu
+setInterval(function(){
+  if(auth.currentUser) db.collection('users').doc(auth.currentUser.uid)
+    .set({lastActive:Date.now()},{merge:true});
+},30000);
+
+async function openDM4(){
+  dm.style.display='block';
+  meData=await getMyData();
+  document.getElementById('dm4me').innerText=meData.username||'Messages';
+  await db.collection('users').doc(auth.currentUser.uid).set({lastActive:Date.now()},{merge:true});
+  const snap=await db.collection('users').get();users=[];
+  snap.forEach(function(d){
+    if(d.id===auth.currentUser.uid){meData=Object.assign(meData,d.data());}
+    else{const u=d.data();u._id=d.id;u._name=u.username||'user';users.push(u);}
+  });
+  const notes=document.getElementById('dm4notes');
+  notes.innerHTML='';
+  const myNote=document.createElement('div');
+  myNote.style.cssText='text-align:center;flex-shrink:0;cursor:pointer;width:82px';
+  myNote.innerHTML='<div class="noteBubble">'+(meData.note||'Share a thought...')+'</div>'+
+    '<img src="'+pic(Object.assign({_name:meData.username||'me'},meData))+'" style="width:62px;height:62px;border-radius:50%;object-fit:cover">'+
+    '<div style="color:#aaa;font-size:12px;margin-top:5px">Your note</div>';
+  myNote.onclick=async function(){
+    const n=prompt('Apna note likh bhai (60 akshar tak)',meData.note||'');
+    if(n===null)return;
+    meData.note=n.slice(0,60);
+    await db.collection('users').doc(auth.currentUser.uid).set({note:meData.note},{merge:true});
+    openDM4();
+  };
+  notes.appendChild(myNote);
+  users.forEach(function(u){
+    const d=document.createElement('div');
+    d.style.cssText='text-align:center;flex-shrink:0;width:82px;cursor:pointer';
+    d.innerHTML=(u.note?'<div class="noteBubble">'+u.note+'</div>':'<div style="height:26px"></div>')+
+      '<img src="'+pic(u)+'" style="width:62px;height:62px;border-radius:50%;object-fit:cover">'+
+      '<div style="color:#aaa;font-size:12px;margin-top:5px">'+u._name+'</div>';
+    d.onclick=function(){openChat4([auth.currentUser.uid,u._id].sort().join('_'),u);};
+    notes.appendChild(d);
+  });
+  draw('');
+  const gs=await db.collection('chats').where('members','array-contains',auth.currentUser.uid).get();
+  gs.forEach(function(d){
+    const g=d.data();if(!g.group)return;
+    const row=document.createElement('div');row.className='row4';
+    row.innerHTML='<div style="width:56px;height:56px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:24px">👥</div><div><b>'+g.name+'</b><div style="color:#aaa;font-size:14px">Group chat</div></div>';
+    row.onclick=function(){openChat4(d.id,{_name:g.name});};
+    document.getElementById('dm4list').prepend(row);
+  });
+}
+function draw(q){
+  const list=document.getElementById('dm4list');list.innerHTML='';
+  users.filter(function(u){return u._name.toLowerCase().includes(q.toLowerCase());}).forEach(function(u){
+    const row=document.createElement('div');row.className='row4';
+    row.innerHTML='<div style="position:relative"><img src="'+pic(u)+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;background:#333">'+
+      (isActive(u)?'<span style="position:absolute;bottom:2px;right:2px;width:14px;height:14px;background:#2ecc71;border:2px solid #000;border-radius:50%"></span>':'')+
+      '</div><div><b>'+u._name+'</b><div style="color:#aaa;font-size:14px">'+activeText(u)+'</div></div><span style="margin-left:auto;font-size:21px">📷</span>';
+    row.onclick=function(){openChat4([auth.currentUser.uid,u._id].sort().join('_'),u);};
+    list.appendChild(row);
+  });
+}
+document.getElementById('dm4search').oninput=function(){draw(this.value);};
+document.getElementById('dm4back').onclick=function(){dm.style.display='none';};
+document.getElementById('dm4group').onclick=async function(){
+  const names=prompt('Group me kisko dalna hai? Username comma laga ke likh\n'+users.map(function(u){return u._name;}).join(', '));
+  if(!names)return;
+  const picked=users.filter(function(u){return names.toLowerCase().includes(u._name.toLowerCase());});
+  if(!picked.length){alert('Koi user nahi mila bhai');return;}
+  const gname=prompt('Group ka naam?')||'Group';
+  const ref=await db.collection('chats').add({group:true,name:gname,
+    members:[auth.currentUser.uid].concat(picked.map(function(u){return u._id;}))});
+  openChat4(ref.id,{_name:gname});
+};
+
+function openChat4(id,u){
+  curId=id;curUser=u;curName=u._name;seenAt=0;
+  document.getElementById('chat4name').innerText=u._name;
+  document.getElementById('chat4pic').src=pic(u);
+  document.getElementById('chat4status').innerText=u._id?activeText(u):'Group chat';
+  chat.style.display='block';
+  const box=document.getElementById('chat4box');
+  if(unsub)unsub();if(unsubMeta)unsubMeta();
+  // Maine dekh liya, ye likh do (asli seen ke liye)
+  db.collection('chats').doc(curId).set(
+    {['seen_'+auth.currentUser.uid]:Date.now()},{merge:true});
+  unsubMeta=db.collection('chats').doc(curId).onSnapshot(function(d){
+    const data=d.data()||{};
+    const typing=data.typing&&data.typing!==auth.currentUser.uid&&Date.now()-data.typingTime<4000;
+    const status=document.getElementById('chat4status');
+    status.innerText=typing?'typing...':(curUser._id?activeText(curUser):'Group chat');
+    status.style.color=typing?'#0095f6':'#aaa';
+    Object.keys(data).forEach(function(k){
+      if(k.startsWith('seen_')&&k!=='seen_'+auth.currentUser.uid) seenAt=data[k];
+    });
+    renderSeen();
+  });
+  let lastMine=null;
+  window.renderSeen=function(){
+    const el=document.getElementById('seen4');
+    if(!el||!lastMine)return;
+    el.innerText=seenAt>=lastMine.time
+      ? 'Seen · '+new Date(seenAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+      : 'Delivered';
+  };
+  unsub=msgsRef().onSnapshot(function(snap){
+    const msgs=[];snap.forEach(function(d){const m=d.data();m._id=d.id;msgs.push(m);});
+    msgs.sort(function(a,b){return a.time-b.time;});
+    box.innerHTML='';lastMine=null;
+    msgs.forEach(function(m){
+      const mine=m.from===auth.currentUser.uid;
+      if(mine)lastMine=m;
+      if(m.vanish&&!mine)setTimeout(function(){msgsRef().doc(m._id).delete();},10000);
+      const b=document.createElement('div');b.className='bub4 '+(mine?'mine4':'theirs4');
+      b.innerHTML=(m.reply?'<div style="opacity:.75;font-size:12px;border-left:3px solid #fff;padding-left:7px;margin-bottom:5px">'+m.reply+'</div>':'')+
+        (m.photo?'<img src="'+m.photo+'" style="width:200px;border-radius:14px;display:block">':'')+
+        (m.audio?'<audio controls src="'+m.audio+'" style="width:210px"></audio>':'')+
+        '<span></span>'+(m.vanish?' 👻':'')+
+        (m.react?'<span style="position:absolute;bottom:-12px;right:6px;background:#262626;border-radius:12px;padding:1px 5px;font-size:12px">'+m.react+'</span>':'');
+      b.querySelector('span').innerText=m.text||'';
+      b.ondblclick=function(){msgsRef().doc(m._id).update({react:m.react?'':'❤️'});};
+      let t;b.onpointerdown=function(){t=setTimeout(function(){
+        if(mine&&confirm('Unsend this message?'))msgsRef().doc(m._id).delete();
+        else{reply=m.text||'Photo';const bar=document.getElementById('reply4');bar.style.display='block';bar.innerText='Replying to: '+reply;}
+      },550);};
+      b.onpointerup=function(){clearTimeout(t);};
+      box.appendChild(b);
+    });
+    if(lastMine){
+      const s=document.createElement('div');s.id='seen4';
+      s.style.cssText='clear:both;text-align:right;color:#aaa;font-size:12px;padding-top:5px';
+      box.appendChild(s);renderSeen();
+    }
+    box.scrollTop=box.scrollHeight;
+    db.collection('chats').doc(curId).set(
+      {['seen_'+auth.currentUser.uid]:Date.now()},{merge:true});
+  });
+}
+async function send4(data){
+  data.from=auth.currentUser.uid;data.time=Date.now();data.reply=reply;data.vanish=vanish;
+  reply='';document.getElementById('reply4').style.display='none';
+  await msgsRef().add(data);
+}
+const input=document.getElementById('chat4input');
+function doSend(){const v=input.value.trim();if(v){send4({text:v});input.value='';}}
+document.getElementById('chat4send').onclick=doSend;
+input.onkeydown=function(e){if(e.key==='Enter')doSend();};
+input.oninput=function(){
+  db.collection('chats').doc(curId).set({typing:auth.currentUser.uid,typingTime:Date.now()},{merge:true});
+};
+document.querySelectorAll('.emo4').forEach(function(s){s.style.cursor='pointer';s.onclick=function(){send4({text:s.innerText});};});
+
+// Gallery se asli photo
+const fileInput=document.getElementById('chat4file');
+document.getElementById('chat4photo').onclick=function(){fileInput.click();};
+fileInput.onchange=function(){
+  const file=fileInput.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=function(){
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,700/img.width);
+    canvas.width=img.width*scale;canvas.height=img.height*scale;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    send4({photo:canvas.toDataURL('image/jpeg',0.7)});
+  };
+  img.src=URL.createObjectURL(file);
+  fileInput.value='';
+};
+// Asli voice note
+let rec=null,chunks=[];
+document.getElementById('chat4mic').onclick=async function(){
+  if(rec&&rec.state==='recording'){rec.stop();this.innerText='🎤';return;}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    rec=new MediaRecorder(stream);chunks=[];
+    rec.ondataavailable=function(e){chunks.push(e.data);};
+    rec.onstop=function(){
+      stream.getTracks().forEach(function(t){t.stop();});
+      const reader=new FileReader();
+      reader.onload=function(){send4({audio:reader.result});};
+      reader.readAsDataURL(new Blob(chunks,{type:'audio/webm'}));
+    };
+    rec.start();this.innerText='⏹️';
+  }catch(e){alert('Mic ki permission de bhai 🎤');}
+};
+document.getElementById('chat4vanish').onclick=function(){
+  vanish=!vanish;this.style.opacity=vanish?'1':'.4';
+  alert(vanish?'👻 Vanish mode ON':'Vanish mode OFF');
+};
+function startCall(video){
+  call.style.display='block';
+  document.getElementById('call4title').innerText=(video?'🎥 ':'📞 ')+curName;
+  document.getElementById('call4frame').src='https://meet.jit.si/novagram-'+curId+
+    '#config.startWithVideoMuted='+(video?'false':'true')+'&config.prejoinPageEnabled=false';
+}
+document.getElementById('chat4call').onclick=function(){startCall(false);};
+document.getElementById('chat4video').onclick=function(){startCall(true);};
+document.getElementById('call4end').onclick=function(){
+  document.getElementById('call4frame').src='';call.style.display='none';
+};
+document.getElementById('chat4back').onclick=function(){
+  chat.style.display='none';if(unsub)unsub();if(unsubMeta)unsubMeta();
+};
+document.addEventListener('click',function(e){
+  if(e.clientY<130&&e.clientX>window.innerWidth*0.86&&dm.style.display!=='block'&&chat.style.display!=='block')
+    openDM4();
+},true);
+})();
+</script>
 </body></html>
