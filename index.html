@@ -5528,4 +5528,119 @@ setInterval(function(){
 },800);
 })();
 </script>
+<script>
+// ===== V45 CAROUSEL ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100027;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function shrink(file){
+  return new Promise(function(resolve){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      c.width=800;c.height=800;
+      const s=Math.max(800/img.width,800/img.height);
+      c.getContext('2d').drawImage(img,(800-img.width*s)/2,(800-img.height*s)/2,img.width*s,img.height*s);
+      resolve(c.toDataURL('image/jpeg',0.75));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function openCarousel(){
+  page.style.display='block';
+  const snap=await db.collection('posts').get();
+  const items=[];
+  snap.forEach(function(d){
+    const p=d.data();p._id=d.id;
+    if(p.images&&p.images.length>1)items.push(p);
+  });
+  items.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="carBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Carousel Posts 🎠</b></div>
+  <div style="padding:6px 16px 18px">
+  <button id="newCar" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">+ Carousel banao</button></div>
+  <div id="carList" style="padding-bottom:40px"></div>`;
+  document.getElementById('carBack').onclick=function(){page.style.display='none';};
+  document.getElementById('newCar').onclick=createCarousel;
+  const box=document.getElementById('carList');
+  if(!items.length)
+    box.innerHTML='<div style="color:#aaa;padding:0 16px">Abhi koi carousel nahi hai bhai, pehla bana</div>';
+  items.forEach(function(p){
+    const card=document.createElement('div');
+    card.style.cssText='margin-bottom:26px';
+    let idx=0;
+    card.innerHTML='<div style="padding:0 16px 10px"><b>'+p.username+'</b></div>'+
+      '<div style="position:relative"><img style="width:100%;aspect-ratio:1;object-fit:cover;display:block">'+
+      '<span style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:20px;font-size:13px"></span>'+
+      '<span class="prev" style="position:absolute;left:10px;top:50%;background:rgba(0,0,0,.55);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px">‹</span>'+
+      '<span class="next" style="position:absolute;right:10px;top:50%;background:rgba(0,0,0,.55);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px">›</span></div>'+
+      '<div class="dots" style="text-align:center;padding:9px 0 2px"></div>'+
+      '<div class="cap" style="padding:4px 16px"></div>';
+    const img=card.querySelector('img');
+    const count=card.querySelectorAll('span')[0];
+    const dots=card.querySelector('.dots');
+    const cap=card.querySelector('.cap');
+    function show(){
+      img.src=p.images[idx];
+      count.innerText=(idx+1)+'/'+p.images.length;
+      dots.innerHTML=p.images.map(function(_,i){
+        return '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px;background:'+(i===idx?'#0095f6':'#555')+'"></span>';
+      }).join('');
+      const c=(p.captions&&p.captions[idx])||p.caption||'';
+      cap.innerHTML='<b>'+p.username+'</b> '+c;
+    }
+    card.querySelector('.prev').onclick=function(){idx=(idx-1+p.images.length)%p.images.length;show();};
+    card.querySelector('.next').onclick=function(){idx=(idx+1)%p.images.length;show();};
+    let startX=0;
+    img.ontouchstart=function(e){startX=e.touches[0].clientX;};
+    img.ontouchend=function(e){
+      const dx=e.changedTouches[0].clientX-startX;
+      if(dx<-40)idx=Math.min(idx+1,p.images.length-1);
+      if(dx>40)idx=Math.max(idx-1,0);
+      show();
+    };
+    show();
+    box.appendChild(card);
+  });
+}
+function createCarousel(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';input.multiple=true;
+  input.onchange=async function(){
+    const files=Array.from(input.files).slice(0,10);
+    if(files.length<2){alert('Kam se kam 2 photo chun bhai');return;}
+    const images=[],captions=[];
+    for(let i=0;i<files.length;i++){
+      images.push(await shrink(files[i]));
+      captions.push(prompt('Photo '+(i+1)+' ka caption likh bhai')||'');
+    }
+    const me=await getMyData();
+    await db.collection('posts').add({
+      image:images[0],images:images,captions:captions,
+      caption:captions[0],username:me.username||'user',
+      uid:auth.currentUser.uid,likes:[],time:Date.now()
+    });
+    alert('Carousel post ho gaya bhai 🎠');
+    openCarousel();
+  };
+  input.click();
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('carBtn')){
+    const btn=document.createElement('div');
+    btn.id='carBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🎠</div>'+
+      '<div style="font-size:12px;margin-top:4px">Carousel</div>';
+    btn.onclick=openCarousel;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
