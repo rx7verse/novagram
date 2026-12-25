@@ -2594,4 +2594,20 @@ sampleReels.push(
   {username:'novagram', caption:'Your reels will appear here 🎬', song:'Original audio', video:'https://www.w3schools.com/howto/rain.mp4', likes:210}
 );
 </script>
+<style>
+#reelsPage{position:fixed !important;inset:0 !important;z-index:99999 !important}
+#reelAddModal{position:fixed !important;z-index:100000 !important}
+</style>
+<script>
+// V18.4 REELS BUTTON FIX
+document.addEventListener('click', function(e){
+  const neeche = e.clientY > window.innerHeight - 80;
+  const chauthaButton = e.clientX > window.innerWidth * 0.55 && e.clientX < window.innerWidth * 0.78;
+  if(neeche && chauthaButton && !e.target.closest('#reelsPage')){
+    e.preventDefault();
+    e.stopPropagation();
+    openReels();
+  }
+}, true);
+</script>
 </body></html>
