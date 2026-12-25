@@ -6463,4 +6463,154 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V54 STORY STICKER ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100036;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openStickers(){
+  page.style.display='block';
+  const me=await getMyData();
+  const snap=await db.collection('storyStickers').get();
+  const items=[];
+  snap.forEach(function(d){
+    const s=d.data();s._id=d.id;
+    if(Date.now()-s.time<24*60*60*1000)items.push(s);
+  });
+  items.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="stBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Story Sticker 🎯</b></div>
+  <div style="display:flex;gap:8px;padding:6px 16px 18px;flex-wrap:wrap">
+  <button data-k="poll" class="stNew" style="background:#0095f6;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">📊 Poll</button>
+  <button data-k="question" class="stNew" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">❓ Sawal</button>
+  <button data-k="quiz" class="stNew" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">🧠 Quiz</button>
+  <button data-k="countdown" class="stNew" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">⏳ Countdown</button>
+  <button data-k="link" class="stNew" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">🔗 Link</button>
+  <button data-k="addyours" class="stNew" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer">➕ Add Yours</button></div>
+  <div id="stList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('stBack').onclick=function(){page.style.display='none';};
+  document.querySelectorAll('.stNew').forEach(function(b){
+    b.onclick=function(){create(b.dataset.k,me);};
+  });
+  const box=document.getElementById('stList');
+  if(!items.length)
+    box.innerHTML='<div style="color:#aaa">Abhi koi sticker nahi hai bhai, upar se bana</div>';
+  items.forEach(function(s){
+    const card=document.createElement('div');
+    card.style.cssText='background:#161616;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center';
+    const icons={poll:'📊',question:'❓',quiz:'🧠',countdown:'⏳',link:'🔗',addyours:'➕'};
+    card.innerHTML='<div style="color:#aaa;font-size:13px;margin-bottom:8px">'+
+      icons[s.kind]+' @'+s.username+'</div>'+
+      '<div style="font-size:18px;font-weight:bold;margin-bottom:13px">'+s.title+'</div>';
+    const area=document.createElement('div');
+    card.appendChild(area);
+    const answers=s.answers||{};
+    const mine=answers[me.username];
+    if(s.kind==='poll'||s.kind==='quiz'){
+      s.options.forEach(function(opt,i){
+        const total=Object.keys(answers).length;
+        const count=Object.values(answers).filter(function(a){return a===i;}).length;
+        const pct=total?Math.round(count/total*100):0;
+        const b=document.createElement('button');
+        b.innerText=opt+(mine!==undefined?'  '+pct+'%':'')+
+          (s.kind==='quiz'&&mine!==undefined?(i===s.correct?' ✅':' ❌'):'');
+        b.style.cssText='display:block;width:100%;margin-bottom:8px;border:none;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer;color:#fff;background:'+
+          (mine===i?'#0095f6':'#262626');
+        b.onclick=async function(){
+          answers[me.username]=i;
+          await db.collection('storyStickers').doc(s._id).update({answers:answers});
+          if(s.kind==='quiz')
+            alert(i===s.correct?'Sahi jawab bhai 🎉':'Galat ho gaya bhai 😅');
+          openStickers();
+        };
+        area.appendChild(b);
+      });
+    }else if(s.kind==='question'||s.kind==='addyours'){
+      const b=document.createElement('button');
+      b.innerText=s.kind==='question'?'✍️ Jawab do':'➕ Apna jodo';
+      b.style.cssText='background:#0095f6;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-weight:bold;cursor:pointer';
+      b.onclick=async function(){
+        const text=prompt(s.kind==='question'?'Jawab likh bhai':'Apna wala likh bhai');
+        if(!text)return;
+        answers[me.username]=text;
+        await db.collection('storyStickers').doc(s._id).update({answers:answers});
+        openStickers();
+      };
+      area.appendChild(b);
+      Object.keys(answers).forEach(function(name){
+        const d=document.createElement('div');
+        d.style.cssText='background:#262626;border-radius:10px;padding:9px;margin-top:8px;text-align:left';
+        d.innerHTML='<b>@'+name+'</b> '+answers[name];
+        area.appendChild(d);
+      });
+    }else if(s.kind==='countdown'){
+      const left=s.endsAt-Date.now();
+      const d=document.createElement('div');
+      d.style.cssText='font-size:24px;font-weight:bold';
+      d.innerText=left<=0?'Ho gaya 🎉':
+        Math.floor(left/3600000)+' ghante '+
+        Math.floor(left%3600000/60000)+' minute bache';
+      area.appendChild(d);
+    }else if(s.kind==='link'){
+      const a=document.createElement('a');
+      a.href=s.url;a.target='_blank';a.innerText='🔗 '+s.url;
+      a.style.cssText='color:#0095f6;word-break:break-all';
+      area.appendChild(a);
+    }
+    box.appendChild(card);
+  });
+}
+async function create(kind,me){
+  const data={kind:kind,username:me.username,
+    uid:auth.currentUser.uid,answers:{},time:Date.now()};
+  if(kind==='poll'){
+    data.title=prompt('Poll ka sawal likh bhai');if(!data.title)return;
+    const a=prompt('Pehla jawab','Haan');if(!a)return;
+    const b=prompt('Dusra jawab','Nahi');if(!b)return;
+    data.options=[a,b];
+  }else if(kind==='quiz'){
+    data.title=prompt('Quiz ka sawal likh bhai');if(!data.title)return;
+    data.options=[];
+    for(let i=1;i<=3;i++){
+      const o=prompt('Jawab number '+i);if(!o)return;
+      data.options.push(o);
+    }
+    data.correct=parseInt(prompt('Sahi jawab kaun sa number hai? 1, 2 ya 3'))-1;
+    if(!(data.correct>=0&&data.correct<3)){alert('Number galat hai bhai');return;}
+  }else if(kind==='question'){
+    data.title=prompt('Sawal likh bhai, jaise: Kuch puchho mujhse');if(!data.title)return;
+  }else if(kind==='addyours'){
+    data.title=prompt('Add Yours ka naam likh bhai, jaise: Apni best photo');if(!data.title)return;
+  }else if(kind==='countdown'){
+    data.title=prompt('Kis cheez ka countdown hai bhai?');if(!data.title)return;
+    const when=prompt('Kab hai? Aise likh:\n2026-12-31 23:59');if(!when)return;
+    data.endsAt=new Date(when.replace(' ','T')).getTime();
+    if(!data.endsAt){alert('Time galat hai bhai');return;}
+  }else if(kind==='link'){
+    data.title=prompt('Link ke upar kya likha dikhe bhai?');if(!data.title)return;
+    data.url=prompt('Link chipka bhai');if(!data.url)return;
+    if(data.url.indexOf('http')!==0)data.url='https://'+data.url;
+  }
+  await db.collection('storyStickers').add(data);
+  alert('Sticker lag gaya bhai 🎯 24 ghante rahega');
+  openStickers();
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('stBtn')){
+    const btn=document.createElement('div');
+    btn.id='stBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🎯</div>'+
+      '<div style="font-size:12px;margin-top:4px">Sticker</div>';
+    btn.onclick=openStickers;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
