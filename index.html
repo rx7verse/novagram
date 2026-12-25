@@ -6355,4 +6355,112 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V53 CLOSE FRIENDS ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100035;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function shrink(file){
+  return new Promise(function(resolve){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      c.width=720;c.height=1280;
+      const s=Math.max(720/img.width,1280/img.height);
+      c.getContext('2d').drawImage(img,(720-img.width*s)/2,(1280-img.height*s)/2,img.width*s,img.height*s);
+      resolve(c.toDataURL('image/jpeg',0.75));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function openCloseFriends(){
+  page.style.display='block';
+  const me=await getMyData();
+  const myList=me.closeFriends||[];
+  const usersSnap=await db.collection('users').get();
+  const users={};
+  usersSnap.forEach(function(d){users[d.id]=d.data();});
+  const snap=await db.collection('closeStories').get();
+  const stories=[];
+  snap.forEach(function(d){
+    const s=d.data();s._id=d.id;
+    if(Date.now()-s.time>24*60*60*1000)return;
+    const author=users[s.uid]||{};
+    const allowed=s.uid===auth.currentUser.uid||
+      (author.closeFriends||[]).indexOf(me.username)>=0;
+    if(allowed)stories.push(s);
+  });
+  stories.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="cfBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Close Friends 💚</b></div>
+  <div style="display:flex;gap:10px;padding:6px 16px 18px">
+  <button id="cfStory" style="flex:1;background:#1db954;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">💚 Hari story lagao</button>
+  <button id="cfList" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">Meri list (${myList.length})</button></div>
+  <div id="cfBox" style="padding:0 16px 40px"></div>`;
+  document.getElementById('cfBack').onclick=function(){page.style.display='none';};
+  document.getElementById('cfList').onclick=async function(){
+    const names=[];
+    Object.keys(users).forEach(function(id){
+      if(id!==auth.currentUser.uid&&users[id].username)
+        names.push(users[id].username);
+    });
+    const pick=prompt('Kisko Close Friends me rakhna hai?\nNaam comma laga ke likh bhai\nDost: '+names.join(', '),myList.join(', '));
+    if(pick===null)return;
+    const list=pick.split(',').map(function(x){return x.trim();})
+      .filter(function(x){return names.indexOf(x)>=0;});
+    await db.collection('users').doc(auth.currentUser.uid)
+      .update({closeFriends:list});
+    alert('List ban gayi bhai 💚 '+list.length+' dost hain isme');
+    openCloseFriends();
+  };
+  document.getElementById('cfStory').onclick=function(){
+    if(!myList.length){
+      alert('Pehle list bana bhai, warna story kisi ko nahi dikhegi');
+      return;
+    }
+    const input=document.createElement('input');
+    input.type='file';input.accept='image/*';
+    input.onchange=async function(){
+      if(!input.files[0])return;
+      const image=await shrink(input.files[0]);
+      await db.collection('closeStories').add({
+        image:image,uid:auth.currentUser.uid,
+        username:me.username,time:Date.now()
+      });
+      alert('Hari story lag gayi bhai 💚 Sirf teri list walo ko dikhegi');
+      openCloseFriends();
+    };
+    input.click();
+  };
+  const box=document.getElementById('cfBox');
+  if(!stories.length)
+    box.innerHTML='<div style="color:#aaa">Abhi koi hari story nahi hai bhai</div>';
+  stories.forEach(function(s){
+    const card=document.createElement('div');
+    card.style.cssText='margin-bottom:22px';
+    card.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">'+
+      '<span style="width:38px;height:38px;border-radius:50%;border:3px solid #1db954;display:flex;align-items:center;justify-content:center">💚</span>'+
+      '<b>'+s.username+'</b><span style="color:#1db954;font-size:13px">Close Friends</span></div>'+
+      '<img src="'+s.image+'" style="width:100%;border-radius:14px">';
+    box.appendChild(card);
+  });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('cfBtn')){
+    const btn=document.createElement('div');
+    btn.id='cfBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#12351f;border:3px solid #1db954;display:flex;align-items:center;justify-content:center;font-size:26px">💚</div>'+
+      '<div style="font-size:12px;margin-top:4px">Close Fr.</div>';
+    btn.onclick=openCloseFriends;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
