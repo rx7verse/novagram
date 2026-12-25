@@ -3910,4 +3910,158 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+// ===== V29 SETTINGS ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='settingsPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100002;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function row(icon,label,right){
+  return '<div class="setRow" data-label="'+label+'" style="display:flex;align-items:center;gap:16px;padding:16px;cursor:pointer">'+
+    '<span style="font-size:21px;width:26px;text-align:center">'+icon+'</span>'+
+    '<span style="flex:1">'+label+'</span>'+(right||'<span style="color:#888">›</span>')+'</div>';
+}
+function toggle(on){
+  return '<span style="width:48px;height:28px;border-radius:14px;background:'+(on?'#0095f6':'#333')+';position:relative;display:inline-block">'+
+    '<span style="position:absolute;top:3px;'+(on?'right:3px':'left:3px')+';width:22px;height:22px;border-radius:50%;background:#fff"></span></span>';
+}
+
+async function openSettings(){
+  page.style.display='block';
+  const me=await getMyData();
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="setBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Settings and activity</b></div>
+  <div style="padding:8px 16px 4px;color:#aaa;font-size:14px">How you use Novagram</div>
+  ${row('🔖','Saved')}
+  ${row('🕐','Archive')}
+  ${row('⭐','Close friends')}
+  <div style="padding:20px 16px 4px;color:#aaa;font-size:14px">Who can see your content</div>
+  ${row('🔒','Private account',toggle(!!me.isPrivate))}
+  ${row('🚫','Blocked')}
+  ${row('👻','Hide story from')}
+  <div style="padding:20px 16px 4px;color:#aaa;font-size:14px">How others can interact with you</div>
+  ${row('💬','Messages and story replies',toggle(me.allowMessages!==false))}
+  ${row('🏷️','Tags and mentions',toggle(me.allowTags!==false))}
+  ${row('❤️','Hide like counts',toggle(!!me.hideLikes))}
+  <div style="padding:20px 16px 4px;color:#aaa;font-size:14px">Your account</div>
+  ${row('👤','Account status')}
+  ${row('🔑','Change password')}
+  ${row('🌙','Dark mode',toggle(me.darkMode!==false))}
+  <div style="height:26px"></div>
+  <div id="logoutBtn" style="padding:16px;color:#0095f6;cursor:pointer">Log out</div>
+  <div id="deleteBtn" style="padding:16px 16px 50px;color:#fd1d1d;cursor:pointer">Delete account</div>`;
+  document.getElementById('setBack').onclick=function(){page.style.display='none';};
+
+  page.querySelectorAll('.setRow').forEach(function(r){
+    r.onclick=async function(){
+      const label=r.dataset.label;
+      const fresh=await getMyData();
+      async function flip(field){
+        await db.collection('users').doc(auth.currentUser.uid)
+          .set({[field]:!fresh[field]},{merge:true});
+        openSettings();
+      }
+      if(label==='Private account')flip('isPrivate');
+      else if(label==='Hide like counts')flip('hideLikes');
+      else if(label==='Dark mode'){
+        await db.collection('users').doc(auth.currentUser.uid)
+          .set({darkMode:fresh.darkMode===false},{merge:true});
+        document.body.style.filter=fresh.darkMode===false?'':'invert(1) hue-rotate(180deg)';
+        openSettings();
+      }
+      else if(label==='Messages and story replies'){
+        await db.collection('users').doc(auth.currentUser.uid)
+          .set({allowMessages:fresh.allowMessages===false},{merge:true});
+        openSettings();
+      }
+      else if(label==='Tags and mentions'){
+        await db.collection('users').doc(auth.currentUser.uid)
+          .set({allowTags:fresh.allowTags===false},{merge:true});
+        openSettings();
+      }
+      else if(label==='Close friends'||label==='Blocked'||label==='Hide story from'){
+        pickUsers(label,fresh);
+      }
+      else if(label==='Saved'||label==='Archive'){
+        alert(label==='Saved'?'Profile me 🔖 wale tab me saved posts hain bhai':'Archive jald jod raha hu bhai');
+      }
+      else if(label==='Account status'){
+        alert('✅ Account bilkul theek hai bhai, koi strike nahi');
+      }
+      else if(label==='Change password'){
+        const email=auth.currentUser.email;
+        if(!email){alert('Is account me email nahi hai bhai');return;}
+        await auth.sendPasswordResetEmail(email);
+        alert('Password badalne ka link '+email+' par bhej diya bhai 📧');
+      }
+    };
+  });
+  document.getElementById('logoutBtn').onclick=async function(){
+    if(!confirm('Log out karna hai bhai?'))return;
+    await auth.signOut();
+    location.reload();
+  };
+  document.getElementById('deleteBtn').onclick=async function(){
+    if(!confirm('Pakka? Account hamesha ke liye jayega bhai'))return;
+    if(prompt('Pakka hai to DELETE likh')!=='DELETE')return;
+    await db.collection('users').doc(auth.currentUser.uid).delete();
+    try{await auth.currentUser.delete();}catch(e){}
+    location.reload();
+  };
+}
+async function pickUsers(label,me){
+  const field=label==='Close friends'?'closeFriends':
+              label==='Blocked'?'blocked':'hideStoryFrom';
+  const current=me[field]||[];
+  const snap=await db.collection('users').get();
+  let html='<div style="display:flex;align-items:center;padding:16px">'+
+    '<span id="pickBack" style="font-size:24px;cursor:pointer">←</span>'+
+    '<b style="font-size:19px;margin-left:16px">'+label+'</b></div>';
+  const users=[];
+  snap.forEach(function(d){
+    if(d.id===auth.currentUser.uid)return;
+    users.push({id:d.id,data:d.data()});
+  });
+  page.innerHTML=html+'<div id="pickList"></div>';
+  document.getElementById('pickBack').onclick=openSettings;
+  const box=document.getElementById('pickList');
+  if(!users.length)box.innerHTML='<div style="padding:16px;color:#aaa">Koi dusra user nahi hai</div>';
+  users.forEach(function(u){
+    const name=u.data.username||'user';
+    const on=current.includes(u.id);
+    const rowEl=document.createElement('div');
+    rowEl.style.cssText='display:flex;align-items:center;gap:13px;padding:10px 16px';
+    rowEl.innerHTML='<img src="https://picsum.photos/seed/'+name+'/100/100" style="width:46px;height:46px;border-radius:50%;object-fit:cover"><b style="flex:1">'+name+'</b>';
+    const btn=document.createElement('button');
+    btn.innerText=on?'Remove':'Add';
+    btn.style.cssText='border:none;border-radius:9px;padding:8px 16px;font-weight:bold;cursor:pointer;'+
+      (on?'background:#262626;color:#fff':'background:#0095f6;color:#fff');
+    btn.onclick=async function(){
+      const fresh=await getMyData();
+      let list=fresh[field]||[];
+      if(list.includes(u.id))list=list.filter(function(id){return id!==u.id;});
+      else list.push(u.id);
+      await db.collection('users').doc(auth.currentUser.uid)
+        .set({[field]:list},{merge:true});
+      pickUsers(label,Object.assign(fresh,{[field]:list}));
+    };
+    rowEl.appendChild(btn);
+    box.appendChild(rowEl);
+  });
+}
+
+// Profile khula ho aur upar right ☰ dabao to khulega
+document.addEventListener('click',function(e){
+  const prof=document.getElementById('profilePage');
+  const menuArea=e.clientY<90&&e.clientX>window.innerWidth*0.85;
+  if(menuArea&&prof&&prof.style.display==='block'&&page.style.display!=='block')
+    openSettings();
+},true);
+window.openSettings=openSettings;
+})();
+</script>
 </body></html>
