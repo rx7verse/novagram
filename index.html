@@ -3212,4 +3212,164 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+// ===== V24 EXPLORE + SEARCH ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='explorePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none;overflow-y:auto';
+page.innerHTML=`
+<div style="padding:14px 16px;position:sticky;top:0;background:#000;z-index:2">
+<div style="background:#262626;border-radius:10px;padding:9px 14px;display:flex;gap:8px">🔍
+<input id="exploreSearch" placeholder="Search" style="background:none;border:none;outline:none;color:#fff;flex:1;font-size:15px">
+<span id="exploreClose" style="cursor:pointer;color:#aaa">✕</span></div></div>
+<div id="exploreUsers"></div>
+<div id="exploreGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding-bottom:30px"></div>`;
+document.body.appendChild(page);
+
+const view=document.createElement('div');
+view.id='postView';
+view.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99999;display:none;overflow-y:auto';
+document.body.appendChild(view);
+
+let allPosts=[],allUsers=[];
+function postImg(p){return p.image||p.img||p.photo||p.url||p.imageUrl||'';}
+function userPic(u){return u.dp||u.photo||u.photoURL||u.profilePic||('https://picsum.photos/seed/'+(u.username||'user')+'/100/100');}
+
+async function openExplore(){
+  page.style.display='block';
+  const grid=document.getElementById('exploreGrid');
+  grid.innerHTML='<div style="padding:16px;color:#aaa">Loading...</div>';
+  const ps=await db.collection('posts').get();allPosts=[];
+  ps.forEach(function(d){const p=d.data();p._id=d.id;if(postImg(p))allPosts.push(p);});
+  allPosts.sort(function(a,b){return (b.time||b.createdAt||0)-(a.time||a.createdAt||0);});
+  const us=await db.collection('users').get();allUsers=[];
+  us.forEach(function(d){const u=d.data();u._id=d.id;allUsers.push(u);});
+  drawGrid('');drawUsers('');
+}
+function drawGrid(q){
+  const grid=document.getElementById('exploreGrid');grid.innerHTML='';
+  allPosts.filter(function(p){
+    return ((p.caption||'')+' '+(p.username||'')).toLowerCase().includes(q.toLowerCase());
+  }).forEach(function(p){
+    const cell=document.createElement('div');
+    cell.style.cssText='position:relative;cursor:pointer';
+    cell.innerHTML='<img src="'+postImg(p)+'" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222">'+
+      '<span style="position:absolute;bottom:6px;left:8px;font-size:13px;text-shadow:0 1px 4px #000">❤️ '+((p.likes||[]).length)+'</span>';
+    cell.onclick=function(){openPost(p);};
+    grid.appendChild(cell);
+  });
+  if(!grid.innerHTML)
+    grid.innerHTML='<div style="padding:16px;color:#aaa">Kuch nahi mila bhai</div>';
+}
+function drawUsers(q){
+  const box=document.getElementById('exploreUsers');box.innerHTML='';
+  if(!q)return;
+  allUsers.filter(function(u){
+    return (u.username||'').toLowerCase().includes(q.toLowerCase());
+  }).forEach(function(u){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:13px;padding:9px 16px;cursor:pointer';
+    row.innerHTML='<img src="'+userPic(u)+'" style="width:46px;height:46px;border-radius:50%;object-fit:cover;background:#333">'+
+      '<div><b>'+(u.username||'user')+'</b><div style="color:#aaa;font-size:13px">'+(u.bio||'Novagram')+'</div></div>';
+    row.onclick=function(){
+      document.getElementById('exploreSearch').value=u.username||'';
+      drawGrid(u.username||'');drawUsers('');
+    };
+    box.appendChild(row);
+  });
+}
+document.getElementById('exploreSearch').oninput=function(){
+  drawGrid(this.value);drawUsers(this.value);
+};
+document.getElementById('exploreClose').onclick=function(){page.style.display='none';};
+
+async function openPost(p){
+  const me=await getMyData();
+  let likes=p.likes||[];
+  view.style.display='block';
+  view.innerHTML=`
+  <div style="display:flex;align-items:center;padding:14px 16px">
+  <span id="postBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="margin-left:16px">Explore</b></div>
+  <div style="display:flex;align-items:center;gap:11px;padding:6px 16px 12px">
+  <img src="https://picsum.photos/seed/${p.username||'user'}/100/100" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+  <b>${p.username||'user'}</b></div>
+  <img id="postImg" src="${postImg(p)}" style="width:100%;display:block;background:#222">
+  <div style="display:flex;gap:20px;padding:14px 16px 6px;font-size:25px">
+  <span id="postLike" style="cursor:pointer">${likes.includes(auth.currentUser.uid)?'❤️':'🤍'}</span>
+  <span>💬</span><span>➤</span>
+  <span id="postSave" style="margin-left:auto;cursor:pointer">🔖</span></div>
+  <div id="postLikeCount" style="padding:0 16px;font-weight:bold">${likes.length} likes</div>
+  <div style="padding:7px 16px"><b>${p.username||'user'}</b> ${p.caption||''}</div>
+  <div id="postComments" style="padding:4px 16px"></div>
+  <div style="display:flex;gap:10px;align-items:center;padding:14px 16px 40px">
+  <img src="${userPic(me)}" style="width:34px;height:34px;border-radius:50%;object-fit:cover">
+  <input id="commentInput" placeholder="Add a comment..." style="flex:1;background:none;border:none;outline:none;color:#fff;font-size:15px">
+  <button id="commentPost" style="background:none;border:none;color:#0095f6;font-weight:bold;cursor:pointer;font-size:15px">Post</button></div>`;
+  document.getElementById('postBack').onclick=function(){view.style.display='none';};
+
+  async function toggleLike(){
+    const fresh=await db.collection('posts').doc(p._id).get();
+    likes=(fresh.data()||{}).likes||[];
+    if(likes.includes(auth.currentUser.uid)){
+      likes=likes.filter(function(id){return id!==auth.currentUser.uid;});
+    }else{
+      likes.push(auth.currentUser.uid);
+      if(window.notify&&p.uid)notify(p.uid,'like','liked your post.');
+      if(window.notify&&p.userId)notify(p.userId,'like','liked your post.');
+    }
+    await db.collection('posts').doc(p._id).set({likes:likes},{merge:true});
+    p.likes=likes;
+    document.getElementById('postLike').innerText=
+      likes.includes(auth.currentUser.uid)?'❤️':'🤍';
+    document.getElementById('postLikeCount').innerText=likes.length+' likes';
+  }
+  document.getElementById('postLike').onclick=toggleLike;
+  document.getElementById('postImg').ondblclick=function(){
+    if(!likes.includes(auth.currentUser.uid))toggleLike();
+  };
+  document.getElementById('postSave').onclick=async function(){
+    const fresh=await getMyData();
+    let saved=fresh.saved||[];
+    if(saved.includes(p._id)){
+      saved=saved.filter(function(id){return id!==p._id;});
+      this.style.opacity='.4';
+    }else{saved.push(p._id);this.style.opacity='1';}
+    await db.collection('users').doc(auth.currentUser.uid)
+      .set({saved:saved},{merge:true});
+  };
+
+  const commentsRef=db.collection('posts').doc(p._id).collection('comments');
+  commentsRef.onSnapshot(function(snap){
+    const box=document.getElementById('postComments');
+    if(!box)return;
+    const items=[];
+    snap.forEach(function(d){items.push(d.data());});
+    items.sort(function(a,b){return a.time-b.time;});
+    box.innerHTML=items.map(function(c){
+      return '<div style="padding:5px 0"><b>'+c.username+'</b> '+c.text+'</div>';
+    }).join('')||'<div style="color:#aaa;padding:5px 0">Pehla comment tu kar bhai</div>';
+  });
+  document.getElementById('commentPost').onclick=async function(){
+    const input=document.getElementById('commentInput');
+    const text=input.value.trim();if(!text)return;
+    input.value='';
+    await commentsRef.add({
+      text:text,username:me.username||'user',
+      uid:auth.currentUser.uid,time:Date.now()
+    });
+    if(window.notify&&(p.uid||p.userId))
+      notify(p.uid||p.userId,'comment','commented: '+text);
+  };
+}
+
+// Neeche wala 🔍 dabane se khulega (dusra button)
+document.addEventListener('click',function(e){
+  const bottom=e.clientY>window.innerHeight-90;
+  const second=e.clientX>window.innerWidth*0.2&&e.clientX<window.innerWidth*0.4;
+  if(bottom&&second&&page.style.display!=='block')openExplore();
+},true);
+})();
+</script>
 </body></html>
