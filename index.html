@@ -6707,4 +6707,214 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V57 GROUP RULE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100039;display:none;overflow-y:auto';
+document.body.appendChild(page);
+let unsub=null;
+const themes={
+  neela:'#0095f6',baingani:'#7b2ff7',gulabi:'#e1306c',
+  hara:'#1db954',narangi:'#f77737',laal:'#ed4956'
+};
+function shrink(file){
+  return new Promise(function(resolve){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      c.width=300;c.height=300;
+      const s=Math.max(300/img.width,300/img.height);
+      c.getContext('2d').drawImage(img,(300-img.width*s)/2,(300-img.height*s)/2,img.width*s,img.height*s);
+      resolve(c.toDataURL('image/jpeg',0.8));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function openGroups(){
+  page.style.display='block';
+  if(unsub){unsub();unsub=null;}
+  const me=await getMyData();
+  const snap=await db.collection('groupChats')
+    .where('members','array-contains',me.username).get();
+  const groups=[];
+  snap.forEach(function(d){const g=d.data();g._id=d.id;groups.push(g);});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="gcBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Group ke Rule 👑</b></div>
+  <div id="gcList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('gcBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('gcList');
+  if(!groups.length)
+    box.innerHTML='<div style="color:#aaa">Pehle 👥 Group se group bana bhai</div>';
+  groups.forEach(function(g){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:13px;background:#161616;border-radius:14px;padding:13px;margin-bottom:11px;align-items:center;cursor:pointer';
+    row.innerHTML=(g.photo?
+      '<img src="'+g.photo+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':
+      '<span style="width:48px;height:48px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:22px">👥</span>')+
+      '<div style="flex:1"><b>'+g.name+'</b>'+
+      '<div style="color:#aaa;font-size:13px;margin-top:3px">Admin: @'+g.admin+' • '+g.members.length+' dost</div></div><span>›</span>';
+    row.onclick=function(){openChat(me,g._id);};
+    box.appendChild(row);
+  });
+}
+async function openChat(me,groupId){
+  const g=(await db.collection('groupChats').doc(groupId).get()).data();
+  const nick=g.nicknames||{};
+  const color=themes[g.theme]||themes.neela;
+  const isAdmin=g.admin===me.username;
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="gcBack2" style="font-size:24px;cursor:pointer">←</span>
+  <div style="margin-left:16px;flex:1"><b style="font-size:18px">${g.name}</b>
+  <div style="color:#aaa;font-size:13px">${g.members.length} dost • Admin @${g.admin}</div></div>
+  <button id="gcInfo" style="background:#262626;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-weight:bold;cursor:pointer">ℹ️ Rule</button></div>
+  <div id="gcMsgs" style="padding:0 16px 110px"></div>
+  <div style="position:fixed;left:0;right:0;bottom:0;background:#000;display:flex;gap:9px;padding:13px 16px">
+  <input id="gcInput" placeholder="Message likh bhai..." style="flex:1;background:#262626;color:#fff;border:none;border-radius:22px;padding:13px 16px;outline:none">
+  <button id="gcSend" style="background:${color};color:#fff;border:none;border-radius:22px;padding:0 20px;font-weight:bold;cursor:pointer">Bhejo</button></div>`;
+  document.getElementById('gcBack2').onclick=openGroups;
+  document.getElementById('gcInfo').onclick=function(){
+    openInfo(me,groupId);
+  };
+  document.getElementById('gcSend').onclick=async function(){
+    const input=document.getElementById('gcInput');
+    if(!input.value.trim())return;
+    if(g.onlyAdmin&&!isAdmin){
+      alert('Is group me sirf admin bhej sakta hai bhai 👑');
+      return;
+    }
+    await db.collection('groupChats').doc(groupId)
+      .collection('msgs').add({
+        from:me.username,text:input.value.trim(),time:Date.now()
+      });
+    input.value='';
+  };
+  if(unsub)unsub();
+  unsub=db.collection('groupChats').doc(groupId).collection('msgs')
+    .orderBy('time').onSnapshot(function(snap){
+      const box=document.getElementById('gcMsgs');
+      if(!box)return;
+      box.innerHTML='';
+      snap.forEach(function(d){
+        const m=d.data();
+        const mine=m.from===me.username;
+        const shown=nick[m.from]||('@'+m.from);
+        const wrap=document.createElement('div');
+        wrap.style.cssText='margin-bottom:10px;'+(mine?'text-align:right':'');
+        wrap.innerHTML=(mine?'':'<div style="color:#aaa;font-size:12px;margin-bottom:3px">'+shown+'</div>')+
+          '<span style="display:inline-block;max-width:75%;text-align:left;padding:11px 15px;border-radius:20px;background:'+
+          (mine?color:'#262626')+'">'+m.text+'</span>';
+        box.appendChild(wrap);
+      });
+    });
+}
+async function openInfo(me,groupId){
+  const g=(await db.collection('groupChats').doc(groupId).get()).data();
+  const nick=g.nicknames||{};
+  const isAdmin=g.admin===me.username;
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="gcBack3" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Group ki jaankari ℹ️</b></div>
+  <div style="text-align:center;padding:10px 16px 20px">
+  ${g.photo?'<img src="'+g.photo+'" style="width:92px;height:92px;border-radius:50%;object-fit:cover">':
+  '<div style="width:92px;height:92px;border-radius:50%;background:#262626;margin:auto;display:flex;align-items:center;justify-content:center;font-size:40px">👥</div>'}
+  <div style="font-size:20px;font-weight:bold;margin-top:12px">${g.name}</div></div>
+  <div id="gcActions" style="padding:0 16px"></div>
+  <div style="padding:20px 16px 8px"><b>Dost (${g.members.length})</b></div>
+  <div id="gcMembers" style="padding:0 16px 40px"></div>`;
+  document.getElementById('gcBack3').onclick=function(){openChat(me,groupId);};
+  const actions=document.getElementById('gcActions');
+  function action(label,fn,red){
+    const b=document.createElement('button');
+    b.innerText=label;
+    b.style.cssText='display:block;width:100%;text-align:left;background:#161616;color:'+
+      (red?'#ed4956':'#fff')+';border:none;border-radius:12px;padding:15px;margin-bottom:9px;font-weight:bold;cursor:pointer';
+    b.onclick=fn;actions.appendChild(b);
+  }
+  action('🎨 Theme badlo',async function(){
+    const pick=prompt('Theme chun bhai:\n'+Object.keys(themes).join(', '),g.theme||'neela');
+    if(!pick||!themes[pick.trim()])return;
+    await db.collection('groupChats').doc(groupId).update({theme:pick.trim()});
+    alert('Theme badal gaya bhai 🎨 Sabko dikhega');
+    openInfo(me,groupId);
+  });
+  action('✏️ Mera nickname',async function(){
+    const name=prompt('Is group me tera naam kya dikhe bhai?',nick[me.username]||'');
+    if(name===null)return;
+    nick[me.username]=name;
+    await db.collection('groupChats').doc(groupId).update({nicknames:nick});
+    openInfo(me,groupId);
+  });
+  if(isAdmin){
+    action('👑 Group ka naam badlo',async function(){
+      const name=prompt('Naya naam likh bhai',g.name);
+      if(!name)return;
+      await db.collection('groupChats').doc(groupId).update({name:name});
+      openInfo(me,groupId);
+    });
+    action('🖼️ Group ki photo badlo',function(){
+      const input=document.createElement('input');
+      input.type='file';input.accept='image/*';
+      input.onchange=async function(){
+        if(!input.files[0])return;
+        const photo=await shrink(input.files[0]);
+        await db.collection('groupChats').doc(groupId).update({photo:photo});
+        openInfo(me,groupId);
+      };
+      input.click();
+    });
+    action(g.onlyAdmin?'🔓 Sabko message karne do':'🔒 Sirf admin message kare',async function(){
+      await db.collection('groupChats').doc(groupId)
+        .update({onlyAdmin:!g.onlyAdmin});
+      openInfo(me,groupId);
+    });
+  }
+  action('🚪 Group chhod do',async function(){
+    if(!confirm('Group chhodna hai bhai?'))return;
+    await db.collection('groupChats').doc(groupId).update({
+      members:firebase.firestore.FieldValue.arrayRemove(me.username)
+    });
+    openGroups();
+  },true);
+  const box=document.getElementById('gcMembers');
+  g.members.forEach(function(name){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:12px;background:#161616;border-radius:12px;padding:13px;margin-bottom:9px;align-items:center';
+    row.innerHTML='<div style="flex:1"><b>'+(nick[name]||name)+'</b>'+
+      '<div style="color:#aaa;font-size:13px">@'+name+
+      (g.admin===name?' • 👑 Admin':'')+'</div></div>';
+    if(isAdmin&&name!==me.username){
+      const b=document.createElement('button');
+      b.innerText='Hatao';
+      b.style.cssText='background:#262626;color:#ed4956;border:none;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer';
+      b.onclick=async function(){
+        if(!confirm(name+' ko group se hatana hai?'))return;
+        await db.collection('groupChats').doc(groupId).update({
+          members:firebase.firestore.FieldValue.arrayRemove(name)
+        });
+        openInfo(me,groupId);
+      };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('gcBtn')){
+    const btn=document.createElement('div');
+    btn.id='gcBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">👑</div>'+
+      '<div style="font-size:12px;margin-top:4px">GC Rule</div>';
+    btn.onclick=openGroups;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
