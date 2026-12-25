@@ -5733,4 +5733,97 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V47 TAG ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100029;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openTags(){
+  page.style.display='block';
+  const snap=await db.collection('posts').get();
+  const posts=[];
+  snap.forEach(function(d){const p=d.data();p._id=d.id;posts.push(p);});
+  posts.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="tagBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Tag 🏷️</b></div>
+  <div style="display:flex;gap:10px;padding:6px 16px 18px">
+  <button id="taggedMe" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">Mujhe tag kiya</button>
+  <button id="byPlace" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">📍 Jagah se dekho</button></div>
+  <div id="tagList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('tagBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('tagList');
+  function render(list,empty){
+    box.innerHTML=list.length?'':'<div style="color:#aaa">'+empty+'</div>';
+    list.forEach(function(p){
+      const card=document.createElement('div');
+      card.style.cssText='display:flex;gap:13px;background:#161616;border-radius:14px;padding:11px;margin-bottom:12px;align-items:center';
+      card.innerHTML='<img src="'+p.image+'" style="width:58px;height:58px;border-radius:9px;object-fit:cover">'+
+        '<div style="flex:1"><b>'+p.username+'</b>'+
+        '<div style="color:#aaa;font-size:13px;margin-top:3px">'+
+        (p.tags&&p.tags.length?'🏷️ '+p.tags.map(function(t){return '@'+t;}).join(' '):'Koi tag nahi')+
+        (p.place?'<br>📍 '+p.place:'')+'</div></div>';
+      if(p.uid===auth.currentUser.uid){
+        const btn=document.createElement('button');
+        btn.innerText='Tag karo';
+        btn.style.cssText='background:#262626;color:#fff;border:none;border-radius:9px;padding:9px 13px;font-weight:bold;cursor:pointer;flex-shrink:0';
+        btn.onclick=async function(){
+          const users=await db.collection('users').get();
+          const names=[];
+          users.forEach(function(d){
+            const u=d.data();
+            if(d.id!==auth.currentUser.uid&&u.username)names.push(u.username);
+          });
+          const who=prompt('Kisko tag karna hai? Naam likh bhai\n'+names.join(', '));
+          if(!who)return;
+          if(names.indexOf(who.trim())<0){alert('Ye naam wala dost nahi mila bhai');return;}
+          const place=prompt('Jagah ka naam likh bhai, jaise Gopalganj\nNa likhna ho to khaali chhod de',p.place||'')||'';
+          const tags=p.tags||[];
+          if(tags.indexOf(who.trim())<0)tags.push(who.trim());
+          await db.collection('posts').doc(p._id).update({tags:tags,place:place});
+          await db.collection('notifications').add({
+            toUsername:who.trim(),fromUsername:p.username,
+            type:'tag',text:p.username+' ne tujhe post me tag kiya 🏷️',
+            time:Date.now(),read:false
+          });
+          alert('@'+who.trim()+' tag ho gaya bhai 🏷️');
+          openTags();
+        };
+        card.appendChild(btn);
+      }
+      box.appendChild(card);
+    });
+  }
+  render(posts,'Abhi koi post nahi hai bhai');
+  document.getElementById('taggedMe').onclick=async function(){
+    const me=await getMyData();
+    render(posts.filter(function(p){
+      return p.tags&&p.tags.indexOf(me.username)>=0;
+    }),'Abhi kisi ne tujhe tag nahi kiya bhai');
+  };
+  document.getElementById('byPlace').onclick=function(){
+    const place=prompt('Jagah ka naam likh bhai');
+    if(!place)return;
+    render(posts.filter(function(p){
+      return p.place&&p.place.toLowerCase().indexOf(place.toLowerCase())>=0;
+    }),'Is jagah ki koi post nahi mili bhai');
+  };
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('tagBtn')){
+    const btn=document.createElement('div');
+    btn.id='tagBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🏷️</div>'+
+      '<div style="font-size:12px;margin-top:4px">Tag</div>';
+    btn.onclick=openTags;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
