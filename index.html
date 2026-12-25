@@ -5307,4 +5307,128 @@ setInterval(function(){
 window.openCollab=openCollab;
 })();
 </script>
+<script>
+// ===== V43 SCHEDULED POST + DRAFT ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='schedulePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100024;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openSchedule(){
+  page.style.display='block';
+  const snap=await db.collection('scheduledPosts')
+    .where('uid','==',auth.currentUser.uid).get();
+  const items=[];
+  snap.forEach(function(d){const s=d.data();s._id=d.id;items.push(s);});
+  items.sort(function(a,b){return a.publishAt-b.publishAt;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="schBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Scheduled & Drafts</b></div>
+  <div style="display:flex;gap:10px;padding:6px 16px 16px">
+  <button id="newSchedule" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">⏰ Schedule karo</button>
+  <button id="newDraft" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">📝 Draft banao</button></div>
+  <div id="schList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('schBack').onclick=function(){page.style.display='none';};
+  document.getElementById('newSchedule').onclick=function(){createItem(true);};
+  document.getElementById('newDraft').onclick=function(){createItem(false);};
+  const box=document.getElementById('schList');
+  if(!items.length)
+    box.innerHTML='<div style="color:#aaa">Abhi kuch nahi hai bhai, pehla bana</div>';
+  items.forEach(function(s){
+    const card=document.createElement('div');
+    card.style.cssText='display:flex;gap:14px;background:#161616;border-radius:14px;padding:12px;margin-bottom:12px;align-items:center';
+    card.innerHTML='<img src="'+s.image+'" style="width:64px;height:64px;border-radius:9px;object-fit:cover">'+
+      '<div style="flex:1"><div>'+(s.caption||'Bina caption')+'</div>'+
+      '<div style="color:#aaa;font-size:13px;margin-top:4px">'+
+      (s.draft?'📝 Draft':'⏰ '+new Date(s.publishAt).toLocaleString())+'</div></div>';
+    const btn=document.createElement('button');
+    btn.innerText=s.draft?'Post karo':'Cancel';
+    btn.style.cssText='background:#262626;color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:bold;cursor:pointer';
+    btn.onclick=async function(){
+      if(s.draft){
+        await publish(s);
+        alert('Draft post ho gaya bhai 🎉');
+      }else{
+        if(!confirm('Schedule cancel karna hai?'))return;
+        await db.collection('scheduledPosts').doc(s._id).delete();
+      }
+      openSchedule();
+    };
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+function createItem(isSchedule){
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';
+  input.onchange=function(){
+    const f=input.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=async function(){
+      const canvas=document.createElement('canvas');
+      canvas.width=800;canvas.height=800;
+      const s=Math.max(800/img.width,800/img.height);
+      canvas.getContext('2d').drawImage(img,(800-img.width*s)/2,(800-img.height*s)/2,img.width*s,img.height*s);
+      const caption=prompt('Caption likh bhai')||'';
+      let publishAt=0;
+      if(isSchedule){
+        const when=prompt('Kab lagani hai? Aise likh bhai:\n2026-12-26 18:30');
+        if(!when)return;
+        publishAt=new Date(when.replace(' ','T')).getTime();
+        if(!publishAt||publishAt<Date.now()){
+          alert('Time galat hai bhai, aage ka time likh');return;
+        }
+      }
+      const me=await getMyData();
+      await db.collection('scheduledPosts').add({
+        image:canvas.toDataURL('image/jpeg',0.78),caption:caption,
+        uid:auth.currentUser.uid,username:me.username||'user',
+        draft:!isSchedule,publishAt:publishAt,time:Date.now()
+      });
+      alert(isSchedule?'Schedule ho gaya bhai ⏰ Time par lag jayegi':'Draft save ho gaya bhai 📝');
+      openSchedule();
+    };
+    img.src=URL.createObjectURL(f);
+  };
+  input.click();
+}
+async function publish(s){
+  await db.collection('posts').add({
+    image:s.image,caption:s.caption,username:s.username,
+    uid:s.uid,likes:[],time:Date.now()
+  });
+  await db.collection('scheduledPosts').doc(s._id).delete();
+}
+// Time ho gaya to khud post kar do
+async function checkScheduled(){
+  if(!auth.currentUser)return;
+  const snap=await db.collection('scheduledPosts')
+    .where('uid','==',auth.currentUser.uid).get();
+  snap.forEach(async function(d){
+    const s=d.data();s._id=d.id;
+    if(!s.draft&&s.publishAt&&s.publishAt<=Date.now()){
+      await publish(s);
+      alert('Teri scheduled post lag gayi bhai 🎉');
+    }
+  });
+}
+setTimeout(checkScheduled,4000);
+setInterval(checkScheduled,60000);
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('scheduleBtn')){
+    const btn=document.createElement('div');
+    btn.id='scheduleBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">⏰</div>'+
+      '<div style="font-size:12px;margin-top:4px">Schedule</div>';
+    btn.onclick=openSchedule;
+    bar.appendChild(btn);
+  }
+},1000);
+window.openSchedule=openSchedule;
+})();
+</script>
 </body></html>
