@@ -6113,4 +6113,149 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V51 PHOTO COMMENT ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100033;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+function shrink(file){
+  return new Promise(function(resolve){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      const s=Math.min(1,600/img.width);
+      c.width=img.width*s;c.height=img.height*s;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      resolve(c.toDataURL('image/jpeg',0.75));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function openPhotoComments(){
+  page.style.display='block';
+  const snap=await db.collection('posts').get();
+  const posts=[];
+  snap.forEach(function(d){const p=d.data();p._id=d.id;posts.push(p);});
+  posts.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="pcBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Photo Comment 🖼️</b></div>
+  <div id="pcList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('pcBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('pcList');
+  posts.forEach(function(p){
+    const card=document.createElement('div');
+    card.style.cssText='display:flex;gap:13px;background:#161616;border-radius:14px;padding:11px;margin-bottom:12px;align-items:center;cursor:pointer';
+    card.innerHTML='<img src="'+p.image+'" style="width:58px;height:58px;border-radius:9px;object-fit:cover">'+
+      '<div style="flex:1"><b>'+p.username+'</b>'+
+      '<div style="color:#aaa;font-size:13px;margin-top:3px">'+(p.caption||'')+'</div></div>'+
+      '<span style="font-size:22px">💬</span>';
+    card.onclick=function(){openPost(p);};
+    box.appendChild(card);
+  });
+}
+async function openPost(p){
+  const me=await getMyData();
+  const snap=await db.collection('postComments')
+    .where('postId','==',p._id).get();
+  const comments=[];
+  snap.forEach(function(d){const c=d.data();c._id=d.id;comments.push(c);});
+  comments.sort(function(a,b){
+    if(a.pinned&&!b.pinned)return -1;
+    if(!a.pinned&&b.pinned)return 1;
+    return a.time-b.time;
+  });
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="pcBack2" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">${p.username} ki post</b></div>
+  <img src="${p.image}" style="width:100%;aspect-ratio:1;object-fit:cover">
+  <div style="display:flex;gap:10px;padding:16px">
+  <button id="addText" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">💬 Comment likho</button>
+  <button id="addPhoto" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">🖼️ Photo bhejo</button></div>
+  <div id="pcComments" style="padding:0 16px 40px"></div>`;
+  document.getElementById('pcBack2').onclick=openPhotoComments;
+  document.getElementById('addText').onclick=async function(){
+    const text=prompt('Comment likh bhai');
+    if(!text)return;
+    await db.collection('postComments').add({
+      postId:p._id,username:me.username,uid:auth.currentUser.uid,
+      text:text,photo:'',pinned:false,time:Date.now()
+    });
+    openPost(p);
+  };
+  document.getElementById('addPhoto').onclick=function(){
+    const input=document.createElement('input');
+    input.type='file';input.accept='image/*';
+    input.onchange=async function(){
+      if(!input.files[0])return;
+      const photo=await shrink(input.files[0]);
+      const text=prompt('Photo ke saath kuch likhna hai? Khaali chhod sakta hai')||'';
+      await db.collection('postComments').add({
+        postId:p._id,username:me.username,uid:auth.currentUser.uid,
+        text:text,photo:photo,pinned:false,time:Date.now()
+      });
+      alert('Photo comment lag gaya bhai 🖼️');
+      openPost(p);
+    };
+    input.click();
+  };
+  const box=document.getElementById('pcComments');
+  if(!comments.length)
+    box.innerHTML='<div style="color:#aaa">Abhi koi comment nahi hai bhai, pehla kar</div>';
+  comments.forEach(function(c){
+    const card=document.createElement('div');
+    card.style.cssText='background:#161616;border-radius:14px;padding:12px;margin-bottom:12px';
+    card.innerHTML='<b>'+c.username+'</b>'+(c.pinned?' 📌':'')+
+      (c.text?'<div style="margin-top:5px">'+c.text+'</div>':'')+
+      (c.photo?'<img src="'+c.photo+'" style="width:100%;border-radius:10px;margin-top:9px">':'');
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;margin-top:10px';
+    function smallBtn(label,fn){
+      const b=document.createElement('button');
+      b.innerText=label;
+      b.style.cssText='background:#262626;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:bold;cursor:pointer';
+      b.onclick=fn;row.appendChild(b);
+    }
+    if(p.uid===auth.currentUser.uid){
+      smallBtn(c.pinned?'📌 Pin hatao':'📌 Pin karo',async function(){
+        await db.collection('postComments').doc(c._id)
+          .update({pinned:!c.pinned});
+        openPost(p);
+      });
+    }
+    if(c.uid===auth.currentUser.uid){
+      smallBtn('✏️ Badlo',async function(){
+        const text=prompt('Comment badal bhai',c.text||'');
+        if(text===null)return;
+        await db.collection('postComments').doc(c._id).update({text:text});
+        openPost(p);
+      });
+      smallBtn('🗑️ Hatao',async function(){
+        if(!confirm('Comment hatana hai?'))return;
+        await db.collection('postComments').doc(c._id).delete();
+        openPost(p);
+      });
+    }
+    if(row.children.length)card.appendChild(row);
+    box.appendChild(card);
+  });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('pcBtn')){
+    const btn=document.createElement('div');
+    btn.id='pcBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🖼️</div>'+
+      '<div style="font-size:12px;margin-top:4px">Photo 💬</div>';
+    btn.onclick=openPhotoComments;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
