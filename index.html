@@ -4345,4 +4345,120 @@ document.addEventListener('pointerup',function(){clearTimeout(pressTimer);});
 document.addEventListener('pointermove',function(){clearTimeout(pressTimer);});
 })();
 </script>
+<script>
+// ===== V32 LIVE ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='livePage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100005;display:none';
+document.body.appendChild(page);
+let currentLive=null,unsubComments=null,unsubViewers=null;
+
+async function openLiveList(){
+  page.style.display='block';
+  const snap=await db.collection('lives').where('active','==',true).get();
+  const lives=[];
+  snap.forEach(function(d){const l=d.data();l._id=d.id;lives.push(l);});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="liveBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Live</b></div>
+  <div id="liveList" style="padding:6px 16px"></div>
+  <div style="position:absolute;bottom:0;left:0;right:0;padding:20px">
+  <button id="goLive" style="width:100%;background:linear-gradient(45deg,#833ab4,#fd1d1d);color:#fff;border:none;border-radius:26px;padding:16px;font-weight:bold;font-size:16px;cursor:pointer">🔴 Go live</button></div>`;
+  document.getElementById('liveBack').onclick=function(){page.style.display='none';};
+  document.getElementById('goLive').onclick=startLive;
+  const box=document.getElementById('liveList');
+  if(!lives.length)
+    box.innerHTML='<div style="color:#aaa;padding:14px 0">Abhi koi live nahi hai bhai, pehla tu ja 🔴</div>';
+  lives.forEach(function(l){
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:14px;padding:11px 0;cursor:pointer';
+    row.innerHTML='<div style="position:relative"><div style="padding:3px;border-radius:50%;background:linear-gradient(45deg,#d62976,#fd1d1d)">'+
+      '<img src="https://picsum.photos/seed/'+l.username+'/100/100" style="width:54px;height:54px;border-radius:50%;object-fit:cover;display:block;border:3px solid #000"></div>'+
+      '<span style="position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:linear-gradient(45deg,#d62976,#fd1d1d);font-size:10px;font-weight:bold;padding:2px 7px;border-radius:4px">LIVE</span></div>'+
+      '<div><b>'+l.username+'</b><div style="color:#aaa;font-size:13px">'+(l.title||'Live now')+' · 👁 '+(l.viewers||[]).length+'</div></div>';
+    row.onclick=function(){joinLive(l,false);};
+    box.appendChild(row);
+  });
+}
+async function startLive(){
+  const me=await getMyData();
+  const title=prompt('Live ka title likh bhai')||'Live now';
+  const ref=await db.collection('lives').add({
+    username:me.username||'user',uid:auth.currentUser.uid,
+    title:title,active:true,viewers:[],time:Date.now()
+  });
+  const snap=await ref.get();
+  const live=snap.data();live._id=ref.id;
+  joinLive(live,true);
+}
+function joinLive(live,isHost){
+  currentLive=live;
+  if(!isHost){
+    const viewers=(live.viewers||[]).concat(auth.currentUser.uid);
+    db.collection('lives').doc(live._id).set({viewers:viewers},{merge:true});
+  }
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px">
+  <img src="https://picsum.photos/seed/${live.username}/100/100" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+  <b>${live.username}</b>
+  <span style="background:linear-gradient(45deg,#d62976,#fd1d1d);font-size:11px;font-weight:bold;padding:3px 8px;border-radius:4px">LIVE</span>
+  <span id="viewerCount" style="color:#ccc;font-size:13px">👁 ${(live.viewers||[]).length}</span>
+  <button id="endLive" style="margin-left:auto;background:#262626;color:#fff;border:none;border-radius:16px;padding:8px 16px;font-weight:bold;cursor:pointer">${isHost?'End':'Leave'}</button></div>
+  <iframe id="liveFrame" allow="camera;microphone;autoplay;fullscreen" style="width:100%;height:calc(100% - 210px);border:none"
+    src="https://meet.jit.si/novagram-live-${live._id}#config.prejoinPageEnabled=false&config.startWithVideoMuted=false"></iframe>
+  <div id="liveComments" style="height:82px;overflow-y:auto;padding:6px 16px"></div>
+  <div style="display:flex;gap:10px;align-items:center;padding:10px 16px 18px">
+  <input id="liveInput" placeholder="Comment..." style="flex:1;background:none;border:1px solid #444;border-radius:24px;padding:11px 16px;color:#fff;outline:none">
+  <span id="liveHeart" style="font-size:27px;cursor:pointer">❤️</span></div>`;
+  document.getElementById('endLive').onclick=async function(){
+    if(isHost)await db.collection('lives').doc(live._id).set({active:false},{merge:true});
+    if(unsubComments)unsubComments();
+    if(unsubViewers)unsubViewers();
+    openLiveList();
+  };
+  unsubViewers=db.collection('lives').doc(live._id).onSnapshot(function(d){
+    const el=document.getElementById('viewerCount');
+    if(el)el.innerText='👁 '+(((d.data()||{}).viewers)||[]).length;
+  });
+  const commentsRef=db.collection('lives').doc(live._id).collection('comments');
+  unsubComments=commentsRef.onSnapshot(function(snap){
+    const box=document.getElementById('liveComments');if(!box)return;
+    const items=[];snap.forEach(function(d){items.push(d.data());});
+    items.sort(function(a,b){return a.time-b.time;});
+    box.innerHTML=items.slice(-30).map(function(c){
+      return '<div style="padding:3px 0"><b>'+c.username+'</b> '+c.text+'</div>';
+    }).join('');
+    box.scrollTop=box.scrollHeight;
+  });
+  async function sendComment(text){
+    const me=await getMyData();
+    await commentsRef.add({text:text,username:me.username||'user',time:Date.now()});
+  }
+  const input=document.getElementById('liveInput');
+  input.onkeydown=function(e){
+    if(e.key==='Enter'&&input.value.trim()){
+      sendComment(input.value.trim());input.value='';
+    }
+  };
+  document.getElementById('liveHeart').onclick=function(){sendComment('❤️');};
+}
+
+// Story wali patti me LIVE button jod do
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('liveBtn')){
+    const btn=document.createElement('div');
+    btn.id='liveBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:linear-gradient(45deg,#d62976,#fd1d1d);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold">LIVE</div>'+
+      '<div style="font-size:12px;margin-top:4px">Go live</div>';
+    btn.onclick=openLiveList;
+    bar.appendChild(btn);
+  }
+},1000);
+window.openLive=openLiveList;
+})();
+</script>
 </body></html>
