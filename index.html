@@ -4951,4 +4951,142 @@ setInterval(function(){
 },800);
 })();
 </script>
+<script>
+// ===== V38 STORY POLL + SAWAL ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='pollPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100011;display:none;overflow-y:auto';
+document.body.appendChild(page);
+const gradients=[
+  'linear-gradient(160deg,#833ab4,#fd1d1d)',
+  'linear-gradient(160deg,#0095f6,#00c6ff)',
+  'linear-gradient(160deg,#feda75,#fa7e1e)',
+  'linear-gradient(160deg,#11998e,#38ef7d)',
+  'linear-gradient(160deg,#232526,#414345)'
+];
+
+async function openPolls(){
+  page.style.display='block';
+  const snap=await db.collection('stories').get();
+  const dayAgo=Date.now()-86400000;
+  const polls=[];
+  snap.forEach(function(d){
+    const s=d.data();s._id=d.id;
+    if(s.time>dayAgo&&(s.type==='poll'||s.type==='question'))polls.push(s);
+  });
+  polls.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="pollBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Polls & Questions</b></div>
+  <div style="display:flex;gap:10px;padding:6px 16px 16px">
+  <button id="createPoll" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">📊 Poll banao</button>
+  <button id="createQuestion" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">❓ Sawal puchho</button></div>
+  <div id="pollList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('pollBack').onclick=function(){page.style.display='none';};
+  document.getElementById('createPoll').onclick=createPoll;
+  document.getElementById('createQuestion').onclick=createQuestion;
+  const box=document.getElementById('pollList');
+  if(!polls.length)
+    box.innerHTML='<div style="color:#aaa">Abhi koi poll nahi hai, pehla tu bana bhai 📊</div>';
+  polls.forEach(function(s){box.appendChild(pollCard(s));});
+}
+async function createPoll(){
+  const question=prompt('Poll ka sawal likh bhai');
+  if(!question)return;
+  const opt1=prompt('Pehla jawab?')||'Haan';
+  const opt2=prompt('Dusra jawab?')||'Nahi';
+  const me=await getMyData();
+  await db.collection('stories').add({
+    type:'poll',question:question,options:[opt1,opt2],
+    votes1:[],votes2:[],gradient:gradients[Math.floor(Math.random()*gradients.length)],
+    uid:auth.currentUser.uid,username:me.username||'user',time:Date.now()
+  });
+  alert('Poll lag gaya bhai 📊 24 ghante rahega');
+  openPolls();
+}
+async function createQuestion(){
+  const question=prompt('Kya sawal puchhna hai bhai?');
+  if(!question)return;
+  const me=await getMyData();
+  await db.collection('stories').add({
+    type:'question',question:question,
+    gradient:gradients[Math.floor(Math.random()*gradients.length)],
+    uid:auth.currentUser.uid,username:me.username||'user',time:Date.now()
+  });
+  alert('Sawal lag gaya bhai ❓ Jawab DM me aayenge');
+  openPolls();
+}
+function pollCard(s){
+  const card=document.createElement('div');
+  card.style.cssText='background:'+(s.gradient||gradients[0])+';border-radius:18px;padding:22px;margin-bottom:16px';
+  const mine=s.uid===auth.currentUser.uid;
+  if(s.type==='question'){
+    card.innerHTML='<div style="font-size:13px;opacity:.85">@'+s.username+' ne puchha</div>'+
+      '<div style="font-size:21px;font-weight:bold;margin:10px 0 16px">'+s.question+'</div>'+
+      (mine?'<div style="opacity:.85">Jawab tere DM me aayenge 💬</div>'
+           :'<div style="display:flex;gap:9px"><input class="qInput" placeholder="Jawab likh..." style="flex:1;background:rgba(255,255,255,.92);border:none;border-radius:12px;padding:12px;color:#000;outline:none">'+
+             '<button class="qSend" style="background:#000;color:#fff;border:none;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer">Bhejo</button></div>');
+    if(!mine){
+      card.querySelector('.qSend').onclick=async function(){
+        const input=card.querySelector('.qInput');
+        const text=input.value.trim();if(!text)return;
+        const chatId=[auth.currentUser.uid,s.uid].sort().join('_');
+        await db.collection('chats').doc(chatId).collection('messages').add({
+          text:'❓ '+s.question+'\nJawab: '+text,
+          from:auth.currentUser.uid,time:Date.now()
+        });
+        input.value='';
+        alert('Jawab chala gaya bhai 💬');
+      };
+    }
+    return card;
+  }
+  const v1=s.votes1||[],v2=s.votes2||[];
+  const total=v1.length+v2.length;
+  const voted=v1.includes(auth.currentUser.uid)||v2.includes(auth.currentUser.uid);
+  const showResult=voted||mine;
+  card.innerHTML='<div style="font-size:13px;opacity:.85">@'+s.username+' ka poll</div>'+
+    '<div style="font-size:21px;font-weight:bold;margin:10px 0 16px">'+s.question+'</div>'+
+    s.options.map(function(opt,i){
+      const votes=i===0?v1.length:v2.length;
+      const pct=total?Math.round(votes/total*100):0;
+      return '<div class="pollOpt" data-i="'+i+'" style="position:relative;background:rgba(255,255,255,.92);color:#000;border-radius:12px;padding:13px 15px;margin-bottom:9px;cursor:pointer;overflow:hidden">'+
+        (showResult?'<div style="position:absolute;left:0;top:0;bottom:0;width:'+pct+'%;background:rgba(0,149,246,.28)"></div>':'')+
+        '<span style="position:relative;font-weight:bold">'+opt+'</span>'+
+        (showResult?'<span style="position:relative;float:right;font-weight:bold">'+pct+'%</span>':'')+'</div>';
+    }).join('')+
+    '<div style="font-size:13px;opacity:.9">'+total+' votes</div>';
+  card.querySelectorAll('.pollOpt').forEach(function(opt){
+    opt.onclick=async function(){
+      if(mine){alert('Apne poll par vote nahi hota bhai 😄');return;}
+      const i=Number(opt.dataset.i);
+      let nv1=(s.votes1||[]).filter(function(id){return id!==auth.currentUser.uid;});
+      let nv2=(s.votes2||[]).filter(function(id){return id!==auth.currentUser.uid;});
+      if(i===0)nv1.push(auth.currentUser.uid);else nv2.push(auth.currentUser.uid);
+      await db.collection('stories').doc(s._id)
+        .set({votes1:nv1,votes2:nv2},{merge:true});
+      if(window.notify)notify(s.uid,'poll','ne tere poll par vote diya 📊');
+      openPolls();
+    };
+  });
+  return card;
+}
+// Story wali patti me Poll button jod do
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('pollBtn')){
+    const btn=document.createElement('div');
+    btn.id='pollBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">📊</div>'+
+      '<div style="font-size:12px;margin-top:4px">Poll</div>';
+    btn.onclick=openPolls;
+    bar.appendChild(btn);
+  }
+},1000);
+window.openPolls=openPolls;
+})();
+</script>
 </body></html>
