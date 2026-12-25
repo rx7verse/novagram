@@ -3090,4 +3090,126 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+// ===== V23 NOTIFICATIONS ASLI =====
+(function(){
+const page=document.createElement('div');
+page.id='notifPage';
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:99998;display:none;overflow-y:auto';
+page.innerHTML=`
+<div style="display:flex;align-items:center;padding:16px">
+<span id="notifBack" style="font-size:24px;cursor:pointer">←</span>
+<b style="font-size:20px;margin-left:16px">Notifications</b></div>
+<div id="notifList"></div>
+<div style="padding:20px 16px 8px"><b>Suggested for you</b></div>
+<div id="suggestList" style="padding-bottom:40px"></div>`;
+document.body.appendChild(page);
+
+function pic(u,name){return u.dp||u.photo||u.photoURL||u.profilePic||('https://picsum.photos/seed/'+name+'/100/100');}
+function timeText(t){
+  const d=Date.now()-t;
+  if(d<60000)return 'now';
+  if(d<3600000)return Math.floor(d/60000)+'m';
+  if(d<86400000)return Math.floor(d/3600000)+'h';
+  if(d<604800000)return Math.floor(d/86400000)+'d';
+  return Math.floor(d/604800000)+'w';
+}
+
+// Dusri jagah se bhi bula sakte hain: notify(uid,'like','liked your post.')
+window.notify=async function(to,type,text){
+  if(!to||to===auth.currentUser.uid)return;
+  const me=await getMyData();
+  await db.collection('notifications').add({
+    to:to,from:auth.currentUser.uid,fromName:me.username||'user',
+    fromPic:pic(me,me.username||'me'),type:type,text:text,
+    time:Date.now(),read:false
+  });
+};
+
+async function openNotif(){
+  page.style.display='block';
+  const list=document.getElementById('notifList');
+  list.innerHTML='<div style="padding:16px;color:#aaa">Loading...</div>';
+  const snap=await db.collection('notifications')
+    .where('to','==',auth.currentUser.uid).get();
+  const items=[];
+  snap.forEach(function(d){const n=d.data();n._id=d.id;items.push(n);});
+  items.sort(function(a,b){return b.time-a.time;});
+  list.innerHTML='';
+  if(!items.length)
+    list.innerHTML='<div style="padding:16px;color:#aaa">Abhi koi notification nahi hai bhai</div>';
+  let lastSection='';
+  items.forEach(function(n){
+    const section=!n.read?'New':(Date.now()-n.time<86400000?'Today':'Earlier');
+    if(section!==lastSection){
+      lastSection=section;
+      list.innerHTML+='<div style="padding:16px 16px 6px"><b>'+section+'</b></div>';
+    }
+    const icon=n.type==='follow'?'👤':n.type==='like'?'❤️':n.type==='comment'?'💬':'🔔';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:13px;padding:9px 16px;'+(n.read?'':'background:#0d0d0d');
+    row.innerHTML='<img src="'+n.fromPic+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#333">'+
+      '<div style="flex:1"><b>'+n.fromName+'</b> '+n.text+
+      ' <span style="color:#aaa">'+timeText(n.time)+'</span></div>'+
+      '<span style="font-size:19px">'+icon+'</span>'+
+      (n.read?'':'<span style="width:8px;height:8px;background:#0095f6;border-radius:50%"></span>');
+    list.appendChild(row);
+  });
+  // Khul gaya matlab padh liya
+  items.filter(function(n){return !n.read;}).forEach(function(n){
+    db.collection('notifications').doc(n._id).update({read:true});
+  });
+  loadSuggest();
+}
+
+async function loadSuggest(){
+  const box=document.getElementById('suggestList');
+  box.innerHTML='';
+  const me=await getMyData();
+  const following=me.following||[];
+  const snap=await db.collection('users').get();
+  snap.forEach(function(doc){
+    if(doc.id===auth.currentUser.uid)return;
+    const u=doc.data(),name=u.username||'user';
+    const isFollowing=following.includes(doc.id);
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:13px;padding:9px 16px';
+    row.innerHTML='<img src="'+pic(u,name)+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#333">'+
+      '<div style="flex:1"><b>'+name+'</b><div style="color:#aaa;font-size:13px">Suggested for you</div></div>';
+    const btn=document.createElement('button');
+    btn.innerText=isFollowing?'Following':'Follow';
+    btn.style.cssText='border:none;border-radius:9px;padding:8px 18px;font-weight:bold;cursor:pointer;'+
+      (isFollowing?'background:#262626;color:#fff':'background:#0095f6;color:#fff');
+    btn.onclick=async function(){
+      const fresh=await getMyData();
+      let list=fresh.following||[];
+      if(list.includes(doc.id)){
+        list=list.filter(function(id){return id!==doc.id;});
+        btn.innerText='Follow';
+        btn.style.cssText='border:none;border-radius:9px;padding:8px 18px;font-weight:bold;cursor:pointer;background:#0095f6;color:#fff';
+      }else{
+        list.push(doc.id);
+        btn.innerText='Following';
+        btn.style.cssText='border:none;border-radius:9px;padding:8px 18px;font-weight:bold;cursor:pointer;background:#262626;color:#fff';
+        notify(doc.id,'follow','started following you.');
+      }
+      await db.collection('users').doc(auth.currentUser.uid)
+        .set({following:list},{merge:true});
+    };
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+  if(!box.innerHTML)
+    box.innerHTML='<div style="padding:16px;color:#aaa">Abhi koi dusra user nahi hai</div>';
+}
+
+document.getElementById('notifBack').onclick=function(){page.style.display='none';};
+
+// Upar wala ❤️ dabane se khulega (DM wale ➤ ke bagal me)
+document.addEventListener('click',function(e){
+  const heartArea=e.clientY<130&&e.clientX>window.innerWidth*0.68&&e.clientX<window.innerWidth*0.86;
+  if(heartArea&&page.style.display!=='block')openNotif();
+},true);
+})();
+</script>
 </body></html>
