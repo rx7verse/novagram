@@ -6024,4 +6024,93 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V50 REPOST ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100032;display:none;overflow-y:auto';
+document.body.appendChild(page);
+
+async function openReposts(){
+  page.style.display='block';
+  const me=await getMyData();
+  const snap=await db.collection('posts').get();
+  const posts=[];
+  snap.forEach(function(d){const p=d.data();p._id=d.id;posts.push(p);});
+  posts.sort(function(a,b){return b.time-a.time;});
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="repBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Repost 🔁</b></div>
+  <div style="display:flex;gap:10px;padding:6px 16px 18px">
+  <button id="repAll" style="flex:1;background:#0095f6;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">Sab post</button>
+  <button id="repMine" style="flex:1;background:#262626;color:#fff;border:none;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer">Mere repost</button></div>
+  <div id="repList" style="padding:0 16px 40px"></div>`;
+  document.getElementById('repBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('repList');
+  function render(list,empty){
+    box.innerHTML=list.length?'':'<div style="color:#aaa">'+empty+'</div>';
+    list.forEach(function(p){
+      const reposts=p.reposts||[];
+      const did=reposts.indexOf(me.username)>=0;
+      const card=document.createElement('div');
+      card.style.cssText='background:#161616;border-radius:14px;padding:11px;margin-bottom:12px';
+      card.innerHTML=
+        (reposts.length?'<div style="color:#aaa;font-size:13px;margin-bottom:9px">🔁 '+
+          reposts.map(function(r){return '@'+r;}).join(', ')+' ne repost kiya</div>':'')+
+        '<div style="display:flex;gap:13px;align-items:center">'+
+        '<img src="'+p.image+'" style="width:58px;height:58px;border-radius:9px;object-fit:cover">'+
+        '<div style="flex:1"><b>'+p.username+'</b>'+
+        '<div style="color:#aaa;font-size:13px;margin-top:3px">'+(p.caption||'')+'</div>'+
+        '<div style="color:#aaa;font-size:13px;margin-top:3px">🔁 '+reposts.length+' repost</div></div></div>';
+      const btn=document.createElement('button');
+      btn.innerText=did?'🔁 Repost hataya jaye':'🔁 Repost karo';
+      btn.style.cssText='width:100%;margin-top:11px;border:none;border-radius:9px;padding:11px;font-weight:bold;cursor:pointer;color:#fff;background:'+(did?'#262626':'#0095f6');
+      btn.onclick=async function(){
+        let list2=(p.reposts||[]).slice();
+        if(did){
+          list2=list2.filter(function(r){return r!==me.username;});
+        }else{
+          list2.push(me.username);
+          if(p.username!==me.username){
+            await db.collection('notifications').add({
+              toUsername:p.username,fromUsername:me.username,
+              type:'repost',
+              text:me.username+' ne teri post repost ki 🔁',
+              time:Date.now(),read:false
+            });
+          }
+        }
+        await db.collection('posts').doc(p._id).update({reposts:list2});
+        alert(did?'Repost hat gaya bhai':'Repost ho gaya bhai 🔁');
+        openReposts();
+      };
+      card.appendChild(btn);
+      box.appendChild(card);
+    });
+  }
+  render(posts,'Abhi koi post nahi hai bhai');
+  document.getElementById('repAll').onclick=function(){
+    render(posts,'Abhi koi post nahi hai bhai');
+  };
+  document.getElementById('repMine').onclick=function(){
+    render(posts.filter(function(p){
+      return p.reposts&&p.reposts.indexOf(me.username)>=0;
+    }),'Tune abhi kuch repost nahi kiya bhai');
+  };
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('repBtn')){
+    const btn=document.createElement('div');
+    btn.id='repBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🔁</div>'+
+      '<div style="font-size:12px;margin-top:4px">Repost</div>';
+    btn.onclick=openReposts;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
