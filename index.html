@@ -2690,4 +2690,23 @@ document.addEventListener('click', function(e){
   }, 400);
 })();
 </script>
+<style>
+/* Purana reels page band */
+#reelsPage{display:none !important}
+/* Har reel puri screen ki */
+#reelsNew > div{height:100vh !important;min-height:100vh !important;position:relative !important;overflow:hidden}
+#reelsNew video{position:absolute !important;top:0;left:0;width:100% !important;height:100vh !important;object-fit:cover}
+</style>
+<script>
+// V18.7 EK HI REELS PAGE
+window.openReels = function(){}; // purana wala band
+setInterval(function(){
+  const page = document.getElementById('reelsNew');
+  document.querySelectorAll('div').forEach(function(d){
+    if(d.innerText === '🎬 Reels' && page && page.style.display !== 'none' && document.body.contains(page)){
+      d.style.display = 'none'; // reel khuli ho to laal button gayab
+    }
+  });
+}, 400);
+</script>
 </body></html>
