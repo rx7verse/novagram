@@ -7147,4 +7147,159 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V61 QR PHOTO EMOJI ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100043;display:none;overflow-y:auto';
+document.body.appendChild(page);
+const emojis=['😎','🔥','❤️','⭐','🎵','⚽','🌸','👑','😂','🦁'];
+const gradients=[
+  ['#feda75','#d62976','#4f5bd5'],
+  ['#7b2ff7','#e1306c'],
+  ['#0095f6','#1db954'],
+  ['#f77737','#ed4956'],
+  ['#000000','#333333']
+];
+async function openQR2(){
+  page.style.display='block';
+  const me=await getMyData();
+  const link=location.href.split('#')[0]+'#@'+me.username;
+  const emoji=me.qrEmoji||'😎';
+  const grad=gradients[me.qrGradient||0];
+  const myPhoto=me.profilePic||me.photo||me.avatar||'';
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="q2Back" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">QR Photo + Emoji 😎</b></div>
+  <div style="text-align:center;padding:10px 16px 40px">
+  <canvas id="q2Card" width="640" height="860" style="width:100%;max-width:340px;border-radius:26px"></canvas>
+  <div style="text-align:left;margin:22px 0 10px"><b>Emoji chun bhai</b></div>
+  <div id="q2Emojis" style="display:flex;gap:9px;flex-wrap:wrap"></div>
+  <div style="text-align:left;margin:22px 0 10px"><b>Rang chun bhai</b></div>
+  <div id="q2Colors" style="display:flex;gap:12px"></div>
+  <button id="q2Save" style="width:100%;background:#0095f6;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:bold;cursor:pointer;margin-top:26px">📥 Ye wali photo bacha lo</button>
+  <button id="q2Copy" style="width:100%;background:#262626;color:#fff;border:none;border-radius:12px;padding:15px;font-weight:bold;cursor:pointer;margin-top:10px">🔗 Profile link copy karo</button></div>`;
+  document.getElementById('q2Back').onclick=function(){page.style.display='none';};
+  const canvas=document.getElementById('q2Card');
+  const ctx=canvas.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,640,860);
+  grad.forEach(function(c,i){g.addColorStop(i/(grad.length-1),c);});
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,640,860);
+  ctx.font='44px sans-serif';
+  ctx.textAlign='center';
+  for(let y=60;y<860;y+=92){
+    for(let x=45;x<640;x+=92){
+      ctx.save();
+      ctx.translate(x+((y/92)%2?30:0),y);
+      ctx.rotate(-0.35);
+      ctx.globalAlpha=0.85;
+      ctx.fillText(emoji,0,0);
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.roundRect(70,120,500,620,34);
+  ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.font='bold 46px sans-serif';
+  ctx.fillText('@'+me.username,320,205);
+  const qrUrl=await QRCode.toDataURL(link,{width:380,margin:1});
+  const qrImg=new Image();
+  qrImg.onload=function(){
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.roundRect(130,245,380,380,26);
+    ctx.fill();
+    ctx.drawImage(qrImg,145,260,350,350);
+    function center(){
+      ctx.fillStyle='#fff';
+      ctx.font='bold 31px sans-serif';
+      ctx.fillText('Scan karke mujhe follow karo',320,695);
+    }
+    if(myPhoto){
+      const pic=new Image();
+      pic.crossOrigin='anonymous';
+      pic.onload=function(){
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(320,435,58,0,Math.PI*2);
+        ctx.clip();
+        ctx.drawImage(pic,262,377,116,116);
+        ctx.restore();
+        ctx.strokeStyle='#fff';
+        ctx.lineWidth=7;
+        ctx.beginPath();
+        ctx.arc(320,435,58,0,Math.PI*2);
+        ctx.stroke();
+        center();
+      };
+      pic.onerror=function(){
+        ctx.font='84px sans-serif';
+        ctx.fillText(emoji,320,465);
+        center();
+      };
+      pic.src=myPhoto;
+    }else{
+      ctx.font='84px sans-serif';
+      ctx.fillText(emoji,320,465);
+      center();
+    }
+  };
+  qrImg.src=qrUrl;
+  const emojiRow=document.getElementById('q2Emojis');
+  emojis.forEach(function(e){
+    const b=document.createElement('button');
+    b.innerText=e;
+    b.style.cssText='font-size:27px;background:'+(e===emoji?'#0095f6':'#262626')+
+      ';border:none;border-radius:13px;padding:10px 13px;cursor:pointer';
+    b.onclick=async function(){
+      await db.collection('users').doc(auth.currentUser.uid)
+        .update({qrEmoji:e});
+      openQR2();
+    };
+    emojiRow.appendChild(b);
+  });
+  const colorRow=document.getElementById('q2Colors');
+  gradients.forEach(function(gr,i){
+    const dot=document.createElement('div');
+    dot.style.cssText='width:44px;height:44px;border-radius:50%;cursor:pointer;'+
+      'background:linear-gradient(135deg,'+gr.join(',')+');'+
+      'border:3px solid '+((me.qrGradient||0)===i?'#fff':'#333');
+    dot.onclick=async function(){
+      await db.collection('users').doc(auth.currentUser.uid)
+        .update({qrGradient:i});
+      openQR2();
+    };
+    colorRow.appendChild(dot);
+  });
+  document.getElementById('q2Save').onclick=function(){
+    const a=document.createElement('a');
+    a.download=me.username+'-qr.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    alert('Photo bach gayi bhai 📥');
+  };
+  document.getElementById('q2Copy').onclick=async function(){
+    if(navigator.clipboard)await navigator.clipboard.writeText(link);
+    alert('Link copy ho gaya bhai 🔗');
+  };
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('q2Btn')){
+    const btn=document.createElement('div');
+    btn.id='q2Btn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">😎</div>'+
+      '<div style="font-size:12px;margin-top:4px">QR+</div>';
+    btn.onclick=openQR2;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
