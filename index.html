@@ -7302,4 +7302,166 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+// ===== V62 SAFETY ASLI =====
+(function(){
+const page=document.createElement('div');
+page.style.cssText='position:fixed;inset:0;background:#000;color:#fff;font-family:sans-serif;z-index:100044;display:none;overflow-y:auto';
+document.body.appendChild(page);
+async function save(field,value){
+  const data={};data[field]=value;
+  await db.collection('users').doc(auth.currentUser.uid).update(data);
+}
+async function openSafety(){
+  page.style.display='block';
+  const me=await getMyData();
+  const blocked=me.blocked||[];
+  const restricted=me.restricted||[];
+  const muted=me.mutedUsers||{};
+  const hidden=me.hiddenWords||[];
+  const hideAll=!!me.hideOffensive;
+  const usersSnap=await db.collection('users').get();
+  const names=[];
+  usersSnap.forEach(function(d){
+    if(d.id!==auth.currentUser.uid&&d.data().username)
+      names.push(d.data().username);
+  });
+  page.innerHTML=`
+  <div style="display:flex;align-items:center;padding:16px">
+  <span id="sfBack" style="font-size:24px;cursor:pointer">←</span>
+  <b style="font-size:19px;margin-left:16px">Safety 🚫</b></div>
+  <div id="sfBox" style="padding:0 16px 40px"></div>`;
+  document.getElementById('sfBack').onclick=function(){page.style.display='none';};
+  const box=document.getElementById('sfBox');
+  function section(title,desc){
+    const d=document.createElement('div');
+    d.style.cssText='margin:22px 0 10px';
+    d.innerHTML='<b style="font-size:17px">'+title+'</b>'+
+      '<div style="color:#aaa;font-size:13px;margin-top:4px">'+desc+'</div>';
+    box.appendChild(d);
+  }
+  function row(label,btnText,fn,red){
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;gap:12px;background:#161616;border-radius:12px;padding:13px;margin-bottom:9px;align-items:center';
+    d.innerHTML='<div style="flex:1">'+label+'</div>';
+    const b=document.createElement('button');
+    b.innerText=btnText;
+    b.style.cssText='background:#262626;color:'+(red?'#ed4956':'#fff')+
+      ';border:none;border-radius:9px;padding:9px 14px;font-weight:bold;cursor:pointer';
+    b.onclick=fn;
+    d.appendChild(b);
+    box.appendChild(d);
+  }
+  function pickUser(title){
+    const name=prompt(title+'\nNaam likh bhai\nDost: '+names.join(', '));
+    if(!name)return null;
+    if(names.indexOf(name.trim())<0){
+      alert('Ye naam nahi mila bhai');
+      return null;
+    }
+    return name.trim();
+  }
+  section('🚫 Block','Block wala tujhe dhundh nahi payega, teri post story kuch nahi dikhega use');
+  row('Kisi ko block karo','Block',async function(){
+    const name=pickUser('Kisko block karna hai bhai?');
+    if(!name)return;
+    if(blocked.indexOf(name)>=0){alert('Pehle se block hai bhai');return;}
+    if(!confirm('@'+name+' ko block kar du?'))return;
+    blocked.push(name);
+    await save('blocked',blocked);
+    alert('@'+name+' block ho gaya bhai 🚫');
+    openSafety();
+  },true);
+  blocked.forEach(function(name){
+    row('@'+name+' <span style="color:#ed4956">block hai</span>','Block hatao',async function(){
+      await save('blocked',blocked.filter(function(x){return x!==name;}));
+      openSafety();
+    });
+  });
+  section('🫥 Restrict','Use pata nahi chalega. Uska comment sirf use dikhega, message request me jayega, online bhi nahi dikhega');
+  row('Kisi ko restrict karo','Restrict',async function(){
+    const name=pickUser('Kisko restrict karna hai bhai?');
+    if(!name)return;
+    if(restricted.indexOf(name)>=0){alert('Pehle se restrict hai bhai');return;}
+    restricted.push(name);
+    await save('restricted',restricted);
+    alert('@'+name+' restrict ho gaya bhai, use pata nahi chalega 🫥');
+    openSafety();
+  });
+  restricted.forEach(function(name){
+    row('@'+name+' <span style="color:#aaa">restrict hai</span>','Hatao',async function(){
+      await save('restricted',restricted.filter(function(x){return x!==name;}));
+      openSafety();
+    });
+  });
+  section('🔇 Mute','Follow rahega par dikhega nahi. Post, story, note alag alag band kar sakta hai');
+  row('Kisi ko mute karo','Mute',async function(){
+    const name=pickUser('Kisko mute karna hai bhai?');
+    if(!name)return;
+    const pick=prompt('Kya band karna hai? Number likh:\n1. Post\n2. Story\n3. Note\n4. Teeno');
+    if(!pick)return;
+    muted[name]={
+      post:pick==='1'||pick==='4',
+      story:pick==='2'||pick==='4',
+      note:pick==='3'||pick==='4'
+    };
+    await save('mutedUsers',muted);
+    alert('@'+name+' mute ho gaya bhai 🔇 Use pata nahi chalega');
+    openSafety();
+  });
+  Object.keys(muted).forEach(function(name){
+    const m=muted[name];
+    const what=[m.post?'post':'',m.story?'story':'',m.note?'note':'']
+      .filter(Boolean).join(', ');
+    row('@'+name+' <span style="color:#aaa">'+what+' band hai</span>','Mute hatao',async function(){
+      delete muted[name];
+      await save('mutedUsers',muted);
+      openSafety();
+    });
+  });
+  section('🤐 Hidden Words','Jo shabd likhega, wo wala comment aur message apne aap chhup jayega');
+  row('Buri baat apne aap chhupao','<span>'+(hideAll?'Chalu hai ✅':'Band hai')+'</span>',async function(){
+    await save('hideOffensive',!hideAll);
+    openSafety();
+  });
+  row('Apna shabd jodo','Jodo',async function(){
+    const word=prompt('Kaun sa shabd chhupana hai bhai?');
+    if(!word)return;
+    hidden.push(word.trim().toLowerCase());
+    await save('hiddenWords',hidden);
+    openSafety();
+  });
+  hidden.forEach(function(word){
+    row('🤐 '+word,'Hatao',async function(){
+      await save('hiddenWords',hidden.filter(function(x){return x!==word;}));
+      openSafety();
+    });
+  });
+  section('🧪 Jaanch ke dekho','Ek comment likh, bataunga chhupega ya dikhega');
+  row('Comment jaancho','Jaancho',function(){
+    const text=prompt('Comment likh bhai');
+    if(!text)return;
+    const lower=text.toLowerCase();
+    const bad=['gali','bewakoof','pagal','nalayak','bakwas'];
+    const hit=hidden.concat(hideAll?bad:[])
+      .filter(function(w){return lower.indexOf(w)>=0;});
+    alert(hit.length?
+      'Ye comment chhup jayega bhai 🤐\nShabd mila: '+hit.join(', '):
+      'Ye comment dikhega bhai ✅');
+  });
+}
+setInterval(function(){
+  const bar=document.getElementById('storyBar');
+  if(bar&&!document.getElementById('sfBtn')){
+    const btn=document.createElement('div');
+    btn.id='sfBtn';
+    btn.style.cssText='text-align:center;flex-shrink:0;cursor:pointer';
+    btn.innerHTML='<div style="width:62px;height:62px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:26px">🚫</div>'+
+      '<div style="font-size:12px;margin-top:4px">Safety</div>';
+    btn.onclick=openSafety;
+    bar.appendChild(btn);
+  }
+},1000);
+})();
+</script>
 </body></html>
